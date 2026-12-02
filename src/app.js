@@ -10,7 +10,9 @@
   var avBox = document.getElementById('avatar');
   var saved = O.avatar.load();
   avBox.setAttribute('data-shape', saved.shape);
-  var avatar = O.Doll(avCanvas, { cam: [0, 1.6, 5.35], target: [0, 1.3, 0], raiseBox: win, reach: 260, fit: true });
+  /* celular/tablet no navegador: a tela de instalação ocupa o lugar desta (src/mobile/instalacao.js); sem 3D nem jogo aqui */
+  var exigeInstalacao = !!(O.plataforma && O.plataforma.exigeInstalacao);
+  var avatar = exigeInstalacao ? null : O.Doll(avCanvas, { cam: [0, 1.6, 5.35], target: [0, 1.3, 0], raiseBox: win, reach: 260, fit: true });
   if (avatar) {
     avCanvas.hidden = false; avImg.hidden = true;
     avatar.set(saved, true); avatar.start();
@@ -55,6 +57,7 @@
     btnEntrar.querySelector('span').textContent = O.avatar.exists() ? 'Entrar no Orvalho' : 'Criar avatar e entrar';
   }
   function entrar(continuar){
+    if (exigeInstalacao) return;
     if (!O.avatar.exists()) { abrirProvador('inicio'); return; }
     veu.hidden = false; veu.classList.remove('some');
     if (avatar) avatar.stop();

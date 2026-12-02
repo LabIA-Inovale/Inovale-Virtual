@@ -11,7 +11,8 @@
     "teste:terceiro": "node testes/navegacao.js --ambiente=terceiro-andar",
     "teste:lab": "node testes/navegacao.js --ambiente=lab-ia",
     "teste:primeiro": "node testes/primeiro-andar.js",
-    "teste:tudo": "node testes/fluxo-avatar.js && node testes/navegacao.js --ambiente=terceiro-andar && node testes/navegacao.js --ambiente=terceiro-andar --corpo=gota && node testes/navegacao.js --ambiente=terceiro-andar --corpo=esguio && node testes/navegacao.js --ambiente=lab-ia && node testes/navegacao.js --ambiente=hall-inovale && node testes/navegacao.js --ambiente=hall-inovale --corpo=gota && node testes/navegacao.js --ambiente=hall-inovale --corpo=esguio"
+    "teste:tudo": "node testes/fluxo-avatar.js && node testes/navegacao.js --ambiente=terceiro-andar && node testes/navegacao.js --ambiente=terceiro-andar --corpo=gota && node testes/navegacao.js --ambiente=terceiro-andar --corpo=esguio && node testes/navegacao.js --ambiente=lab-ia && node testes/navegacao.js --ambiente=hall-inovale && node testes/navegacao.js --ambiente=hall-inovale --corpo=gota && node testes/navegacao.js --ambiente=hall-inovale --corpo=esguio",
+    "teste:mobile": "node testes/mobile.js"
   },
   "devDependencies": {
     "playwright-core": "1.56.0"

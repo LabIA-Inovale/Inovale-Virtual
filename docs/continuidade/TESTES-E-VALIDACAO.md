@@ -235,3 +235,34 @@ npm run teste:primeiro
 python3 docs/hall/gerar-planta-v2.py docs/hall
 sips -s format png docs/hall/planta-hall-v2.svg --out docs/hall/planta-hall-v2.png
 ```
+
+## Celular e PWA (02/12/2026, branch `feature/mobile-pwa`)
+
+Nova suíte: `npm run teste:mobile` (~3 min). Roda em **emulação** do Chromium do Playwright, com perfis Pixel 7, Galaxy Tab S4 e iPhone 13; não foi usado aparelho Android real. O que é simulado e por quê está em `MOBILE-PWA.md`.
+
+| Seção | Verificações | Falhas |
+|---|---|---|
+| Estrutura do PWA | 10 | 0 |
+| Identificação da plataforma (8 perfis) | 8 | 0 |
+| Computador no navegador | 5 | 0 |
+| Instalação obrigatória (retrato, paisagem, iPhone, Instagram) | 17 | 0 |
+| Jogo por toque: Jujuba, Gota e Esguio | 43 por corpo | 0 |
+| Cache, offline e atualização v1 → v2 | 6 | 0 |
+| Desempenho (ajuste adaptativo) | 1 | 0 |
+| Geral (subdiretório, console) | 2 | 0 |
+| **Total** | **178** | **0** |
+
+Regressão desktop, proporcional às mudanças (entrada do `passo()`, ponteiro do canvas, `app.js` e `index.html`), com 0 falhas e console sem erros:
+
+- `teste:avatar`: 8;
+- `teste:terceiro` (Jujuba): 160;
+- `teste:hall` (Jujuba): 277.
+
+Medições em emulação (GPU do computador, CPU 4× mais lenta), informativas:
+
+- **3º andar:** 326 chamadas de desenho, ~1,14 milhão de triângulos;
+- **Hall:** 506 chamadas, ~1,97 milhão de triângulos;
+- **Quadros/s:** 60 nos dois;
+- **Sob carga (CPU 20×, ~25 quadros/s):** o ajuste baixou a resolução de 2 para 1,5 sem mudar a cena.
+
+Os quadros/s de um Android real ainda precisam ser medidos no aparelho.

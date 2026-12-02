@@ -17,7 +17,7 @@ Data: 31/10/2026.
 ## Como a publicação funciona
 
 1. Um push ou merge na `main` dispara o workflow "Publicar no GitHub Pages". Também dá para rodá-lo pela aba Actions → "Run workflow".
-2. O workflow copia só `index.html`, `css/`, `src/`, `ambientes/` e `vendor/` para `_site/` e publica no Pages. Não há build.
+2. O workflow copia só `index.html`, `css/`, `src/`, `ambientes/`, `vendor/` e, do PWA, `manifest.webmanifest`, `sw.js` e `icones/` para `_site/`. Em seguida grava o commit publicado como versão do service worker (`__VERSAO__` em `sw.js`) e publica no Pages. Não há build. Ver `MOBILE-PWA.md`.
 3. O site atualiza em cerca de 1 minuto. Documentação, testes e o kit original não vão para o site.
 
 Todos os caminhos do jogo são relativos, então ele funciona no subdiretório `/Orvalho/` sem ajuste. A persistência (`orvalho-avatar-*`, `orvalho-jogo`) fica no `localStorage` de cada visitante, por origem.
