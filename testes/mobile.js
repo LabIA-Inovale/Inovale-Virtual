@@ -64,6 +64,9 @@ const HIBRIDO = `(() => { const orig = window.matchMedia.bind(window);
   const falso = (q, v) => ({ matches: v, media: q, onchange: null, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){}, dispatchEvent(){ return false; } });
   const tab = { '(pointer: coarse)': false, '(pointer: fine)': true, '(any-pointer: fine)': true, '(hover: none)': false, '(any-hover: hover)': true };
   window.matchMedia = q => q in tab ? falso(q, tab[q]) : orig(q); })();`;
+/* registra os pedidos de tela cheia (o Chromium headless não tem barras de sistema para esconder) */
+const ESPIA_TELA_CHEIA = `(() => { window.__telaCheia = []; const orig = Element.prototype.requestFullscreen;
+  Element.prototype.requestFullscreen = function(o){ window.__telaCheia.push(o || {}); return orig ? orig.call(this, o).catch(() => {}) : Promise.resolve(); }; })();`;
 const AVATAR = corpo => `try { if (!localStorage.getItem('orvalho-avatar-cor')) { localStorage.setItem('orvalho-avatar-cor', 'azul'); localStorage.setItem('orvalho-avatar-corpo', '${corpo}'); } } catch (e) {}`;
 const UA_INSTAGRAM = 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.0.0 Mobile Safari/537.36 Instagram 350.0.0.0 Android';
 const UA_DESKTOP_LINUX = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
@@ -138,6 +141,7 @@ async function colocar(page, x, z, ax, az, y){
       titulo('Estrutura do PWA (arquivos publicados)');
       const man = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8'));
       ok(man.name && man.short_name === 'Orvalho' && man.display === 'standalone' && man.orientation === 'landscape', 'manifest: nome, nome curto, standalone e horizontal');
+      ok(man.display_override && man.display_override[0] === 'fullscreen' && man.display === 'standalone', 'manifest: tela cheia (display_override), com standalone de reserva');
       ok(man.start_url === './' && man.scope === './' && man.id === './', 'manifest: start_url, scope e id relativos (servem em /Orvalho/ e em qualquer pasta)');
       ok(/^#[0-9a-f]{6}$/i.test(man.theme_color) && /^#[0-9a-f]{6}$/i.test(man.background_color), 'manifest: theme_color e background_color');
       const png = f => { const b = fs.readFileSync(path.join(RAIZ, f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
@@ -184,7 +188,7 @@ async function colocar(page, x, z, ax, az, y){
     /* =============== 3. computador: nada muda =============== */
     if (roda('desktop')) {
       titulo('Computador no navegador');
-      const { c, p } = await contexto({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }, [AVATAR('jujuba')]);
+      const { c, p } = await contexto({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }, [AVATAR('jujuba'), ESPIA_TELA_CHEIA]);
       await p.goto(URL0); await espera(1500);
       const r = await p.evaluate(async () => ({ inst: !document.getElementById('instalar').hidden || getComputedStyle(document.getElementById('instalar')).display !== 'none', inicio: document.getElementById('inicio').offsetParent !== null || getComputedStyle(document.getElementById('inicio')).display !== 'none', sw: (await navigator.serviceWorker.getRegistrations()).length, cls: document.documentElement.className }));
       ok(!r.inst && r.inicio, 'sem tela de instalação: a tela inicial abre direto');
@@ -192,6 +196,7 @@ async function colocar(page, x, z, ax, az, y){
       await p.click('#btn-entrar'); await p.waitForFunction(() => Orvalho.jogo.ativo()); await espera(1200);
       const g = await p.evaluate(() => ({ camada: getComputedStyle(document.getElementById('toque')).display, dica: getComputedStyle(document.getElementById('hud-dica')).display, dicaToque: getComputedStyle(document.getElementById('hud-dica-toque')).display, dpr: Orvalho.jogo.resolucao(), aviso: getComputedStyle(document.querySelector('#aviso kbd')).display }));
       ok(g.camada === 'none' && g.dicaToque === 'none' && g.dica !== 'none' && g.aviso !== 'none', 'controles de toque ocultos; dicas de teclado (WASD, Shift, E…) e o E da bolha continuam');
+      ok((await p.evaluate(() => window.__telaCheia.length)) === 0, 'computador não pede tela cheia (o navegador fica como estava)');
       ok(g.dpr === 2, 'resolução do desktop igual à de antes (até 2 pixels por ponto): ' + g.dpr);
       const a = await estado(p); await p.keyboard.down('KeyW'); await espera(900); const b = await estado(p); await p.keyboard.up('KeyW');
       ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.8 && Math.abs(Math.hypot(b.vx, b.vz) - 1.8) < 0.1, 'W anda a 1,8 m/s pelo mesmo caminho de sempre');
@@ -238,7 +243,7 @@ async function colocar(page, x, z, ax, az, y){
     /* =============== 5. app instalado: jogo por toque, nos três corpos =============== */
     if (roda('jogo')) for (const corpo of (process.env.CORPOS || 'jujuba,gota,esguio').split(',')) {
       titulo(`App instalado (standalone simulado) · Pixel 7 deitado · corpo ${corpo}`);
-      const { c, p } = await contexto(devices['Pixel 7 landscape'], [INSTALADO, AVATAR(corpo)]);
+      const { c, p } = await contexto(devices['Pixel 7 landscape'], [INSTALADO, AVATAR(corpo), ESPIA_TELA_CHEIA]);
       const cdp = await c.newCDPSession(p), D = dedos(cdp);
       await p.goto(URL0); await espera(700);
       ok(await p.isVisible('#btn-entrar') && !(await p.isVisible('#instalar')), 'aberto como app: tela inicial normal, sem exigir instalação');
@@ -247,6 +252,8 @@ async function colocar(page, x, z, ax, az, y){
       if (corpo === 'jujuba') await p.screenshot({ path: path.join(SAIDA, 'inicio-app.png') });
       await D.tocar(...Object.values(await centro(p, '#btn-entrar')).slice(0, 2));
       await p.waitForFunction(() => Orvalho.jogo.ativo()); await espera(1600);
+      const tc = await p.evaluate(() => window.__telaCheia);
+      ok(tc.length >= 1 && tc[0].navigationUI === 'hide', 'app instalado: o primeiro toque pede tela cheia sem a barra de status e a de navegação');
       await p.evaluate(() => Orvalho.jogo.irPara('terceiro-andar')).catch(() => {}); await espera(300);
       const g0 = await p.evaluate(() => ({ raio: Orvalho.jogo._debug().raio, corpo: localStorage.getItem('orvalho-avatar-corpo'), dpr: Orvalho.jogo.resolucao(), livre: !Orvalho.toque.estado().bloqueado }));
       ok(g0.corpo === corpo && g0.livre, `jogo aberto com o corpo ${corpo} (raio ${g0.raio}) e controles de toque ativos`);

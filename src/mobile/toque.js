@@ -182,9 +182,24 @@
   }
   function aoEntrar(){
     if (dicaToque) { dicaToque.classList.remove('some'); clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dicaToque.classList.add('some'); }, 9000); }
-    /* no app instalado, pede a tela na horizontal (o manifest já prefere; aqui é reforço onde a API existe) */
-    if (P.movel && P.instalado && screen.orientation && screen.orientation.lock) { try { screen.orientation.lock('landscape').catch(function(){}); } catch (e) {} }
+    travarHorizontal();
   }
+  /* ---------- tela cheia no app instalado (celular/tablet) ----------
+     O standalone mantém a barra de status e a de navegação do Android (pintadas com o theme_color) e não usa a área da
+     câmera. O manifest pede "fullscreen" (display_override), mas o Chrome só aplica isso quando atualiza o app instalado;
+     por isso o app também pede a tela cheia com a Fullscreen API, sem a navegação, no primeiro toque (a API exige um gesto:
+     no toque, quem conta é o pointerup). Se o sistema tirar a tela cheia (gesto de voltar, troca de app), o próximo toque
+     pede de novo. Com a tela cheia, a horizontal pode ser travada (screen.orientation.lock só funciona assim). */
+  function travarHorizontal(){
+    if (!(P.movel && P.instalado && screen.orientation && screen.orientation.lock)) return;
+    try { screen.orientation.lock('landscape').catch(function(){}); } catch (e) {}
+  }
+  function telaCheia(){
+    if (!P.movel || !P.instalado || document.fullscreenElement || !document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+    try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(travarHorizontal, function(){}); } catch (e) {}
+  }
+  document.addEventListener('pointerup', telaCheia, true);
+  document.addEventListener('click', telaCheia, true);
   camada.classList.add('bloqueado');
   requestAnimationFrame(quadro);
 

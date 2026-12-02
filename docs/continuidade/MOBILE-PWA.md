@@ -101,9 +101,14 @@ Outros comportamentos:
   - a bolha sobre os objetos troca o E por uma mãozinha;
   - os rótulos acessíveis do canvas, do provador e do X do painel perdem "(P)" e "(Esc)";
   - a categoria "Mouse" do provador fica oculta.
+- **Tela cheia (app instalado):**
+  - o standalone deixava a barra de status e a de navegação do Android visíveis (pintadas com o `theme_color`) e não ocupava a área da câmera;
+  - o manifest pede `fullscreen` por meio do `display_override`, com `standalone` de reserva; o Chrome só aplica isso quando atualiza o app instalado;
+  - por isso o app também pede a tela cheia com a Fullscreen API (`navigationUI: 'hide'`) no primeiro toque (`pointerup`/`click`, porque a API exige um gesto); se o sistema tirar a tela cheia (gesto de voltar, troca de app), o próximo toque pede de novo;
+  - o computador nunca pede tela cheia.
 - **Orientação:**
   - o manifest pede a horizontal;
-  - no app instalado, o jogo também chama `screen.orientation.lock('landscape')` onde a API existe;
+  - no app instalado, o jogo também chama `screen.orientation.lock('landscape')` ao entrar e logo depois de obter a tela cheia (a API só trava a orientação em tela cheia);
   - na vertical, durante o jogo, aparece "Gire o aparelho" e os controles soltam, sem perder posição nem reiniciar;
   - a tela de instalação e os menus funcionam na vertical;
   - áreas seguras são respeitadas com `env(safe-area-inset-*)`.
