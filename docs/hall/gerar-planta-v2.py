@@ -32,7 +32,7 @@ P = {
     ['Estar (poltronas, tapete)', 26.6, 12.55, 29.3, 14.45, '#e6eef5', 'confirmado (C10, C11)'],
     ['Sala de vidro Nexo', 39.4, 14.94, 43.8, 18.4, '#bfe6ff', 'corrigido 26/11/2026 (C12, D02, H13, H15): no canto do palco, junto ao acesso às salas'],
     ['Corredor dos fundos', 31.5, 15.0, 33.5, 20.0, '#dce8ef', 'confirmado (D02, H11): duas venezianas e porta de vidro no fundo'],
-    ['Salas 1–3: entrada (maquete à direita, Vivian à esquerda)', 44.0, 10.0, 49.0, 16.4, '#dce8ef', 'corrigido 26/11/2026 (C12 + indicação do responsável)'],
+    ['Salas 1–3: entrada (maquete à direita, posto de trabalho à esquerda)', 44.0, 10.0, 49.0, 16.4, '#dce8ef', 'corrigido 26/11/2026 (C12 + indicação do responsável)'],
     ['Salas 1–3: corredor à esquerda', 44.1, 5.0, 45.9, 10.0, '#dce8ef', 'indicação do responsável'], ['Salas 1–3: corredor das salas grandes', 44.1, 5.0, 51.6, 6.6, '#dce8ef', 'indicação do responsável'],
     ['Sala grande (oeste)', 44.1, 0.12, 49.4, 5.0, '#eef3f6', 'indicação do responsável; interior genérico'], ['Sala grande (leste)', 49.4, 0.12, 54.88, 5.0, '#eef3f6', 'indicação do responsável; interior genérico'],
     ['Sala em frente ao acesso', 49.0, 6.6, 54.88, 19.88, '#eef3f6', 'indicação do responsável; interior genérico'],

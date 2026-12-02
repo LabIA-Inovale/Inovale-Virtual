@@ -182,7 +182,8 @@
   add('mesinha', 10.82, 3.45, { id: 'mesinha-porta-externa' });
   add('sofa-azul', 25.0, 9.42, { id: 'sofa-azul' }); add('mesinha-azul', 23.75, 9.33);
   add('floreira', 27.9, 11.55); add('poltrona-branca', 29.3, 11.4, { rot: PI }); add('poltrona-branca', 30.55, 11.4, { rot: PI });
-  add('planta', 33.25, 11.75, { colisao: { circulo: 0.4 } });                         // ao lado da porta dupla (T04, T05), fora da entrada da SCL
+  add('planta', 32.85, 11.75, { colisao: { circulo: 0.48 } });                        // ao lado da porta dupla (T04, T05), fora da entrada da SCL;
+                                                                                      // círculo = alcance das folhas; 40 cm ao longo do vidro, longe da porta, para o vão da folha 2 ficar livre
 
   /* ================= interiores (vistos pelo vidro; salas fechadas) ================= */
   /* SCL: cadeiras pretas e planta na recepção (T08, T18) */

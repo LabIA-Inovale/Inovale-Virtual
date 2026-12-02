@@ -6,7 +6,7 @@ Status em 30/10/2026: **histórico (v1)**. As comparações estão em `comparaco
 
 | Material | O que é | Onde ficou |
 |---|---|---|
-| `Fotos corrigiri.zip` (13) e `Fotos corrigir 2.zip` (8) | 21 fotos tiradas para corrigir a maquete: **C01–C21** (índice em `indice-fotos-correcao.txt`) | extraídas em `referencia/fotos-hall-correcoes/lote1` e `lote2`; os ZIPs originais continuam na raiz |
+| `Fotos corrigiri.zip` (13) e `Fotos corrigir 2.zip` (8) | 21 fotos tiradas para corrigir a maquete: **C01–C21** (índice em `indice-fotos-correcao.txt`) | extraídas em `referencia/fotos-hall-correcoes/lote1` e `lote2`; os ZIPs originais ficam em `Orvalho-backups/zips-originais/`, fora do projeto (pasta irmã do repositório), com o `MANIFESTO.txt` que liga cada foto à cópia idêntica em `referencia/` (desde 02/12/2026) |
 | `Centro de Inovação Plantas-Layout3 (1).pdf` | **Planta baixa – Ático (3º andar)**, Prefeitura de Joaçaba, projeto executivo de divisórias, prancha 03/03, jan/2019, escala 1:125 | na raiz, sem alterações |
 | `FOTOS HALL/` (32) | fotos originais H01–H32 | sem alterações |
 

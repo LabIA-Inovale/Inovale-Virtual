@@ -27,7 +27,7 @@ P = {
   'cota_piso_estimada': {'valor': 12.6, 'status': 'estimado', 'base': '3 × 4,2 m (o 1º andar está a +4,2 m no jogo); não medido'},
   'pe_direito_forro': {'valor': 3.0, 'status': 'estimado', 'base': 'forro modular igual ao do Lab (3,0 m, MEDIDAS-lab-ia.md)'},
   'fontes': {
-    'fotos': 'referencia/fotos-terceiro-andar/numeradas/T01–T48.jpeg (originais em referencia/fotos-terceiro-andar/originais/; ZIP preservado na raiz)',
+    'fotos': 'referencia/fotos-terceiro-andar/numeradas/T01–T48.jpeg (originais em referencia/fotos-terceiro-andar/originais/; ZIP preservado em Orvalho-backups/zips-originais/, fora do projeto)',
     'pdf': 'Centro de Inovação Plantas-Layout3 (1).pdf — Planta baixa Ático, prancha 03/03, jan/2019, 1:125 (Prefeitura de Joaçaba). Projeto de divisórias de 2019: estrutura confiável; distribuição de salas desatualizada.',
     'lab': 'referencia/fotos-lab/ (11 fotos de 30/10/2026) e docs/MEDIDAS-lab-ia.md',
   },

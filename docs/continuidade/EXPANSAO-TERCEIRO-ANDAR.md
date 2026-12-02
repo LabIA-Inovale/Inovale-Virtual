@@ -192,3 +192,17 @@ Seis pontos marcados pelo responsável nas capturas da versão publicada, confer
   - as mesas de reunião com cadeiras pretas ficam no canto do fundo, junto à janela lateral, e a caixa de som no outro canto;
   - corredores: junto à parede da porta 0,85 m, central 0,95 m, entre as fileiras 0,8 m, diante das mesas de reunião 0,75 m e no fundo (fachada) 2,0 m;
   - percorrida com o teclado.
+
+## Estabilização de 02/12/2026 (Claude)
+
+A suíte completa, que não tinha sido rodada depois das rodadas de 26/11, falhava em 8 verificações do 3º andar, nos três corpos. Causas e correções:
+
+| Falha | Causa | Correção |
+|---|---|---|
+| `mesa-reuniao-6`: colisor 10 cm maior | A caixa tinha 2,0 × 1,9 m; a geometria visível (tampo de 1,8 m e cadeiras até ±0,945 m) mede 1,80 × 1,89 m | Caixa 1,8 × 1,9 m (`moveis-terceiro.js`) |
+| `caixa-som-tripe`: colisor 4,8 cm menor | O círculo de 0,30 m não alcançava a ponta dos pés abertos do tripé (0,348 m) | Círculo 0,35 m |
+| `planta` junto à porta dupla da Unoesc: colisor 8,3 cm menor | O círculo de 0,40 m não alcançava as folhas (0,483 m); a outra planta do mesmo tipo já usava 0,47 m | Círculo 0,48 m. As folhas são assimétricas (0,33 m na direção da porta, 0,48 m no sentido oposto), e o círculo fiel avançava sobre o vão da folha 2 da porta dupla: a folga caía para 0,32 m, menos que a Jujuba e a Gota precisam. O vaso foi deslocado 40 cm ao longo do vidro da SCL, para longe da porta (planta x 33,25 → 32,85, z 11,75 mantido). Continua à direita da porta dupla, no lado do corredor (T04, T05), a 3 cm do vidro, como antes. Uma tentativa anterior de afastá-lo 8 cm em z enfiava o vaso 5 cm no vidro e foi descartada |
+| Unoesc: "entre as cadeiras e a parede divisória" sem caminho | Alvo do teste anterior à reorientação da 3ª rodada: em (36,0; 8,3) agora fica a cadeira do instrutor, a 9 cm do quadro | Teste: duas paradas na frente da sala atual (ver `TESTES-E-VALIDACAO.md`) |
+| Escadas de emergência: "porta abre e dá na antecâmara" sem caminho (2) | As portas ficaram `trancada` na 2ª rodada de 26/11, de propósito; o teste ainda exigia entrar | Teste: vai até a porta e verifica que a antecâmara existe, não tem caminho e a porta não deixa passar |
+
+A aparência dos móveis não mudou; só a planta mudou de lugar (40 cm ao longo do vidro). Posição conferida por captura do corredor, no mesmo ângulo de T04/T05.

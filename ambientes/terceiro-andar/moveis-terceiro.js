@@ -207,7 +207,7 @@
   T['tapete-grande'] = { colisao: false, partes: function(){ return [parte(F.caixa(4.2, 0.025, 2.9, 0.01), 'cinza', 0, [M(0, 0.012, 0)])]; } };
   /* almofadões azul-marinho no chão, junto ao vidro da Unimed (T35–T39, T46) */
   /* mesa de reunião da sala Sicredi: tampo branco 1,8 × 0,9 e seis cadeiras pretas encaixadas (o colisor cobre tudo) */
-  T['mesa-reuniao-6'] = { colisao: { caixa: [2.0, 1.9] }, sombra: [2.3, 2.1], partes: function(){
+  T['mesa-reuniao-6'] = { colisao: { caixa: [1.8, 1.9] }, sombra: [2.3, 2.1], partes: function(){
     var cad = [-0.55, 0, 0.55].map(function(x){ return M(x, 0, -0.72); }).concat([-0.55, 0, 0.55].map(function(x){ return M(x, 0, 0.72, 0, Math.PI, 0); }));
     function comp(bs, ls){ var out = []; bs.forEach(function(b){ ls.forEach(function(l){ out.push(b.clone().multiply(l)); }); }); return out; }
     return [
@@ -272,7 +272,7 @@
     return [parte(Q(1.4, 0.04, 0.6, 0.012), 'branco', 0.008, [M(0, 0.74, 0)]), parte(Q(1.36, 0.62, 0.025, 0.008), 'branco', 0.006, [M(0, 0.4, 0.27)]),
       parte(Q(0.025, 0.66, 0.56, 0.008), 'branco', 0.006, [M(-0.68, 0.39, 0), M(0.68, 0.39, 0)]), parte(Q(0.34, 0.02, 0.24, 0.006), 'grafite', 0.005, [M(0.2, 0.77, 0)])];
   } };
-  T['caixa-som-tripe'] = { colisao: { circulo: 0.3 }, sombra: [0.6, 0.6], partes: function(){
+  T['caixa-som-tripe'] = { colisao: { circulo: 0.35 }, sombra: [0.6, 0.6], partes: function(){   // o círculo alcança a ponta dos pés do tripé
     var pes = []; for (var i = 0; i < 3; i++) { var a = i * Math.PI * 2 / 3; pes.push(M(Math.sin(a) * 0.17, 0.32, Math.cos(a) * 0.17, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5)); }
     return [parte(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 6), 'grafite', 0, pes), parte(F.cilindro(0.016, 1.0, 0.006, 8), 'grafite', 0, [M(0, 0.6, 0)]),
       parte(Q(0.3, 0.45, 0.28, 0.04), 'preto', 0.008, [M(0, 1.78, 0)])];
