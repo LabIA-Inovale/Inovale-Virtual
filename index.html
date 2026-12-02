@@ -101,34 +101,40 @@
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-menu3" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
   <symbol id="i-compartilhar" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
+  <symbol id="i-expandir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r="1.2"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
 </svg>
 
 <!-- ====== Instalação (celular e tablet no navegador): o jogo só abre pelo app instalado ====== -->
 <main class="instalar" id="instalar" hidden>
   <section class="inst acrylic" aria-labelledby="inst-t">
-    <div class="inst-marca">
-      <svg class="inst-gota" viewBox="0 0 26 30" aria-hidden="true"><defs><radialGradient id="dg-inst" cx="35%" cy="40%" r="70%"><stop offset="0" stop-color="#c9f3ff"/><stop offset=".5" stop-color="#2f9be8"/><stop offset="1" stop-color="#0a4f9c"/></radialGradient></defs><path d="M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z" fill="url(#dg-inst)" stroke="#0a4f9c" stroke-width="1.2"/><ellipse cx="9" cy="15" rx="3" ry="5" fill="#fff" opacity=".8" transform="rotate(20 9 15)"/></svg>
-      <div>
+    <div class="inst-apres">
+      <img class="inst-icone" src="icones/icone-512.png" alt="" width="96" height="96">
+      <div class="inst-titulo">
         <p class="kicker"><span class="dot"></span>Polo Inovale · protótipo</p>
         <h1 id="inst-t">Orvalho</h1>
       </div>
+      <p class="lede">Explore o Polo Inovale em 3D com o seu bonequinho de vidro-gelatina: o hall, o 1º andar, o 3º andar e o Laboratório de IA.</p>
+      <ul class="inst-vantagens" aria-label="Como o app funciona">
+        <li><svg class="i" aria-hidden="true"><use href="#i-expandir"/></svg>Tela cheia</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-girar"/></svg>Na horizontal</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-offline"/></svg>Funciona sem internet</li>
+      </ul>
     </div>
-    <p class="lede">Explore o Polo Inovale em 3D com o seu bonequinho de vidro-gelatina: o hall, o 1º andar, o 3º andar e o Laboratório de IA.</p>
-    <p class="inst-aviso"><svg class="i"><use href="#i-baixar"/></svg><span>Para jogar pelo celular, instale o Orvalho. Ele abre em tela cheia, na horizontal, e continua funcionando com a conexão fraca.</span></p>
-    <div class="inst-acoes" id="inst-acoes">
-      <button type="button" class="btn leaf" id="inst-btn" hidden><svg class="i"><use href="#i-baixar"/></svg><span>Instalar Orvalho</span></button>
+    <div class="inst-passo">
+      <p class="inst-aviso"><svg class="i" aria-hidden="true"><use href="#i-baixar"/></svg><span>Para jogar no celular, instale o app.</span></p>
+      <div class="inst-acoes" id="inst-acoes">
+        <button type="button" class="btn leaf" id="inst-btn" hidden><svg class="i"><use href="#i-baixar"/></svg><span>Instalar Orvalho</span></button>
+      </div>
+      <p class="inst-estado" id="inst-estado" role="status" aria-live="polite" hidden></p>
+      <section class="inst-manual" id="inst-manual" aria-labelledby="inst-manual-t">
+        <h2 id="inst-manual-t">Instalar pelo menu do navegador</h2>
+        <ol id="inst-passos"></ol>
+        <p class="inst-extra" id="inst-extra" hidden></p>
+      </section>
+      <p class="inst-depois"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Depois, abra o <b>Orvalho</b> pelo ícone da gota na tela inicial.</span></p>
     </div>
-    <p class="inst-estado" id="inst-estado" role="status" aria-live="polite" hidden></p>
-    <section class="inst-manual" id="inst-manual" aria-labelledby="inst-manual-t">
-      <h2 id="inst-manual-t">Instalar pelo menu do navegador</h2>
-      <ol id="inst-passos"></ol>
-      <p class="inst-extra" id="inst-extra" hidden></p>
-    </section>
-    <section class="inst-depois" aria-labelledby="inst-depois-t">
-      <h2 id="inst-depois-t">Depois de instalar</h2>
-      <p>Abra o <b>Orvalho</b> pelo ícone da gota na tela inicial (ou na lista de apps). O jogo começa por lá, já em tela cheia.</p>
-    </section>
   </section>
 </main>
 
@@ -162,6 +168,7 @@
       <span class="home-av-hint"><span class="so-mesa">clique</span><span class="so-toque">toque</span> para personalizar</span>
     </div>
     <div class="home-txt">
+      <img class="home-icone so-toque" src="icones/icone-512.png" alt="" width="64" height="64">
       <p class="kicker"><span class="dot"></span>Polo Inovale · protótipo</p>
       <h1 id="home-t">Orvalho</h1>
       <p class="lede">Explore o Laboratório de Inteligência Artificial em 3D com o seu bonequinho de vidro-gelatina.</p>

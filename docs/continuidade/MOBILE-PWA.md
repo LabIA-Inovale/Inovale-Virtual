@@ -11,7 +11,7 @@ Etapa iniciada em 02/12/2026, na branch `feature/mobile-pwa`. O Orvalho continua
 | `src/mobile/desempenho.js` | Ajusta a resolução pelo tempo real de cada quadro (só celular e tablet) |
 | `src/mobile/instalacao.js` | Instalação obrigatória no celular, registro do service worker e aviso de nova versão |
 | `css/mobile.css` | Telas de instalação e de rotação, controles, aviso de atualização e adaptação das telas existentes ao celular deitado |
-| `manifest.webmanifest`, `sw.js`, `icones/` | PWA. Os ícones são gerados por `docs/pwa/gerar-icones.js` a partir da gota do logotipo |
+| `manifest.webmanifest`, `sw.js`, `icones/` | PWA. Os ícones (gota de vidro sobre o céu Aero com a colina) são gerados por `node docs/pwa/gerar-icones.js`. O `icone-512.png` também é a imagem da tela de abertura do Android e aparece na tela de instalação e na tela inicial do app |
 | `testes/mobile.js` | `npm run teste:mobile` |
 
 Alterações em arquivos existentes:

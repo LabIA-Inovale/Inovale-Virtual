@@ -11,41 +11,63 @@ html.toque .so-mesa{display:none !important}
 html.exige-instalacao #inicio{display:none !important}
 html.exige-instalacao #instalar[hidden]{display:grid !important}   /* aparece já no 1º quadro, antes do JS do fim da página */
 .instalar{position:relative; z-index:1; min-height:100vh; min-height:100dvh; display:grid; place-items:center;
-  padding:max(18px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) max(22px, env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px))}
-.inst{width:min(560px,100%); padding:26px 24px 22px; display:grid; gap:14px}
-.inst-marca{display:flex; align-items:center; gap:16px}
-.inst-gota{width:58px; height:67px; flex:none; filter:drop-shadow(0 6px 10px rgba(10,79,156,.3))}
-.inst-marca .kicker{margin:0 0 4px; font-size:.86rem}
+  padding:max(16px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) max(18px, env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px))}
+.inst{width:min(520px,100%); padding:24px 22px 20px; display:grid; gap:18px}
+/* apresentação: o ícone do app (o mesmo da tela inicial do aparelho), o nome e o que muda ao instalar */
+.inst-apres{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"icone titulo" "lede lede" "vant vant"; align-items:center; gap:12px 16px}
+.inst-icone{grid-area:icone; width:78px; height:78px; border-radius:23%; display:block;
+  box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 0 0 4px rgba(11,58,110,.22), 0 10px 22px rgba(6,40,90,.3)}
+.inst-titulo{grid-area:titulo; min-width:0}
+.inst-titulo .kicker{margin:0 0 4px; font-size:.84rem}
 .inst h1{font:900 2.6rem/1 var(--f-display); margin:0; letter-spacing:-.02em; color:var(--ink)}
-.inst .lede{margin:0; color:var(--ink-soft); font-size:1rem}
-.inst-aviso{display:flex; gap:10px; align-items:flex-start; margin:0; padding:12px 14px; border-radius:18px;
-  border:2px solid rgba(11,58,110,.18); background:rgba(255,255,255,.72); color:var(--ink); font-weight:600; font-size:.95rem}
-.inst-aviso svg.i{width:22px; height:22px; flex:none; margin-top:1px; color:var(--sky-deep); stroke-width:2.3}
+.inst .lede{grid-area:lede; margin:0; color:var(--ink-soft); font-size:.98rem; line-height:1.45}
+.inst-vantagens{grid-area:vant; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none}
+.inst-vantagens li{display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 9px; border-radius:999px; color:var(--ink);
+  font-weight:700; font-size:.82rem; background:linear-gradient(180deg,#fff,#e2f3ff); border:2px solid rgba(11,58,110,.14);
+  box-shadow:inset 0 1px 0 #fff, 0 2px 6px rgba(6,40,90,.08)}
+.inst-vantagens svg.i{width:17px; height:17px; color:var(--sky-deep); stroke-width:2.3}
+/* o passo: instalar */
+.inst-passo{display:grid; gap:12px; align-content:start}
+.inst-aviso{display:flex; align-items:center; gap:10px; margin:0; color:var(--ink); font:800 1.05rem/1.25 var(--f-display)}
+.inst-aviso svg.i{width:34px; height:34px; padding:7px; flex:none; border-radius:50%; color:#fff; stroke-width:2.6;
+  background:radial-gradient(circle at 50% 25%,#9fdcff,#2f9be8 55%,#0a4f9c); box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--edge), 0 4px 10px rgba(6,40,90,.25)}
 .inst-acoes{display:flex}
+.inst-acoes:has(.btn[hidden]){display:none}
 .inst-acoes .btn{width:100%; justify-content:center; font-size:1.08rem; padding:15px 22px}
 .inst-estado{margin:0; padding:10px 14px; border-radius:14px; background:var(--leaf-pale); border:2px solid #b9e59a; color:var(--edge-leaf); font-weight:700}
-.inst h2{font:800 1.02rem/1.2 var(--f-display); margin:0 0 8px; color:var(--ink)}
-.inst-manual,.inst-depois{padding-top:12px; border-top:2px dashed rgba(11,58,110,.15)}
-.inst-manual ol{margin:0; padding-left:22px; display:grid; gap:6px; color:var(--ink-soft); font-size:.94rem}
+.inst-manual{padding:12px 14px 13px; border-radius:18px; background:rgba(255,255,255,.72); border:2px solid rgba(11,58,110,.12); box-shadow:inset 0 1px 0 #fff}
+.inst h2{font:800 .95rem/1.2 var(--f-display); margin:0 0 9px; color:var(--ink)}
+.inst-manual ol{margin:0; padding:0; list-style:none; counter-reset:passo; display:grid; gap:8px; color:var(--ink-soft); font-size:.92rem; line-height:1.4}
+.inst-manual li{counter-increment:passo; position:relative; padding-left:34px; min-height:24px}
+.inst-manual li::before{content:counter(passo); position:absolute; left:0; top:-1px; display:grid; place-items:center; width:24px; height:24px; border-radius:50%;
+  color:#fff; font:800 .8rem/1 var(--f-display); background:radial-gradient(circle at 50% 25%,#9fdcff,#2f9be8 55%,#0a4f9c); box-shadow:0 0 0 1.5px var(--edge)}
 .inst-manual b,.inst-depois b{color:var(--ink)}
 .inst-manual svg.i{width:18px; height:18px; vertical-align:-4px; color:var(--edge); stroke-width:2.4}
 .inst-extra{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 0}
-.inst-depois p{margin:0; color:var(--ink-soft); font-size:.94rem}
+.inst-depois{display:flex; align-items:center; gap:8px; margin:0; color:var(--ink-soft); font-size:.88rem}
+.inst-depois svg.i{width:16px; height:16px; flex:none; color:var(--edge-leaf); fill:currentColor; stroke-width:1.5}
 .instalar.instalado-ok .inst-manual{display:none}
+/* celular deitado: duas colunas, tudo numa tela só (sem rolar) */
 @media (orientation:landscape) and (max-height:560px){
-  .instalar{place-items:center}
-  .inst{width:min(880px,100%); grid-template-columns:1fr 1fr; grid-auto-flow:dense; column-gap:24px; row-gap:10px; padding:18px 22px; align-items:start}
-  .inst-marca,.inst .lede,.inst-aviso{grid-column:1}
-  .inst-acoes,.inst-estado,.inst-manual,.inst-depois{grid-column:2}
-  .inst-marca{grid-row:1} .inst .lede{grid-row:2} .inst-aviso{grid-row:3 / span 2}
-  .inst-acoes{grid-row:1; align-self:center} .inst-estado{grid-row:2} .inst-manual{grid-row:3} .inst-depois{grid-row:4}
-  .inst-acoes:has(.btn[hidden]){display:none}
-  .inst h1{font-size:2rem} .inst-gota{width:44px; height:51px}
-  .inst .lede,.inst-aviso,.inst-manual ol,.inst-depois p{font-size:.86rem}
-  .inst-aviso{padding:10px 12px}
+  .instalar{padding-top:max(12px, env(safe-area-inset-top,0px)); padding-bottom:max(12px, env(safe-area-inset-bottom,0px))}
+  .inst{width:min(860px,100%); grid-template-columns:1fr 1.08fr; gap:28px; padding:20px 24px; align-items:center}
+  .inst-apres{gap:10px 14px}
+  .inst-icone{width:64px; height:64px}
+  .inst h1{font-size:2.15rem}
+  .inst-titulo .kicker{font-size:.78rem}
+  .inst .lede{font-size:.86rem; line-height:1.4}
+  .inst-vantagens li{font-size:.76rem; padding:5px 10px 5px 8px}
+  .inst-vantagens svg.i{width:15px; height:15px}
+  .inst-passo{gap:10px}
+  .inst-aviso{font-size:.96rem}
+  .inst-aviso svg.i{width:30px; height:30px; padding:6px}
   .inst-acoes .btn{padding:12px 18px; font-size:1rem}
-  .inst-manual,.inst-depois{padding-top:8px}
-  .inst h2{font-size:.94rem; margin-bottom:5px}
+  .inst-manual{padding:10px 12px 11px}
+  .inst h2{font-size:.88rem; margin-bottom:7px}
+  .inst-manual ol{font-size:.84rem; gap:6px}
+  .inst-manual li{padding-left:30px; min-height:22px}
+  .inst-manual li::before{width:22px; height:22px; font-size:.74rem}
+  .inst-depois{font-size:.8rem}
 }
 
 /* ---------- gestos: dentro do jogo, nada de rolar, dar zoom na página, selecionar texto ou menu de toque longo ---------- */
@@ -133,15 +155,51 @@ html.toque .hud-top{padding-left:max(16px, env(safe-area-inset-left,0px)); paddi
 body.em-jogo .atualizacao{top:auto; bottom:max(12px, env(safe-area-inset-bottom,0px))}
 html.toque body.em-jogo .atualizacao{top:max(10px, env(safe-area-inset-top,0px)); bottom:auto}
 
+/* ---------- tela inicial no toque: ícone do app ao lado do nome, ações em destaque, dicas em pílulas ---------- */
+html.toque .home-txt{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"icone kicker" "icone titulo" "lede lede" "acoes acoes" "dicas dicas"; column-gap:16px; align-items:center}
+html.toque .home-icone{grid-area:icone; width:64px; height:64px; border-radius:23%; display:block;
+  box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 0 0 4px rgba(11,58,110,.22), 0 8px 18px rgba(6,40,90,.28)}
+html.toque .home-txt .kicker{grid-area:kicker; align-self:end; margin:0 0 4px}
+html.toque .home h1{grid-area:titulo; align-self:start; margin:0}
+html.toque .home .lede{grid-area:lede; margin:14px 0 18px}
+html.toque .home .actions{grid-area:acoes}
+html.toque .home .facts{grid-area:dicas; gap:8px; margin:16px 0 0}
+html.toque .home .facts li{gap:6px; padding:6px 12px 6px 9px; border-radius:999px; color:var(--ink); font-weight:700; font-size:.8rem;
+  background:linear-gradient(180deg,#fff,#e2f3ff); border:2px solid rgba(11,58,110,.14); box-shadow:inset 0 1px 0 #fff, 0 2px 6px rgba(6,40,90,.08)}
+html.toque .home .facts svg.i{width:17px; height:17px; color:var(--sky-deep); stroke-width:2.3}
+html.toque .home .facts .fact-ico.joy{width:16px; height:16px}
+html.toque .home-av-hint{font-size:.66rem}
+@media (max-width:760px){
+  html.toque .home{gap:40px; padding:26px 20px 24px}
+  html.toque .home-av, html.toque .home-av .avatar{width:180px; height:180px}
+  html.toque .home-txt{grid-template-columns:auto auto; justify-content:center; column-gap:12px; text-align:left}
+  html.toque .home-icone{width:50px; height:50px}
+  html.toque .home-txt .kicker{white-space:nowrap; font-size:.8rem}
+  html.toque .home h1{font-size:2.4rem}
+  html.toque .home .lede{text-align:center; font-size:.98rem}
+  html.toque .home .actions{flex-direction:column; align-items:stretch}
+  html.toque .home .actions .btn{justify-content:center}
+}
+
 /* ---------- telas existentes em telas baixas (celular deitado), só no modo de toque ---------- */
 @media (max-height:520px) and (orientation:landscape){
-  /* tela inicial */
-  html.toque .inicio{place-items:start center; padding-top:max(14px, env(safe-area-inset-top,0px)); padding-bottom:max(14px, env(safe-area-inset-bottom,0px))}
-  html.toque .home{gap:28px; padding:22px 26px}
-  html.toque .home-av, html.toque .home-av .avatar{width:170px; height:170px}
-  html.toque .home h1{font-size:2.6rem; margin-bottom:6px}
-  html.toque .home .lede{margin-bottom:14px; font-size:1rem}
-  html.toque .facts{margin-top:14px}
+  /* tela inicial: centralizada na altura, avatar e nome um pouco menores, ações lado a lado */
+  html.toque .inicio{padding:max(12px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(12px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+  html.toque .home{width:min(840px,100%); grid-template-columns:auto 1fr; gap:34px; padding:22px 28px 22px 26px; text-align:left}
+  html.toque .home-av, html.toque .home-av .avatar{width:178px; height:178px}
+  html.toque .home-av{margin-bottom:22px}
+  html.toque .home-av-hint{bottom:-28px}
+  html.toque .home-icone{width:54px; height:54px}
+  html.toque .home h1{font-size:2.5rem}
+  html.toque .home-txt .kicker{font-size:.8rem; margin-bottom:2px}
+  html.toque .home .lede{margin:10px 0 14px; font-size:.92rem; line-height:1.4}
+  html.toque .home .actions{flex-wrap:nowrap; gap:10px}
+  html.toque .home .actions .btn{padding:12px 18px; font-size:.98rem; white-space:nowrap}
+  html.toque .home .actions .btn.leaf{flex:1 1 auto; justify-content:center}
+  html.toque .home .facts{margin-top:12px}
+  html.toque .home .facts li{font-size:.74rem; padding:5px 10px 5px 8px}
+}
+@media (max-height:520px) and (orientation:landscape){
   /* painéis e conversas */
   html.toque .painel-back{padding:10px max(12px, env(safe-area-inset-right,0px)) 10px max(12px, env(safe-area-inset-left,0px))}
   html.toque .painel{max-height:calc(100dvh - 20px); padding:18px 22px 16px}
