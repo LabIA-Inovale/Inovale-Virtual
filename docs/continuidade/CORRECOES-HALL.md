@@ -92,3 +92,7 @@
   - Anexo novo com `semParedes` (piso e forro sob a laje, a 3,1 m); as paredes vêm dos painéis.
 - **Maquete do prédio:** pedestal de 0,95 m e o prédio em escala (térreo e 2º andar com fachada de vidro, lajes, ático recuado com jardineira, árvores). Não parece mais uma mesa e colide pela peça inteira.
 - **Sem foto do interior:** a profundidade das salas e a posição exata das portas seguem a descrição do responsável. O vão do acesso continua onde está em C12.
+
+- **Vivian removida (26/11/2026, a pedido do responsável):** a personagem não existe na referência. Saíram a NPC, o "Conversar" e o colisor atrás do posto; o posto de trabalho (mesa e cadeira) ficou vazio na entrada.
+
+- **Bolha da maquete (02/12/2026):** o ponto de interação da maquete (46,4; 14,9) fica na faixa onde o boneco para, 0,33 m à frente dela. A regra "de frente para o equipamento" media a direção até esse ponto, que ficava ao lado ou atrás do boneco quando ele chegava perto: o Esguio encostado na maquete nunca via a bolha, e os outros corpos falhavam em cerca de 1/3 das chegadas. O interativo ganhou `alvo: [46.4, 1.0, 15.6]` (a própria maquete), o mesmo recurso do podcast e do servidor no 1º andar. O alcance e o marcador não mudaram; a bolha fica na mesma altura.

@@ -157,7 +157,7 @@
     raf = requestAnimationFrame(loop);
   }
   /* ---------- pulo ---------- */
-  var camAlvo = { x: 0, y: 0, z: 0, vx: 0, vz: 0 }, E3 = new THREE.Vector3();
+  var camAlvo = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
   function pular(){
     if (pulo.fase !== 0 || sentado || travado || conversa || (inter && inter.aberto())) return;   // só do chão: sem pulo duplo
     if (amb.alturaPiso && Math.abs(st.y - (amb.alturaPiso(st.x, st.z, st.y) || st.y)) > 0.05) return; // em transição de piso

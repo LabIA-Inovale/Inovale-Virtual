@@ -31,7 +31,6 @@
         var fe = new THREE.Mesh(geoF, mats[1]), fd = new THREE.Mesh(geoF, mats[0]);
         fe.position.set(-w / 4, (hp - 0.012) / 2, 0.06); fd.position.set(w / 4, (hp - 0.012) / 2, 0.06); g.add(fe, fd);
         /* cabine: inox escovado, piso escuro, luz no teto, corrimão e painel de botões */
-        var cab = [];
         function caixa(bw, bh, bd, x, y, z, m){ var mm = new THREE.Mesh(ctx.guarda(new THREE.BoxGeometry(bw, bh, bd)), m); mm.position.set(x, y, z); g.add(mm); return mm; }
         caixa(w + 0.3, hp + 0.25, 0.04, 0, (hp + 0.25) / 2, fundo + 0.11, inox);
         caixa(0.04, hp + 0.25, fundo, -w / 2 - 0.15, (hp + 0.25) / 2, 0.11 + fundo / 2, inox);

@@ -15,7 +15,7 @@ Data: 25/11/2026. Etapa só de **análise e planta**: nada foi modelado, e o Hal
 | `planta-3o-andar-v0.svg` / `.png` | a planta desenhada, com legenda e pontos de foto |
 | `comparacoes/pdf-atico-girado-180-orientacao-do-jogo.png` | o PDF oficial girado para a mesma orientação da planta v0 |
 
-Fotos: o ZIP `WhatsApp Unknown 2026-11-25 at 09.48.20.zip` continua na raiz, sem alterações. A extração ficou em `referencia/fotos-terceiro-andar/originais/` e as cópias numeradas em `referencia/fotos-terceiro-andar/numeradas/`. Tudo isso fica fora do Git: as fotos e o ZIP pelas regras existentes, e a planta gerada e as comparações por linhas novas no `.gitignore`, no mesmo padrão do hall.
+Fotos: o ZIP `WhatsApp Unknown 2026-11-25 at 09.48.20.zip` foi preservado sem alterações; desde 02/12/2026 fica em `Orvalho-backups/zips-originais/`, fora do projeto (pasta irmã do repositório), com o `MANIFESTO.txt` que liga cada foto à cópia idêntica em `referencia/`. A extração ficou em `referencia/fotos-terceiro-andar/originais/` e as cópias numeradas em `referencia/fotos-terceiro-andar/numeradas/`. Tudo isso fica fora do Git: as fotos e o ZIP pelas regras existentes, e a planta gerada e as comparações por linhas novas no `.gitignore`, no mesmo padrão do hall.
 
 **Convenção usada neste documento**
 

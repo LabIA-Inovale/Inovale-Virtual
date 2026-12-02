@@ -64,11 +64,11 @@
   add('balcao-banquetas', 41.3, 12.9);                                         // banquetas viradas para o acesso (+z)
   add('balcao-info', 43.4, 14.35, { rot: -PI / 2 });                           // painel INOVALE voltado para o hall
   /* salas 1, 2 e 3 sob a ala leste (indicação do responsável, 26/11/2026; C12): quem entra pelo acesso tem a maquete do
-     prédio à direita e a Vivian à esquerda; à esquerda sai o corredor que, no fim, dá nas duas salas grandes junto às janelas
+     prédio à direita e um posto de trabalho à esquerda; à esquerda sai o corredor que, no fim, dá nas duas salas grandes junto às janelas
      da fachada; seguindo reto depois da maquete fica a outra sala. Interiores sem foto: escritórios simples, fechados e vistos
      pelo vidro (portas de vidro fixas). */
   add('maquete', 46.4, 15.6);                                                   // à direita de quem entra
-  add('mesa-branca-pc', 47.4, 10.95, { rot: PI }); add('cadeira', 47.4, 10.35); // posto da Vivian, à esquerda de quem entra
+  add('mesa-branca-pc', 47.4, 10.95, { rot: PI }); add('cadeira', 47.4, 10.35); // posto de trabalho, à esquerda de quem entra
   [[45.6, 1.6, 0], [47.8, 1.6, 0], [45.6, 3.4, PI], [47.8, 3.4, PI],              // sala grande junto à fachada (oeste)
    [50.9, 1.6, 0], [53.3, 1.6, 0], [50.9, 3.4, PI], [53.3, 3.4, PI],              // sala grande junto à fachada (leste)
    [50.6, 8.2, 0], [53.2, 8.2, 0], [50.6, 9.9, PI], [53.2, 9.9, PI],              // sala em frente ao acesso
@@ -221,8 +221,7 @@
       lances: [{ a0: 3.4, a1: 7.0, h0: 0, h1: 2.1 }, { a0: 8.2, a1: 11.8, h0: 2.1, h1: 4.2 }] }],
     obstaculos: [
       { caixa: [29.1, 2.05, 36.9, 5.55], motivo: 'bloco de cadeiras (lado da fachada)' },
-      { caixa: [29.1, 6.95, 36.9, 10.45], motivo: 'bloco de cadeiras (lado interno)' },
-      { caixa: [46.5, 10.05, 48.3, 10.65], motivo: 'posto da Vivian (atrás da mesa)' }
+      { caixa: [29.1, 6.95, 36.9, 10.45], motivo: 'bloco de cadeiras (lado interno)' }
     ],
     /* salas fechadas (vistas pelo vidro) e áreas sem acesso sob a ala leste: fora da malha de navegação dos testes */
     fechadas: [[44.13, 0.12, 49.4, 5.0], [49.4, 0.12, 54.88, 5.0], [51.6, 5.0, 54.88, 6.6], [49.0, 6.6, 54.88, 19.88], [45.9, 6.6, 49.0, 10.0], [44.13, 16.4, 49.0, 19.88]]
@@ -289,7 +288,7 @@
       { a: [44.12, 0.12], b: [54.88, 0.12], y0: 0, y1: 3.1, tipo: 'janelas', cor: '#e9e7e2', persiana: 0.5 },     // fachada (janelas)
       { a: [54.88, 0.12], b: [54.88, 19.88], y0: 0, y1: 3.1, tipo: 'janelas', cor: '#e9e7e2', persiana: 0.5 },    // lateral leste (janelas)
       { a: [44.0, 19.88], b: [54.88, 19.88], y0: 0, y1: 3.1, tipo: 'parede', cor: '#e7e4de' },
-      /* entrada: parede do posto da Vivian, fundo atrás da maquete e frente da sala em frente ao acesso */
+      /* entrada: parede do posto de trabalho, fundo atrás da maquete e frente da sala em frente ao acesso */
       { a: [45.9, 10.0], b: [49.0, 10.0], y0: 0, y1: 3.1, tipo: 'parede', cor: '#efeeea', esp: 0.1 },
       { a: [44.13, 16.4], b: [49.0, 16.4], y0: 0, y1: 3.1, tipo: 'parede', cor: '#efeeea', esp: 0.1 },
       { a: [49.0, 6.6], b: [49.0, 10.0], y0: 0, y1: 3.1, tipo: 'parede', cor: '#efeeea', esp: 0.1 },
@@ -438,7 +437,6 @@
        de frente para a porta dela: Dagliê logo na entrada, Danimara mais para dentro. */
     npcs: [
       { nome:'Keila', x:17.3, y:0.45, z:9.2, rot:PI, cor:'violeta', olhos:'feliz', acessorio:'fone', corAcessorio:'lilas', acena:true },
-      { nome:'Vivian', x:47.4, y:0, z:10.35, rot:0, cor:'azul', olhos:'feliz', acessorio:'tiara', corAcessorio:'sol', sentada:true },   // entrada das salas 1, 2 e 3
       { nome:'Dagliê', x:52.6, y:4.2, z:15.65, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', sentada:true },
       { nome:'Danimara', x:53.1, y:4.2, z:18.75, rot:-PI / 2, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'lilas', sentada:true, tatuagem:true }
     ],
@@ -457,8 +455,7 @@
       { id: 'totem', x: 22.63, y: 1.4, z: 8.4, raio: 1.6, rotulo: 'Totem de orientação', conteudo: 'totem' },
       { id: 'painel', x: 22.4, y: 1.4, z: 3.5, raio: 2.0, rotulo: 'Painel institucional', conteudo: 'painel' },
       { id: 'telao', x: 41.6, y: 2.2, z: 6.25, raio: 4.2, rotulo: 'Telão', conteudo: 'telao' },
-      { id: 'expositores', x: 46.4, y: 1.2, z: 14.9, raio: 1.5, rotulo: 'Maquete do prédio', conteudo: 'expositores' },
-      { id:'vivian', x:47.4, y:1.1, z:11.85, piso:0, raio:1.35, rotulo:'Conversar', conteudo:'vivian', npc:'Vivian', alvo:[47.4, 1.3, 10.35] },
+      { id: 'expositores', x: 46.4, y: 1.2, z: 14.9, raio: 1.5, rotulo: 'Maquete do prédio', conteudo: 'expositores', alvo: [46.4, 1.0, 15.6] },   // alvo = a própria maquete: a "frente" vale mesmo encostado nela (a bolha fica na mesma altura)
       { id: 'nexo', x: 41.0, y: 1.3, z: 14.7, raio: 1.7, rotulo: 'Sala Nexo', conteudo: 'nexo' },
       { id: 'cafeteria', x: 4.3, y: 1.2, z: 13.25, raio: 2.4, rotulo: 'Cafeteria Pin', conteudo: 'cafeteria' },
       { id: 'escada', x: 43.2, y: 1.4, z: 3.1, raio: 1.9, rotulo: '1º andar', conteudo: 'escada' },

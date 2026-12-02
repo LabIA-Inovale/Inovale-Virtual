@@ -49,6 +49,42 @@ Além dos testes anteriores, o Hall passa a validar:
 - quatro empresas confirmadas na Incubadora;
 - erros de console e desempenho.
 
+## Estabilização de 02/12/2026 (Claude)
+
+Antes: `npm run teste:tudo` parava no 2º passo, com 8 falhas no 3º andar (as mesmas nos três corpos, já presentes antes da limpeza de 02/12). No Hall, a parada da maquete falhava às vezes. Causas e correções no jogo: ver `EXPANSAO-TERCEIRO-ANDAR.md` ("Estabilização de 02/12/2026") e `CORRECOES-HALL.md` ("Bolha da maquete").
+
+**Alterações em `testes/navegacao.js` (3º andar), com justificativa:**
+
+- **Unoesc:** a parada "entre as cadeiras e a parede divisória" (alvo (36,0; 8,3)) é anterior à reorientação da 3ª rodada de 26/11; o ponto caiu sobre a cadeira do instrutor, encostada no quadro. Foi trocada por duas paradas na frente da sala atual: entre a 1ª fileira e o quadro (34,2; 7,9) e do outro lado da mesa do instrutor (38,6; 7,9). Elas exigem contornar a mesa do instrutor, e a largura "frente da sala" continua medida (1,70 m exigidos, 2,31 m livres).
+- **Escadas de emergência:** desde a 2ª rodada de 26/11 as portas são `trancada` (decisão registrada). As paradas que exigiam entrar na antecâmara viraram:
+  1. ida até a frente da porta, com o teclado;
+  2. verificação `bloqueada`: a antecâmara existe (piso livre com folga maior que o colisor), o planejador não acha caminho, e empurrar a porta por 1,5 s deixa o boneco encostado nela (z entre 11,5 − r − 0,15 e 11,5 − r + 0,03), sem atravessar.
+- **Nova função `empurrarAte`:** anda em direção a um ponto corrigindo a tecla pela câmera, como `dirigir`, por um tempo fixo.
+- Nenhuma tolerância foi alterada e nenhuma verificação foi removida. A auditoria de colisores continua com 4 cm.
+
+**Resultado:** três execuções consecutivas de `npm run teste:tudo`, mais `npm run teste:primeiro`:
+
+| Execução | Duração | Verificações | Falhas |
+|---|---:|---:|---:|
+| 1 | 35 min | 1.351 | 0 |
+| 2 | 35 min | 1.351 | 0 |
+| 3 | 35 min | 1.351 | 0 |
+| `teste:primeiro` | — | 21 | 0 |
+
+A contagem é de verificações (linhas `✔`/`✘` de cada teste). As linhas de resumo do fim de cada cenário ("✔ tudo certo · relatório em…") não entram.
+
+Depois das três execuções, a planta junto à porta dupla da Unoesc foi deslocada outra vez (ver `EXPANSAO-TERCEIRO-ANDAR.md`). Ela só existe no 3º andar, cujos três cenários foram rodados de novo na posição final: 160 ✔ e 0 ✘ por corpo, com a folha 2 da porta dupla tendo 0,39 m de folga.
+
+- **Por cenário, em cada execução:**
+  - fluxo do avatar: 8 ✔;
+  - 3º andar: 160 ✔ por corpo, com 99,5% / 99,5% / 99,2% do piso alcançável;
+  - Lab avulso: 32 ✔, 100%;
+  - Hall + 1º andar: 277 ✔ por corpo, 100%.
+- **Console:** sem erros nos 8 cenários.
+- **Desempenho:** 61 fps (limite da tela); 3º andar com ~307 chamadas de desenho e 1,15 M triângulos; Hall com ~475 chamadas e 1,97 M triângulos.
+- **Esguio no Hall:** além das três execuções, mais três rodadas avulsas passaram (277 ✔ cada).
+- **Maquete:** 33 de 33 chegadas com a bolha nos três corpos; antes, cerca de 1/3 falhava.
+
 ## 3º andar e Lab integrado (25/11/2026, Claude)
 
 `npm run teste:tudo` passou a rodar, nesta ordem:

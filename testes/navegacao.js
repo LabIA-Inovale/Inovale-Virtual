@@ -207,9 +207,15 @@ const CONF = {
       { nome: '→ SCL Automação (vista do corredor)', alvo: [26.9, 7.3], olhar: [26.9, 8.95], interativo: 'SCL Automação' },
       { nome: '→ atravessa a porta dupla do salão', alvo: [32.2, 7.5] },
       { nome: '→ Unoesc: corredor central entre as fileiras', alvo: [34.8, 4.0] },
-      { nome: '→ Unoesc: entre as cadeiras e a parede divisória', alvo: [36.0, 8.3] },
+      /* Unoesc reorientada (3ª rodada de 26/11): os alunos olham para a divisória; a frente da sala, entre a 1ª fileira e o
+         quadro, é a faixa livre junto à parede (o alvo antigo, (36,0; 8,3), caiu sobre a cadeira do instrutor) */
+      { nome: '→ Unoesc: frente da sala, entre a 1ª fileira e o quadro', alvo: [34.2, 7.9] },
+      { nome: '→ Unoesc: frente da sala, do outro lado da mesa do instrutor', alvo: [38.6, 7.9] },
       { nome: '→ volta ao corredor', alvo: [25.0, 7.4] },
-      { nome: '→ escada de emergência (lado do palco): porta abre e dá na antecâmara', alvo: [22.2, 12.3] },
+      /* escadas de emergência: portas trancadas desde a 2ª rodada de 26/11 (só as do Lab e da Unoesc abrem). O percurso vai até
+         a porta; em seguida o teste confirma que a antecâmara existe, mas não tem caminho, e que a porta não deixa passar */
+      { nome: '→ escada de emergência (lado do palco): diante da porta', alvo: [22.2, 11.0] },
+      { nome: '   escada de emergência (lado do palco): porta trancada', alvo: [22.2, 12.3], bloqueada: { portaZ: 11.5 } },
       { nome: '→ de volta ao hall de estar', alvo: [19.5, 10.0] },
       { nome: '→ nicho do banheiro PCD', alvo: [17.3, 12.2] },
       { nome: '→ Salus (porta adesivada)', alvo: [18.7, 7.2], olhar: [18.7, 6.05], interativo: 'Salus' },
@@ -217,7 +223,8 @@ const CONF = {
       { nome: '→ hall de estar: entre o sofá e a mesa de centro', alvo: [10.65, 7.75] },
       { nome: '→ Unimed (porta)', alvo: [7.4, 10.4], olhar: [5.95, 10.7], interativo: 'Unimed Meio Oeste SC' },
       { nome: '→ elevador', alvo: [11.3, 10.4], olhar: [11.3, 11.4], interativo: 'Térreo, 1º e 3º andar' },
-      { nome: '→ escada de emergência (lado do café): antecâmara', alvo: [9.5, 12.3] },
+      { nome: '→ escada de emergência (lado do café): diante da porta', alvo: [9.49, 11.0] },
+      { nome: '   escada de emergência (lado do café): porta trancada', alvo: [9.5, 12.3], bloqueada: { portaZ: 11.5 } },
       { nome: '→ passagem da porta externa', alvo: [7.3, 1.6] },
       { nome: '→ volta ao Lab (entra pela porta)', alvo: [25.6, 3.5] }
     ]
@@ -279,6 +286,22 @@ async function dirigir(page, rota, nome, log) {
   } finally { await soltar(); }
   await page.waitForTimeout(250);
   return ((Date.now() - t0) / 1000).toFixed(1);
+}
+/* anda em direção a (x, z) por ms milissegundos, corrigindo a tecla pela câmera (para empurrar uma porta ou parede) */
+async function empurrarAte(page, x, z, ms) {
+  const t0 = Date.now(), segurando = new Set();
+  try {
+    while (Date.now() - t0 < ms) {
+      const s = await page.evaluate(() => __estado()), dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1;
+      const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
+      const a = (dx * fx + dz * fz) / d, b = (dx * rx + dz * rz) / d, quero = new Set();
+      if (a > 0.38) quero.add('KeyW'); if (a < -0.38) quero.add('KeyS'); if (b > 0.38) quero.add('KeyD'); if (b < -0.38) quero.add('KeyA');
+      for (const k of [...segurando]) if (!quero.has(k)) { await page.keyboard.up(k); segurando.delete(k); }
+      for (const k of quero) if (!segurando.has(k)) { await page.keyboard.down(k); segurando.add(k); }
+      await page.waitForTimeout(35);
+    }
+  } finally { for (const k of segurando) await page.keyboard.up(k); }
+  await page.waitForTimeout(300);
 }
 /* vira o boneco para um ponto com um toque curto de tecla (ele se vira para onde anda) */
 async function virarPara(page, x, z) {
@@ -342,6 +365,14 @@ async function virarPara(page, x, z) {
   const PARADAS = CONF[AMBIENTE].paradas;
   rel.percurso = [];
   for (const p of PARADAS) {
+    if (p.bloqueada) {   // passagem fechada de propósito (porta trancada): o lugar existe, mas não se chega lá, e empurrar a porta não atravessa
+      const b = await page.evaluate(([x, z, r]) => { const d = Orvalho.jogo._debug(); return { piso: d.amb.limites.dentroDaSala(x, z) && d.amb.colisao.folga({ x, z }, 0) >= r, rota: !!__planejar(x, z, r) }; }, [p.alvo[0], p.alvo[1], base.raio]);
+      await empurrarAte(page, p.alvo[0], p.alvo[1], 1500);
+      const s = await page.evaluate(() => __estado()), encosto = p.bloqueada.portaZ - base.raio;   // o alvo fica além da porta, em z maior
+      rel.percurso.push({ trecho: p.nome, bloqueada: true, pisoExiste: b.piso, caminho: b.rota, parou: [+s.x.toFixed(2), +s.z.toFixed(2)] });
+      ok(b.piso && !b.rota && s.z <= encosto + 0.03 && s.z >= encosto - 0.15, `${p.nome}: a antecâmara existe e não tem caminho; empurrando a porta, o boneco parou encostado (z = ${s.z.toFixed(2)}, porta em ${p.bloqueada.portaZ})`);
+      continue;
+    }
     const rota = await page.evaluate(([x, z, r]) => __planejar(x, z, r), [p.alvo[0], p.alvo[1], base.raio]);
     if (!rota) { ok(false, `${p.nome}: sem caminho na planta`); continue; }
     let seg, err = null;

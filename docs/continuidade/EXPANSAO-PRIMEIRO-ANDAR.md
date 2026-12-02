@@ -61,7 +61,7 @@ Data: 30/10/2026. Esta revisão substitui a leitura da primeira expansão, que n
 - X46 e X47: `WhatsApp Image 2026-10-30 at 16.32.03.jpeg` e `16.32.04.jpeg`, na raiz do repositório. São fotos do térreo que não constavam do índice anterior e são decisivas:
   - X46 mostra o ACIOC Hub acima do café, com a frente de vidro e o grafismo verde na borda da laje.
   - X47 mostra o palco, a escada e o 1º andar continuando por cima da parede do palco, com as portas pretas "INCUBADORA JOAÇABA" e os cartazes das empresas incubadas.
-- O ZIP original (`WhatsApp Unknown 2026-10-30 at 16.32.09.zip`) continua na raiz. Ele não está em `referencia/`, ao contrário do que dizia a versão anterior deste documento.
+- O ZIP original (`WhatsApp Unknown 2026-10-30 at 16.32.09.zip`) foi preservado sem alterações e, desde 02/12/2026, fica em `Orvalho-backups/zips-originais/`, fora do projeto (pasta irmã do repositório), com o `MANIFESTO.txt` que liga cada foto à cópia idêntica em `referencia/`. As fotos extraídas estão em `referencia/fotos-primeiro-andar/`.
 
 ## O que estava errado na expansão anterior
 
