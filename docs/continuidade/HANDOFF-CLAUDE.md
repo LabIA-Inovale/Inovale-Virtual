@@ -106,6 +106,7 @@ python3 -m http.server 8000
 npm install
 npm run teste:tudo
 npm run teste:avatar
+npm run teste:mobile    # celular e PWA (docs/continuidade/MOBILE-PWA.md)
 
 python3 docs/hall/gerar-planta-v2.py docs/hall
 sips -s format png docs/hall/planta-hall-v2.svg --out docs/hall/planta-hall-v2.png

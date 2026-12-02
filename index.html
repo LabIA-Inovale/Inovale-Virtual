@@ -6,10 +6,21 @@
 <title>Orvalho · Lab de IA</title>
 <meta name="description" content="Explore o Laboratório de IA em 3D, com um bonequinho de vidro-gelatina no estilo Frutiger Aero.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 30%27%3E%3Cpath d=%27M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z%27 fill=%27%232f9be8%27 stroke=%27%230a4f9c%27/%3E%3Cellipse cx=%279%27 cy=%2715%27 rx=%273%27 ry=%275%27 fill=%27%23fff%27 opacity=%27.8%27 transform=%27rotate(20 9 15)%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2f9be8">
+<meta name="application-name" content="Orvalho">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orvalho">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<!-- plataforma (celular, tablet, computador, híbrido; navegador ou app instalado): antes do CSS, para a tela certa aparecer no 1º quadro -->
+<script src="src/plataforma.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="css/orvalho.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 
@@ -84,7 +95,42 @@
   <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18M15 12.5v.01"/></symbol>
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
+  <symbol id="i-correr" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></symbol>
+  <symbol id="i-pular" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></symbol>
+  <symbol id="i-girar" viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="15" rx="2"/><path d="M3 15.5a9 9 0 0 0 8 6M21 8.5a9 9 0 0 0-8-6M9 21.5l2 0 0-2M15 2.5l-2 0 0 2"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-menu3" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+  <symbol id="i-compartilhar" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
 </svg>
+
+<!-- ====== Instalação (celular e tablet no navegador): o jogo só abre pelo app instalado ====== -->
+<main class="instalar" id="instalar" hidden>
+  <section class="inst acrylic" aria-labelledby="inst-t">
+    <div class="inst-marca">
+      <svg class="inst-gota" viewBox="0 0 26 30" aria-hidden="true"><defs><radialGradient id="dg-inst" cx="35%" cy="40%" r="70%"><stop offset="0" stop-color="#c9f3ff"/><stop offset=".5" stop-color="#2f9be8"/><stop offset="1" stop-color="#0a4f9c"/></radialGradient></defs><path d="M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z" fill="url(#dg-inst)" stroke="#0a4f9c" stroke-width="1.2"/><ellipse cx="9" cy="15" rx="3" ry="5" fill="#fff" opacity=".8" transform="rotate(20 9 15)"/></svg>
+      <div>
+        <p class="kicker"><span class="dot"></span>Polo Inovale · protótipo</p>
+        <h1 id="inst-t">Orvalho</h1>
+      </div>
+    </div>
+    <p class="lede">Explore o Polo Inovale em 3D com o seu bonequinho de vidro-gelatina: o hall, o 1º andar, o 3º andar e o Laboratório de IA.</p>
+    <p class="inst-aviso"><svg class="i"><use href="#i-baixar"/></svg><span>Para jogar pelo celular, instale o Orvalho. Ele abre em tela cheia, na horizontal, e continua funcionando com a conexão fraca.</span></p>
+    <div class="inst-acoes" id="inst-acoes">
+      <button type="button" class="btn leaf" id="inst-btn" hidden><svg class="i"><use href="#i-baixar"/></svg><span>Instalar Orvalho</span></button>
+    </div>
+    <p class="inst-estado" id="inst-estado" role="status" aria-live="polite" hidden></p>
+    <section class="inst-manual" id="inst-manual" aria-labelledby="inst-manual-t">
+      <h2 id="inst-manual-t">Instalar pelo menu do navegador</h2>
+      <ol id="inst-passos"></ol>
+      <p class="inst-extra" id="inst-extra" hidden></p>
+    </section>
+    <section class="inst-depois" aria-labelledby="inst-depois-t">
+      <h2 id="inst-depois-t">Depois de instalar</h2>
+      <p>Abra o <b>Orvalho</b> pelo ícone da gota na tela inicial (ou na lista de apps). O jogo começa por lá, já em tela cheia.</p>
+    </section>
+  </section>
+</main>
 
 <!-- ====== Tela inicial ====== -->
 <main class="inicio" id="inicio">
@@ -113,7 +159,7 @@
       <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="pedra"><i></i>Pedra</button>
     </div>
   </div>
-      <span class="home-av-hint">clique para personalizar</span>
+      <span class="home-av-hint"><span class="so-mesa">clique</span><span class="so-toque">toque</span> para personalizar</span>
     </div>
     <div class="home-txt">
       <p class="kicker"><span class="dot"></span>Polo Inovale · protótipo</p>
@@ -124,10 +170,15 @@
         <button type="button" class="btn" id="btn-continuar" hidden><svg class="i"><use href="#i-chev"/></svg><span>Continuar exploração</span></button>
         <button type="button" class="btn ghost" id="btn-personalizar"><svg class="i"><use href="#i-hanger"/></svg><span>Personalizar personagem</span></button>
       </div>
-      <ul class="facts">
+      <ul class="facts so-mesa">
         <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</li>
         <li><svg class="i"><use href="#i-move"/></svg> arraste para girar a câmera</li>
         <li><kbd>E</kbd> interagir</li>
+      </ul>
+      <ul class="facts so-toque">
+        <li><span class="fact-ico joy" aria-hidden="true"></span> joystick para andar</li>
+        <li><svg class="i"><use href="#i-move"/></svg> arraste o dedo para olhar</li>
+        <li><svg class="i"><use href="#i-hand"/></svg> botão para interagir</li>
       </ul>
     </div>
   </section>
@@ -136,6 +187,17 @@
 <!-- ====== Jogo ====== -->
 <section class="jogo" id="jogo" hidden aria-label="Laboratório de IA em 3D">
   <canvas id="jogo-canvas" tabindex="0" aria-label="Cena 3D. Use W, A, S, D para andar e arraste para girar a câmera."></canvas>
+  <div class="controles-toque" id="toque">
+    <div class="toque-camera" id="toque-camera" aria-hidden="true"></div>
+    <div class="toque-mover" id="toque-mover" aria-hidden="true">
+      <div class="toque-base" id="toque-base"><div class="toque-pino" id="toque-pino"></div></div>
+    </div>
+    <div class="toque-acoes">
+      <button type="button" class="toque-btn toque-interagir" id="toque-interagir" hidden><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg><span>Interagir</span></button>
+      <button type="button" class="toque-btn toque-correr" id="toque-correr" aria-pressed="false" aria-label="Correr"><svg class="i" aria-hidden="true"><use href="#i-correr"/></svg></button>
+      <button type="button" class="toque-btn toque-pular" id="toque-pular" aria-label="Pular"><svg class="i" aria-hidden="true"><use href="#i-pular"/></svg></button>
+    </div>
+  </div>
   <div class="hud-top">
     <div class="hud-brand glass">
       <svg class="drop" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z" fill="url(#dg)" stroke="#0a4f9c" stroke-opacity=".5"/><ellipse cx="9" cy="15" rx="3" ry="5" fill="#fff" opacity=".8" transform="rotate(20 9 15)"/></svg>
@@ -146,7 +208,7 @@
       <button type="button" class="gbtn" id="hud-casa" aria-label="Voltar para o início" title="Início"><svg class="i"><use href="#i-house"/></svg></button>
     </div>
   </div>
-  <div class="hud-dica glass" id="hud-dica">
+  <div class="hud-dica glass so-mesa" id="hud-dica">
     <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span>
     <span><kbd>Shift</kbd> correr</span>
     <span><kbd>Espaço</kbd> pular</span>
@@ -154,7 +216,13 @@
     <span><kbd>E</kbd> interagir</span>
     <span><kbd>P</kbd> provador</span>
   </div>
-  <button type="button" class="aviso" id="aviso" hidden><kbd>E</kbd><span></span></button>
+  <div class="hud-dica hud-dica-toque glass so-toque" id="hud-dica-toque" aria-live="polite">
+    <span><span class="fact-ico joy" aria-hidden="true"></span> joystick para andar</span>
+    <span><svg class="i"><use href="#i-move"/></svg> arraste o dedo para olhar</span>
+    <span><svg class="i"><use href="#i-hand"/></svg> toque no botão para interagir</span>
+    <span><svg class="i"><use href="#i-correr"/></svg> botão de corrida</span>
+  </div>
+  <button type="button" class="aviso" id="aviso" hidden><kbd class="so-mesa">E</kbd><svg class="i so-toque" aria-hidden="true"><use href="#i-hand"/></svg><span></span></button>
   <div class="painel-back" id="painel" hidden>
     <article class="painel acrylic aqua" role="dialog" aria-modal="true" aria-labelledby="painel-t">
       <button type="button" class="gbtn x" id="painel-x" aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
@@ -165,6 +233,18 @@
     </article>
   </div>
 </section>
+
+<div class="girar-aparelho" id="girar-aparelho" hidden role="alert">
+  <svg class="i" aria-hidden="true"><use href="#i-girar"/></svg>
+  <p>Gire o aparelho para a horizontal</p>
+  <small>O jogo continua de onde parou.</small>
+</div>
+
+<div class="atualizacao glass" id="atualizacao" role="status" hidden>
+  <span>Nova versão do Orvalho disponível.</span>
+  <button type="button" class="btn sm leaf" id="atualizacao-sim"><span>Atualizar</span></button>
+  <button type="button" class="gbtn" id="atualizacao-nao" aria-label="Depois" title="Depois"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
 
 <div class="veu some" id="veu" hidden>
   <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z" fill="url(#dg)" stroke="#fff" stroke-width="1.2"/><ellipse cx="9" cy="15" rx="3" ry="5" fill="#fff" opacity=".8" transform="rotate(20 9 15)"/></svg>
@@ -246,6 +326,9 @@
 <script src="ambientes/terceiro-andar/moveis-terceiro.js"></script>
 <script src="ambientes/terceiro-andar/terceiro-andar.js"></script>
 <script src="ambientes/terceiro-andar/conteudo.js"></script>
+<script src="src/mobile/toque.js"></script>
+<script src="src/mobile/desempenho.js"></script>
+<script src="src/mobile/instalacao.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

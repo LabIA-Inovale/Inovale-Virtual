@@ -43,6 +43,7 @@ docs/terceiro-andar/*.png
 
 # ---------- artefatos dos testes (gerados a cada execução) ----------
 testes/*.png
+testes/mobile/
 testes/relatorio-*.json
 
 # ---------- local ----------

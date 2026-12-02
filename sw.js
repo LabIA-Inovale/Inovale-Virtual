@@ -1,0 +1,83 @@
+/* Service worker do Orvalho (escopo: a pasta do site, /Orvalho/ no GitHub Pages).
+   - Cada versão publicada tem o seu cache (orvalho-app-<versão>) com TODOS os arquivos do jogo, baixados juntos na
+     instalação do service worker. Se um falhar, a versão nova não instala e a anterior continua: nunca há mistura.
+   - O jogo é servido só do cache da versão ativa (funciona offline). Arquivos fora da lista vão direto para a rede e não
+     são guardados.
+   - Versão nova: instala em segundo plano e espera. A página avisa; a troca acontece no "Atualizar" (mensagem
+     pular-espera) ou quando o app é aberto de novo. Ao ativar, apaga os caches das versões antigas.
+   - Fontes do Google: cache separado (usa o guardado e atualiza por trás), com limite de entradas. Sem conexão e sem
+     cache, o CSS cai nas fontes do sistema.
+   - localStorage (avatar, onde o boneco parou, preferências) não passa por aqui: atualizar não apaga nada. */
+var VERSAO = '__VERSAO__';   // o workflow de publicação troca pelo commit publicado; servindo localmente fica assim
+var PREFIXO = 'orvalho-app-', CACHE = PREFIXO + VERSAO, FONTES = 'orvalho-fontes-v1', MAX_FONTES = 40;
+/* arquivos do jogo (os mesmos do index.html; testes/mobile.js confere que nenhum ficou de fora) */
+var ARQUIVOS = [
+  './', 'index.html', 'manifest.webmanifest',
+  'css/orvalho.css', 'css/mobile.css',
+  'vendor/three-r149.min.js',
+  'src/plataforma.js', 'src/orvalho.js',
+  'src/boneco/paleta.js', 'src/boneco/gelatina.js', 'src/boneco/estudio.js', 'src/boneco/boneco.js', 'src/boneco/vitrine.js',
+  'src/ui/provador.js',
+  'src/mundo/colisao.js', 'src/mundo/fisica-moveis.js', 'src/mundo/formas.js', 'src/mundo/moveis.js', 'src/mundo/npcs.js',
+  'src/mundo/sala.js', 'src/mundo/camera.js', 'src/mundo/interacao.js', 'src/mundo/elevador.js', 'src/mundo/jogo.js',
+  'ambientes/lab-ia/lab-ia.js', 'ambientes/lab-ia/conteudo.js',
+  'ambientes/hall-inovale/moveis-hall.js', 'ambientes/hall-inovale/hall-inovale.js', 'ambientes/hall-inovale/conteudo.js',
+  'ambientes/terceiro-andar/moveis-terceiro.js', 'ambientes/terceiro-andar/terceiro-andar.js', 'ambientes/terceiro-andar/conteudo.js',
+  'src/mobile/toque.js', 'src/mobile/desempenho.js', 'src/mobile/instalacao.js',
+  'src/app.js',
+  'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'
+];
+var ESCOPO = self.registration.scope;
+function abs(u){ return new URL(u, ESCOPO).href; }
+
+self.addEventListener('install', function(e){
+  e.waitUntil(caches.open(CACHE).then(function(cache){
+    /* baixa tudo da rede (?v= fura o cache do navegador e da CDN) e só grava se todos vierem certos */
+    return Promise.all(ARQUIVOS.map(function(u){
+      return fetch(abs(u) + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(VERSAO), { cache: 'reload' }).then(function(r){
+        if (!r.ok) throw new Error('falhou ' + u + ' (' + r.status + ')');
+        return [abs(u), r];
+      });
+    })).then(function(pares){ return Promise.all(pares.map(function(p){ return cache.put(p[0], p[1]); })); });
+  }).catch(function(err){ return caches.delete(CACHE).then(function(){ throw err; }); }));
+  /* sem skipWaiting: uma página aberta continua inteira na versão em que abriu */
+});
+
+self.addEventListener('activate', function(e){
+  e.waitUntil(caches.keys().then(function(nomes){
+    return Promise.all(nomes.filter(function(n){ return n.indexOf(PREFIXO) === 0 && n !== CACHE; }).map(function(n){ return caches.delete(n); }));
+  }).then(function(){ return self.clients.claim(); }));
+});
+
+self.addEventListener('message', function(e){
+  var d = e.data || {};
+  if (d.tipo === 'pular-espera') self.skipWaiting();
+  else if (d.tipo === 'versao' && e.ports && e.ports[0]) e.ports[0].postMessage({ versao: VERSAO, cache: CACHE });
+});
+
+function fontes(req){
+  return caches.open(FONTES).then(function(cache){
+    return cache.match(req).then(function(guardada){
+      var rede = fetch(req).then(function(r){
+        if (r && (r.ok || r.type === 'opaque')) {
+          cache.put(req, r.clone()).then(function(){ return cache.keys(); }).then(function(ks){ if (ks.length > MAX_FONTES) return cache.delete(ks[0]); });
+        }
+        return r;
+      });
+      if (guardada) { rede.catch(function(){}); return guardada; }
+      return rede;
+    });
+  });
+}
+
+self.addEventListener('fetch', function(e){
+  var req = e.request; if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(fontes(req)); return; }
+  if (url.origin !== self.location.origin || !req.url.startsWith(ESCOPO)) return;
+  e.respondWith(caches.open(CACHE).then(function(cache){
+    /* abrir o app (ou qualquer página do escopo) entrega o index.html desta versão */
+    if (req.mode === 'navigate') return cache.match(abs('index.html')).then(function(r){ return r || fetch(req); });
+    return cache.match(url.origin + url.pathname).then(function(r){ return r || fetch(req); });
+  }));
+});

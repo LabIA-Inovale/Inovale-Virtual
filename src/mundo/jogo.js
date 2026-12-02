@@ -8,6 +8,9 @@
   var RAIO = 0.33;                               // recalculado pelo corpo escolhido em raioDoCorpo()
   var BRACO = 0.30;                              // quanto os braços passam do tronco (≈ 0,64 m de meia largura na escala)
   var CHAVE = 'orvalho-jogo';
+  /* telas de celular têm 2,5–3,5 pixels por ponto: desenhar todos multiplica o custo por pixel. No celular e no tablet o teto
+     começa em 1,5 e o ajuste adaptativo (src/mobile/desempenho.js) pode mudar entre 1 e 2; no computador continua 2. */
+  var MOVEL = !!(O.plataforma && O.plataforma.movel), DPR_MAX = MOVEL ? 1.5 : 2;
 
   var canvas = document.getElementById('jogo-canvas');
   var dica = document.getElementById('hud-dica'), hudSala = document.getElementById('hud-sala');
@@ -20,12 +23,16 @@
   var GRAV = 15, PULO = 0.42, VPULO = Math.sqrt(2 * GRAV * PULO), PREP = 0.09;
   var pulo = { fase: 0, t: 0, pouso: 0 }; // fase: 0 no chão · 1 agachando · 2 no ar
   var keys = {}, frente = new THREE.Vector3(), alvoOlhar = new THREE.Vector3();
+  /* entrada analógica (controles de toque, src/mobile/toque.js): x = direita, z = frente, de -1 a 1, já com a zona morta
+     aplicada. Passa pelo mesmo passo() do teclado: mesma física, colisão e velocidades (a intensidade só reduz). */
+  var toque = { x: 0, z: 0, correr: false };
+  function soltarEntrada(){ keys = {}; toque.x = toque.z = 0; toque.correr = false; }
   var salvoEm = 0, mexeu = false, dicaTimer = 0;
 
   function init(){
     try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); }
     catch (e) { console.error('[Orvalho] WebGL indisponível', e); return false; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(55, 1, 0.05, 240);
@@ -45,7 +52,7 @@
     var def = O.ambientes.lista[id];
     amb = O.montarAmbiente(def); scene.add(amb.grupo);
     inter = O.criarInteracao({ camera: camera, canvas: canvas, itens: amb.interativos, conteudo: O.conteudo[id],
-      aoAbrir: function(it){ keys = {}; if (it && it.npc && it.alvo) conversar(it); }, aoFechar: function(){ encerrarConversa(); },
+      aoAbrir: function(it){ soltarEntrada(); if (it && it.npc && it.alvo) conversar(it); }, aoFechar: function(){ encerrarConversa(); },
       aoAcao: function(acao){
         if (acao && acao.ambiente) irPara(acao.ambiente);
         else if (acao && acao.elevador && O.elevador) abrirElevador();
@@ -78,9 +85,10 @@
       else if (e.code === 'KeyE' || e.code === 'Enter') { if (inter.atual()) { e.preventDefault(); inter.abrir(); } }
     });
     window.addEventListener('keyup', function(e){ var k = KEYMAP[e.code]; if (k) keys[k] = false; });
-    window.addEventListener('blur', function(){ keys = {}; });
+    window.addEventListener('blur', soltarEntrada);
     var drag = null;
-    canvas.addEventListener('pointerdown', function(e){ drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('girando'); canvas.focus(); });
+    function dedoDoToque(e){ return e.pointerType === 'touch' && O.plataforma && O.plataforma.modoToque(); }
+    canvas.addEventListener('pointerdown', function(e){ if (dedoDoToque(e)) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('girando'); canvas.focus(); });
     canvas.addEventListener('pointermove', function(e){
       if (!drag || !running) return;
       cam3.girar(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; esconderDica();
@@ -102,10 +110,13 @@
   function angDif(a, b){ var d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
   function passo(dt){
     /* entrada → direção no chão relativa à câmera */
-    var ix = (keys.d ? 1 : 0) - (keys.e ? 1 : 0), iz = (keys.f ? 1 : 0) - (keys.t ? 1 : 0);
+    var ix = (keys.d ? 1 : 0) - (keys.e ? 1 : 0), iz = (keys.f ? 1 : 0) - (keys.t ? 1 : 0), intensidade = 1, corre = keys.r;
+    /* sem tecla de direção, vale o joystick: a direção vem dele e a velocidade é proporcional à inclinação (no máximo 1,
+       então a diagonal não ganha velocidade); correr usa o mesmo CORRER do Shift */
+    if (!ix && !iz && (toque.x || toque.z)) { ix = toque.x; iz = toque.z; intensidade = Math.min(1, Math.hypot(ix, iz)); corre = corre || toque.correr; }
     cam3.frente(frente);
     var mx = frente.x * iz - frente.z * ix, mz = frente.z * iz + frente.x * ix, ml = Math.hypot(mx, mz);
-    var vmax = keys.r ? CORRER : ANDAR;
+    var vmax = (corre ? CORRER : ANDAR) * intensidade;
     var tx = ml ? mx / ml * vmax : 0, tz = ml ? mz / ml * vmax : 0;
     var k = 1 - Math.exp(-dt * (ml ? 9 : 12));
     st.vx += (tx - st.vx) * k; st.vz += (tz - st.vz) * k;
@@ -189,7 +200,7 @@
   function soltarPulo(){ st.jy = 0; st.vy = 0; pulo.fase = 0; sqY = 0; sqV = 0; player.root.scale.setScalar(ESCALA); }
 
   function iniciar(){ if (running) return; running = true; clock.getDelta(); raf = requestAnimationFrame(loop); }
-  function parar(){ running = false; cancelAnimationFrame(raf); keys = {}; }
+  function parar(){ running = false; cancelAnimationFrame(raf); soltarEntrada(); }
 
   /* colisor = tronco do corpo escolhido, na escala do mundo (Jujuba ≈ 0,33 m; Gota ≈ 0,37; Esguio ≈ 0,26) */
   function raioDoCorpo(){
@@ -201,7 +212,7 @@
   var sentado = null, camAntes = null, avisoEl = document.getElementById('aviso'), vTmp = new THREE.Vector3();
   function sentar(a){
     if (sentado) return;
-    sentado = a; inter.limpar(); keys = {}; soltarPulo();
+    sentado = a; inter.limpar(); soltarEntrada(); soltarPulo();
     st.x = a.x; st.z = a.z; st.rumo = a.rumo; st.vx = st.vz = 0;
     st.y = amb.alturaPiso ? (amb.alturaPiso(a.x, a.z, st.y) || 0) : 0;
     player.root.position.set(a.x, st.y + a.altura - 0.06, a.z); player.root.rotation.y = a.rumo;  // tronco apoiado no assento
@@ -305,7 +316,7 @@
   function abrirElevador(){
     if (!amb || !amb.elevador || travado || !pisoElevador()) return;
     if (sentado) levantar();
-    keys = {}; travado = true; if (!running) iniciar();
+    soltarEntrada(); travado = true; if (!running) iniciar();
     var atual = pisoElevador().piso;
     clearTimeout(fecharPortas);
     O.elevador.abrir(atual, {
@@ -326,7 +337,7 @@
         });
       },
       fim: function(){
-        travado = false; keys = {}; canvas.focus();
+        travado = false; soltarEntrada(); canvas.focus();
         var p = pisoElevador(); if (p) agendarFecharElevador(p.piso);
       }
     });
@@ -359,7 +370,7 @@
       /* a aparência escolhida entra antes do primeiro quadro: nunca aparece o boneco padrão */
       player.set(o.cfg, true); raioDoCorpo();
       posicionar(salvo || amb.entrada, salvo);
-      ativo = true; keys = {};
+      ativo = true; soltarEntrada();
       dica.classList.remove('some'); clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dica.classList.add('some'); }, 12000);
       size();
       player.update(t, 0); cam3.atualizar(st, 0, amb.colisao, amb.limites);
@@ -379,7 +390,34 @@
     irPara: irPara,
     usarElevador: abrirElevador,
     ambienteAtual: function(){ return amb ? amb.def.id : null; },
+    /* ---------- camada de toque (src/mobile/toque.js): as mesmas ações do teclado e do mouse ---------- */
+    mover: function(x, z, correr){ toque.x = x || 0; toque.z = z || 0; toque.correr = !!correr; },
+    soltar: soltarEntrada,
+    /* a mesma ação de E/Enter: levanta se estiver sentado; senão abre o que estiver em foco (mesma validação de alcance e frente) */
+    interagir: function(){
+      if (!ativo || !running || travado || (inter && inter.aberto())) return false;
+      if (sentado) { levantar(); return true; }
+      if (inter && inter.atual()) { inter.abrir(); return true; }
+      return false;
+    },
+    pular: function(){ if (ativo && running && !travado) pular(); },
+    girarCamera: function(dx, dy){ if (running && cam3) cam3.girar(dx, dy); },
+    zoomCamera: function(d){ if (running && cam3) cam3.zoom(d); },
+    /* o que o botão de interação mostra agora: null, ou { rotulo, levantar } */
+    interacao: function(){
+      if (!ativo || !running || travado || (inter && inter.aberto())) return null;
+      if (sentado) return { rotulo: 'Levantar', levantar: true };
+      var it = inter && inter.atual(); return it ? { rotulo: it.rotulo || 'Interagir', levantar: false } : null;
+    },
+    /* o boneco está sob controle do jogador (sem painel, elevador, provador ou pausa) */
+    livre: function(){ return !!(ativo && running === true && !travado && !(inter && inter.aberto())); },
+    /* pixels por ponto do renderer (só o celular e o tablet ajustam; ver src/mobile/desempenho.js) */
+    resolucao: function(dpr){
+      if (!renderer) return null;
+      if (dpr != null && MOVEL) { dpr = Math.max(1, Math.min(dpr, window.devicePixelRatio || 1, 2)); if (Math.abs(dpr - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(dpr); size(); } }
+      return renderer.getPixelRatio();
+    },
     /* para testes e depuração */
-    _debug: function(){ return { raio: RAIO, escala: ESCALA, st: st, cam: cam3 && cam3.estado, player: player, amb: amb, renderer: renderer, camera: camera, keys: keys, info: renderer && renderer.info }; }
+    _debug: function(){ return { raio: RAIO, escala: ESCALA, st: st, cam: cam3 && cam3.estado, player: player, amb: amb, renderer: renderer, camera: camera, keys: keys, info: renderer && renderer.info, toque: toque }; }
   };
 })(window.Orvalho);

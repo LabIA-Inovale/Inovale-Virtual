@@ -1,5 +1,11 @@
 # Estado atual do Orvalho
 
+> **Celular e PWA (publicado em 02/12/2026, branch `feature/mobile-pwa`):**
+> - no celular e no tablet o jogo só abre pelo app instalado (PWA); no computador nada muda;
+> - joystick, câmera por arraste e pinça e botões de interagir, correr e pular, todos sobre os mesmos sistemas do computador;
+> - service worker com cache por versão, funcionamento offline e aviso de atualização;
+> - validado em emulação (`npm run teste:mobile`), ainda sem aparelho Android real. Ver `MOBILE-PWA.md`.
+
 > **3º andar explorável e Lab IA integrado (25/11/2026, Fase B):**
 > - leia `EXPANSAO-TERCEIRO-ANDAR.md` (implementação) e `docs/terceiro-andar/ANALISE-3O-ANDAR.md` (análise e planta v0);
 > - o jogo começa no 3º andar (ambiente `terceiro-andar`), dentro do Lab, que agora é uma sala da fachada (planta x 25,4–30,2) com a porta para o corredor da SCL;

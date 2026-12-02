@@ -1,0 +1,191 @@
+/* Orvalho: celular, tablet e toque. Tudo aqui depende de uma classe no <html> posta por src/plataforma.js
+   (toque, exige-instalacao, movel) ou de telas baixas; no computador com mouse nada disto se aplica. */
+
+/* ---------- textos por modo: .so-mesa (teclado e mouse) · .so-toque (toque) ---------- */
+html:not(.toque) .so-toque{display:none !important}
+html.toque .so-mesa{display:none !important}
+.fact-ico.joy{display:inline-block; width:18px; height:18px; border-radius:50%; flex:none;
+  border:2px solid var(--edge); background:radial-gradient(circle at 50% 50%,var(--sky) 0 32%,rgba(255,255,255,.85) 36%)}
+
+/* ---------- instalação obrigatória (celular/tablet no navegador) ---------- */
+html.exige-instalacao #inicio{display:none !important}
+html.exige-instalacao #instalar[hidden]{display:grid !important}   /* aparece já no 1º quadro, antes do JS do fim da página */
+.instalar{position:relative; z-index:1; min-height:100vh; min-height:100dvh; display:grid; place-items:center;
+  padding:max(18px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) max(22px, env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px))}
+.inst{width:min(560px,100%); padding:26px 24px 22px; display:grid; gap:14px}
+.inst-marca{display:flex; align-items:center; gap:16px}
+.inst-gota{width:58px; height:67px; flex:none; filter:drop-shadow(0 6px 10px rgba(10,79,156,.3))}
+.inst-marca .kicker{margin:0 0 4px; font-size:.86rem}
+.inst h1{font:900 2.6rem/1 var(--f-display); margin:0; letter-spacing:-.02em; color:var(--ink)}
+.inst .lede{margin:0; color:var(--ink-soft); font-size:1rem}
+.inst-aviso{display:flex; gap:10px; align-items:flex-start; margin:0; padding:12px 14px; border-radius:18px;
+  border:2px solid rgba(11,58,110,.18); background:rgba(255,255,255,.72); color:var(--ink); font-weight:600; font-size:.95rem}
+.inst-aviso svg.i{width:22px; height:22px; flex:none; margin-top:1px; color:var(--sky-deep); stroke-width:2.3}
+.inst-acoes{display:flex}
+.inst-acoes .btn{width:100%; justify-content:center; font-size:1.08rem; padding:15px 22px}
+.inst-estado{margin:0; padding:10px 14px; border-radius:14px; background:var(--leaf-pale); border:2px solid #b9e59a; color:var(--edge-leaf); font-weight:700}
+.inst h2{font:800 1.02rem/1.2 var(--f-display); margin:0 0 8px; color:var(--ink)}
+.inst-manual,.inst-depois{padding-top:12px; border-top:2px dashed rgba(11,58,110,.15)}
+.inst-manual ol{margin:0; padding-left:22px; display:grid; gap:6px; color:var(--ink-soft); font-size:.94rem}
+.inst-manual b,.inst-depois b{color:var(--ink)}
+.inst-manual svg.i{width:18px; height:18px; vertical-align:-4px; color:var(--edge); stroke-width:2.4}
+.inst-extra{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 0}
+.inst-depois p{margin:0; color:var(--ink-soft); font-size:.94rem}
+.instalar.instalado-ok .inst-manual{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  .instalar{place-items:center}
+  .inst{width:min(880px,100%); grid-template-columns:1fr 1fr; grid-auto-flow:dense; column-gap:24px; row-gap:10px; padding:18px 22px; align-items:start}
+  .inst-marca,.inst .lede,.inst-aviso{grid-column:1}
+  .inst-acoes,.inst-estado,.inst-manual,.inst-depois{grid-column:2}
+  .inst-marca{grid-row:1} .inst .lede{grid-row:2} .inst-aviso{grid-row:3 / span 2}
+  .inst-acoes{grid-row:1; align-self:center} .inst-estado{grid-row:2} .inst-manual{grid-row:3} .inst-depois{grid-row:4}
+  .inst-acoes:has(.btn[hidden]){display:none}
+  .inst h1{font-size:2rem} .inst-gota{width:44px; height:51px}
+  .inst .lede,.inst-aviso,.inst-manual ol,.inst-depois p{font-size:.86rem}
+  .inst-aviso{padding:10px 12px}
+  .inst-acoes .btn{padding:12px 18px; font-size:1rem}
+  .inst-manual,.inst-depois{padding-top:8px}
+  .inst h2{font-size:.94rem; margin-bottom:5px}
+}
+
+/* ---------- gestos: dentro do jogo, nada de rolar, dar zoom na página, selecionar texto ou menu de toque longo ---------- */
+html.toque body.em-jogo{overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+html.toque .jogo{-webkit-tap-highlight-color:transparent}
+html.toque .painel,html.toque .elevador-cabine{-webkit-user-select:text; user-select:text; touch-action:pan-y}
+html.toque .gbtn,html.toque .btn,html.toque .aviso,html.toque .elevador-andares button{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+
+/* ---------- controles de toque ---------- */
+.controles-toque{display:none}
+html.toque .controles-toque{display:block; position:absolute; inset:0; z-index:2; pointer-events:none}
+html.toque .hud-top{z-index:5}
+html.toque .jogo canvas{cursor:default}
+.controles-toque.bloqueado{visibility:hidden}
+.toque-camera,.toque-mover,.toque-btn{pointer-events:auto; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+.toque-camera{position:absolute; inset:0}
+/* área do joystick: canto inferior esquerdo; a base pousa onde o dedo encosta */
+.toque-mover{position:absolute; left:0; bottom:0; width:min(44%, 360px); height:min(72%, 340px); z-index:1}
+.toque-base{position:absolute; left:calc(26px + env(safe-area-inset-left,0px)); bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  width:132px; height:132px; border-radius:50%; transition:transform .18s cubic-bezier(.3,1.3,.5,1), opacity .2s;
+  background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.42),rgba(190,232,255,.2) 58%,rgba(10,79,156,.16));
+  border:3px solid rgba(255,255,255,.85); box-shadow:0 0 0 2px rgba(11,58,110,.35), inset 0 -6px 14px rgba(11,58,110,.18), 0 6px 18px rgba(6,40,90,.25);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); opacity:.78}
+.toque-base::before{content:""; position:absolute; inset:22%; border-radius:50%; border:2px dashed rgba(255,255,255,.55)}
+.toque-base.ativo{transition:opacity .2s; opacity:1}
+.toque-pino{position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff 0 9%,rgba(255,255,255,0) 30%), radial-gradient(circle at 50% 60%,#7cc8f5,#2f9be8 55%,#0a4f9c);
+  border:3px solid #fff; box-shadow:0 0 0 2px var(--edge), 0 4px 10px rgba(6,40,90,.35); transition:transform .16s cubic-bezier(.3,1.4,.5,1)}
+.toque-base.ativo .toque-pino{transition:none}
+/* botões: canto inferior direito, ao alcance do polegar */
+.toque-acoes{position:absolute; right:calc(22px + env(safe-area-inset-right,0px)); bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  display:grid; grid-template-columns:auto auto; grid-template-areas:"inter inter" "correr pular"; justify-items:end; align-items:end; gap:14px 16px; z-index:2}
+.toque-btn{position:relative; display:grid; place-items:center; border-radius:50%; padding:0; cursor:pointer; color:var(--edge);
+  border:3px solid rgba(255,255,255,.9); background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.9),rgba(255,255,255,.35) 46%,rgba(170,225,255,.35));
+  box-shadow:0 0 0 2px rgba(11,58,110,.45), inset 0 -5px 10px rgba(11,58,110,.18), 0 5px 14px rgba(6,40,90,.25);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); transition:transform .08s, background .15s, color .15s}
+.toque-btn svg.i{width:26px; height:26px; stroke-width:2.6}
+.toque-btn.apertado{transform:scale(.92); background:radial-gradient(circle at 50% 22%,#fff,rgba(190,240,255,.85))}
+.toque-pular{grid-area:pular; width:76px; height:76px}
+.toque-pular svg.i{width:30px; height:30px}
+.toque-correr{grid-area:correr; width:62px; height:62px}
+.toque-correr.ligado{color:#fff; border-color:#fff; background:radial-gradient(circle at 50% 22%,#bff3a0,#62bd2a 55%,#3f9a14); box-shadow:0 0 0 2px var(--edge-leaf), 0 0 0 7px rgba(113,201,53,.3), 0 5px 14px rgba(6,40,90,.25)}
+.toque-interagir{grid-area:inter; width:auto; height:60px; border-radius:999px; padding:0 22px 0 16px; display:flex; gap:10px;
+  font:800 1.02rem/1 var(--f-display); color:var(--ink); border-color:#fff;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%), linear-gradient(180deg,#f2fffe,#9fe8e4);
+  box-shadow:0 0 0 2px var(--edge-aqua), 0 5px 14px rgba(6,40,90,.28); animation:toque-in .22s cubic-bezier(.3,1.4,.5,1); transform-origin:right center}
+.toque-interagir svg.i{color:var(--edge-aqua)}
+.toque-interagir.levantar{background:linear-gradient(180deg,#fff,#dcebf8)}
+.toque-interagir span{max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+@keyframes toque-in{from{opacity:0; transform:scale(.85)}}
+/* bolha sobre o objeto: no toque mostra a mãozinha em vez do E */
+html.toque .aviso svg.i{width:20px; height:20px; color:var(--edge-aqua); stroke-width:2.4}
+/* dica de toque: some sozinha */
+.hud-dica-toque{pointer-events:none; bottom:auto; top:calc(74px + env(safe-area-inset-top,0px)); font-size:.82rem; padding:8px 16px}
+.hud-dica-toque.some{opacity:0}
+.hud-dica-toque .fact-ico.joy{width:16px; height:16px}
+/* telas baixas (celular deitado): HUD e botões mais compactos */
+@media (max-height:480px){
+  html.toque .hud-top{padding:max(10px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) 0 max(12px, env(safe-area-inset-left,0px))}
+  html.toque .hud-brand{padding:6px 14px 6px 10px; font-size:.95rem}
+  html.toque .hud-acts .gbtn{width:42px; height:42px}
+  .toque-base{width:118px; height:118px; left:calc(20px + env(safe-area-inset-left,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .toque-pino{width:52px; height:52px; margin:-26px 0 0 -26px}
+  .toque-acoes{right:calc(16px + env(safe-area-inset-right,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); gap:10px 14px}
+  .toque-pular{width:68px; height:68px}
+  .toque-correr{width:56px; height:56px}
+  .toque-interagir{height:52px; font-size:.95rem}
+  .hud-dica-toque{top:calc(60px + env(safe-area-inset-top,0px))}
+}
+html.toque .hud-top{padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+
+/* ---------- celular na vertical durante o jogo ---------- */
+.girar-aparelho{position:fixed; inset:0; z-index:40; display:grid; place-content:center; justify-items:center; gap:10px; text-align:center; padding:24px;
+  color:#fff; background:radial-gradient(120% 90% at 50% 30%,rgba(47,155,232,.92),rgba(6,40,90,.94))}
+.girar-aparelho svg.i{width:72px; height:72px; stroke-width:1.6; animation:girar-ap 2.4s ease-in-out infinite}
+.girar-aparelho p{margin:0; font:800 1.25rem/1.25 var(--f-display)}
+.girar-aparelho small{opacity:.85; font-size:.9rem}
+@keyframes girar-ap{0%,25%{transform:rotate(0)} 55%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){ .girar-aparelho svg.i{animation:none; transform:rotate(-90deg)} }
+
+/* ---------- aviso de nova versão ---------- */
+.atualizacao{position:fixed; z-index:45; left:50%; transform:translateX(-50%); top:max(12px, env(safe-area-inset-top,0px));
+  display:flex; align-items:center; gap:12px; padding:8px 8px 8px 18px; border-radius:999px; color:var(--ink); font-weight:700; font-size:.92rem;
+  max-width:calc(100% - 24px); box-shadow:0 8px 24px rgba(6,40,90,.25)}
+body.em-jogo .atualizacao{top:auto; bottom:max(12px, env(safe-area-inset-bottom,0px))}
+html.toque body.em-jogo .atualizacao{top:max(10px, env(safe-area-inset-top,0px)); bottom:auto}
+
+/* ---------- telas existentes em telas baixas (celular deitado), só no modo de toque ---------- */
+@media (max-height:520px) and (orientation:landscape){
+  /* tela inicial */
+  html.toque .inicio{place-items:start center; padding-top:max(14px, env(safe-area-inset-top,0px)); padding-bottom:max(14px, env(safe-area-inset-bottom,0px))}
+  html.toque .home{gap:28px; padding:22px 26px}
+  html.toque .home-av, html.toque .home-av .avatar{width:170px; height:170px}
+  html.toque .home h1{font-size:2.6rem; margin-bottom:6px}
+  html.toque .home .lede{margin-bottom:14px; font-size:1rem}
+  html.toque .facts{margin-top:14px}
+  /* painéis e conversas */
+  html.toque .painel-back{padding:10px max(12px, env(safe-area-inset-right,0px)) 10px max(12px, env(safe-area-inset-left,0px))}
+  html.toque .painel{max-height:calc(100dvh - 20px); padding:18px 22px 16px}
+  html.toque .painel h2{font-size:1.35rem}
+  html.toque .painel-back.conversa{padding-bottom:max(10px, env(safe-area-inset-bottom,0px))}
+  html.toque .painel-back.conversa .painel{max-height:52dvh; padding:14px 20px 12px}
+  html.toque .painel-back.conversa .painel h2{font-size:1.15rem}
+  /* elevador: andares numa linha, cabine mais baixa */
+  html.toque .elevador-ui{place-items:center end; padding:10px max(14px, env(safe-area-inset-right,0px))}
+  html.toque .elevador-cabine{padding:16px 20px; border-radius:24px; width:min(440px,100%)}
+  html.toque .elevador-cabine h2{font-size:1.3rem}
+  html.toque .elevador-estado{min-height:1.4em; margin-bottom:10px; font-size:.9rem}
+  html.toque .elevador-andares{grid-template-columns:repeat(4,1fr); gap:8px}
+  html.toque .elevador-andares button{flex-direction:column; gap:4px; padding:8px 4px; font-size:.78rem; text-align:center}
+  html.toque .elevador-andares b{width:36px; height:36px}
+  html.toque .elevador-nota{margin-top:8px; font-size:.72rem}
+  html.toque .elevador-visor{top:14px; right:62px}
+  html.toque .elevador-fechar{top:10px; right:12px}
+}
+/* provador no celular deitado: palco menor, trilho de categorias compacto e opções menores (mesmo desenho do kit) */
+@media (max-height:520px) and (orientation:landscape){
+  html.toque .prov-back{padding:max(8px, env(safe-area-inset-top,0px)) max(10px, env(safe-area-inset-right,0px)) max(8px, env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px)); place-items:center}
+  html.toque .prov{height:calc(100dvh - 18px); width:min(900px,100%)}
+  html.toque .prov-stage{width:min(230px,30%); bottom:64px; padding:8px; border-radius:24px}
+  html.toque .prov-frame{left:36px; top:24px; border-radius:28px}
+  html.toque .prov-tab{top:-25px; left:calc(min(230px,30%) - 24px)}
+  html.toque .prov-tab button{font-size:.85rem; padding:5px 14px 4px}
+  html.toque .prov-tab button[aria-selected="false"]{padding:4px 12px 3px}
+  html.toque .prov-x{top:5px; right:10px}
+  html.toque .prov-screen{left:calc(min(230px,30%) - 24px); right:12px; top:44px; bottom:58px; grid-template-columns:1fr 82px; border-radius:16px}
+  html.toque .prov-pane{padding:10px 14px}
+  html.toque .prov-pane h2{font-size:1.1rem}
+  html.toque .prov-pane p.sub{margin-bottom:8px; font-size:.8rem}
+  html.toque .prov-rail{gap:4px; padding:6px; overflow-y:auto}
+  html.toque .cat{gap:2px; padding:5px 2px 4px; border-radius:12px; font-size:.68rem}
+  html.toque .cat svg.i{width:20px; height:20px}
+  html.toque .opt-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:8px}
+  html.toque .opt{padding:7px 4px 6px; font-size:.74rem; border-radius:14px}
+  html.toque .opt svg.thumb{width:46px; height:46px}
+  html.toque .prov .color-grid{gap:8px}
+  html.toque .prov-bar{left:12px; right:12px; bottom:8px; height:48px}
+  html.toque .prov-bar .gbtn.big{width:44px; height:44px}
+  html.toque .prov-bar .btn.sm{padding:9px 14px}
+  html.toque .prov-hint{font-size:.66rem; bottom:8px}
+}
+/* "Mouse" (cursor do site) não existe no toque */
+html.toque #cat-mouse{display:none}

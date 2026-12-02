@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Orvalho · Polo Inovale em 3D",
+  "short_name": "Orvalho",
+  "description": "Explore o Polo Inovale e o Laboratório de Inteligência Artificial em 3D com o seu bonequinho de vidro-gelatina.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#2f9be8",
+  "background_color": "#0b62bd",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://millerinds.github.io/Orvalho/manifest.webmanifest" }
+  ],
+  "prefer_related_applications": false
+}

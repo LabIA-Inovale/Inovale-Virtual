@@ -100,6 +100,7 @@ npm run teste:navegacao           # Lab de IA avulso, corpo Jujuba (também: tes
 npm run teste:hall                # Hall do Inovale, escada, térreo e primeiro andar
 npm run teste:primeiro            # matriz focada do 1º andar com Jujuba, Gota e Esguio
 npm run teste:tudo                # 3º andar e Hall com Jujuba, Gota e Esguio, mais o Lab avulso
+npm run teste:mobile              # celular e PWA: instalação, controles de toque, cache e atualização (emulação)
 ```
 
 Os testes cobrem o provador e dirigem o boneco pelo teclado pela sala inteira, medem corredores, conferem colisores, assentos, transições e, no Hall, sobem/descem a escada, testam guarda-corpos e restauram a altura salva. Os relatórios ficam em `testes/relatorio-*.json`. A suíte procura o Chromium do Playwright em `~/Library/Caches/ms-playwright`; em outro lugar, use `CHROMIUM=/caminho/do/chrome`.
@@ -126,7 +127,7 @@ gh pr create --fill                         # ou abra o PR pelo site do GitHub
 
 ## Publicação (GitHub Pages)
 
-`.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente, na aba **Actions**). Ele copia só os arquivos do jogo (`index.html`, `css/`, `src/`, `ambientes/`, `vendor/`) para o site e publica no Pages. Leva cerca de 1 minuto. O andamento aparece em **Actions** e o endereço é <https://millerinds.github.io/Orvalho/>. Todos os caminhos são relativos, então o jogo funciona no subdiretório `/Orvalho/`. Não há backend: a persistência fica no navegador de cada visitante.
+`.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente, na aba **Actions**). Ele copia só os arquivos do jogo (`index.html`, `css/`, `src/`, `ambientes/`, `vendor/`, e do PWA `manifest.webmanifest`, `sw.js` e `icones/`) para o site e publica no Pages. Leva cerca de 1 minuto. O andamento aparece em **Actions** e o endereço é <https://millerinds.github.io/Orvalho/>. Todos os caminhos são relativos, então o jogo funciona no subdiretório `/Orvalho/`. Não há backend: a persistência fica no navegador de cada visitante.
 
 ## Como criar outro ambiente
 
@@ -134,3 +135,7 @@ gh pr create --fill                         # ou abra o PR pelo site do GitHub
 2. Se precisar de um móvel novo, acrescente o tipo em `src/mundo/moveis.js`, sempre com formas arredondadas (`O.formas.caixa`, torno, esferas).
 3. Inclua os dois arquivos no `index.html`.
 4. A troca de ambiente já existe em `jogo.js` (`carregarAmbiente`). Falta só ligar uma porta a ela (ver `docs/DECISOES.md`).
+
+## Celular (PWA)
+
+No celular e no tablet o Orvalho precisa ser instalado como app (PWA) para jogar; no computador nada muda. Controles de toque, instalação, cache e atualização estão descritos em `docs/continuidade/MOBILE-PWA.md`.
