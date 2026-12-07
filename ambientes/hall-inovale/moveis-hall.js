@@ -55,6 +55,28 @@
 
   var T = MV.TIPOS;
 
+  /* Estacionamento: peças simples agrupadas por paleta e instanciadas pelo montador da sala. */
+  T['linha-vaga'] = { partes: function(){
+    return [parte(new THREE.BoxGeometry(0.10, 0.006, 4.9), 'branco', 0, [M(0, 0, 0)])];
+  } };
+  function carroEstacionado(cor){
+    return { sombra: [2.3, 4.6], partes: function(){
+      return [
+        parte(Q(1.83, 0.64, 4.12, 0.3), cor, 0, [M(0, 0.59, 0)]),
+        parte(Q(1.47, 0.64, 2.34, 0.3), 'cadeira', 0, [M(0, 1.06, -0.19)]),
+        parte(Q(1.37, 0.11, 1.66, 0.055), cor, 0, [M(0, 1.365, -0.19)]),
+        parte(new THREE.CylinderGeometry(0.31, 0.31, 0.23, 12), 'preto', 0, [
+          M(-0.84, 0.31, -1.25, 0, 0, Math.PI / 2), M(0.84, 0.31, -1.25, 0, 0, Math.PI / 2),
+          M(-0.84, 0.31, 1.25, 0, 0, Math.PI / 2), M(0.84, 0.31, 1.25, 0, 0, Math.PI / 2)
+        ]),
+        parte(Q(0.31, 0.12, 0.10, 0.04), 'branco', 0, [M(-0.54, 0.64, 2.04), M(0.54, 0.64, 2.04)]),
+        parte(Q(0.31, 0.12, 0.10, 0.04), 'vermelho', 0, [M(-0.54, 0.64, -2.04), M(0.54, 0.64, -2.04)])
+      ];
+    } };
+  }
+  T['carro-azul'] = carroEstacionado('puff');
+  T['carro-prata'] = carroEstacionado('inox');
+
   /* ---------- área de convivência ---------- */
   /* mesa redonda branca Ø 0,90, pés de madeira, 4 cadeiras amarelas, suculenta num cubo de madeira e porta-guardanapos (H26, H31) */
   T['mesa-cafe'] = { colisao: { circulo: 0.88 }, sombra: [1.9, 1.9], partes: function(){
