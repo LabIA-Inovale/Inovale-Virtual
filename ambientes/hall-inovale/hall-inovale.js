@@ -119,11 +119,10 @@
   /* frente do Administrativo (E06, E07): banner da Incubadora e poltrona encostados no vidro */
   alto('banner-ideia', 43.55, 14.35, { rot: PI }); alto('poltrona-cinza', 44.4, 14.1, { rot: PI, id: 'poltrona-adm' });
 
-  /* Administrativo (E19–E30), na ordem de quem entra: de frente, a sala de projetos envidraçada (posto branco e cadeira, E21);
+  /* Administrativo (E19–E30), na ordem de quem entra: de frente, a sala de projetos envidraçada com dois postos brancos;
      depois, a área de reuniões com a mesa de nogueira junto às janelas e o armário com impressora (E22–E25, E30); ao fundo,
      a sala de Dagliê e Danimara (E23, E26–E29): Dagliê logo na entrada, Danimara mais para dentro, armários atrás delas.
      Adaptação de jogo: 13 m de frente e passagens de 1,0 m ou mais entre móveis, para circular com os três corpos. */
-  alto('mesa-branca-pc', 43.0, 19.575, { rot: PI }); alto('cadeira', 43.0, 18.85);
   alto('mesa-branca-pc', 42.125, 17.6, { rot: PI / 2 }); alto('cadeira', 42.85, 17.6, { rot: -PI / 2 });   // mesa da direita (de quem entra), com monitor (E21)
   alto('mesa-branca-pc', 44.45, 18.35, { rot: -PI / 2 }); alto('cadeira', 43.725, 18.35, { rot: PI / 2 });   // mesa da esquerda, junto ao vidro (07/12/2026)
   alto('mesa-compartilhada', 47.4, 17.9);
@@ -150,8 +149,17 @@
   alto('mesa-empresa', 49.0, 0.645);
   [1.65, 4.45, 7.35, 10.25, 13.15].forEach(function(z){ alto('mesa-empresa', 54.37, z, { rot: -PI / 2 }); });
 
-  /* ---------- lá fora: árvores na calçada ---------- */
-  [[4, -7], [15, -9], [26, -7.5], [37, -8.5]].forEach(function(p){ add('arvore', p[0], p[1], { y: 0 }); });
+  /* ---------- estacionamento e paisagismo da fachada ---------- */
+  [0.9, 17.4].forEach(function(inicio){
+    for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -7.2, { y: -0.012 });
+  });
+  add('carro-azul', 5.1, -7.2, { y: -0.016, rot: PI });
+  add('carro-prata', 10.7, -7.2, { y: -0.016 });
+  add('carro-azul', 18.8, -7.2, { y: -0.016 });
+  add('carro-prata', 24.4, -7.2, { y: -0.016, rot: PI });
+  [[10.2, 0.09, -2.0], [19.4, 0.09, -2.0], [33.2, -0.03, -7.7], [3, -0.03, -20]].forEach(function(p){
+    add('arvore', p[0], p[2], { y: p[1] });
+  });
 
   Orvalho.ambientes.registrar({
     id: 'hall-inovale',
@@ -212,6 +220,12 @@
       { x: 53.9, z: 19.62, d: 0.5 }]),   // dentro da sala de Dagliê e Danimara, junto às janelas (E26)
     blocos: [
       { r: [12.4, 0, 18, 3.0], y0: 3.2, y1: 3.45, cor: '#c2b6a2' },                                         // marquise interna da entrada
+      { r: [12.4, -4.6, 17.1, 0], y0: 3.31, y1: 3.72, cor: '#c2b6a2', rugosidade: 0.85 },                  // laje sobre o forro existente
+      { r: [-1.4, -18, 31, -4.6], y0: -0.03, y1: -0.016, cor: '#515c67', rugosidade: 0.95 },               // vagas e corredor
+      { r: [31, -18, 55, -11.4], y0: -0.03, y1: -0.016, cor: '#515c67', rugosidade: 0.95 },                  // acesso lateral
+      { r: [12.95, -9.65, 16.55, -4.6], y0: -0.016, y1: -0.004, cor: '#dfe3e6', rugosidade: 0.9 },          // calçada entre as vagas
+      { r: [8.7, -3.6, 11.7, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },               // canteiro junto à fachada
+      { r: [17.9, -3.6, 20.9, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },
       { r: [39, 2.5, 42.5, 10], y0: 0, y1: 0.6, cor: '#1f2125', rugosidade: 0.95, colide: true },            // palco
       { r: [38.6, 4.6, 39, 7.9], y0: 0, y1: 0.3, cor: '#1f2125', rugosidade: 0.95, colide: true },           // degrau
       { r: [15.9, 8.86, 18.5, 9.9], y0: 0, y1: 0.45, cor: '#8e9196' },                                       // estrado atrás do balcão (posto da Keila)
@@ -464,12 +478,12 @@
       /* 1º andar: Mircon no servidor e Jéssica no estúdio de podcast, de blazer */
       { nome:'Mircon', x:33.35, y:4.2, z:18.75, rot:2.5, cor:'gelo', olhos:'capsula', acessorio:'gravata', corAcessorio:'fogo', extras:[{ tipo:'blazer', cor:'#232a3d', lapela:'#1a2030' }], pose:'apresentando' },     // apresenta o equipamento, de costas para o armário
       { nome:'Jéssica', x:39.9, y:4.2, z:18.75, rot:PI, cor:'rosa-claro', olhos:'feliz', extras:[{ tipo:'blazer', cor:'#4a2340', lapela:'#3a1a32' }], pose:'apresentando' },   // em pé, na cabeceira da mesa, de frente para o vidro
-      /* Escritório de Projetos (Administrativo): Nicolas na mesa principal, Taynara na da direita e Tânia Patslaf na da
-         esquerda (de quem entra); Maurício e Tânia Nodari sentados à mesa compartilhada */
-      { nome:'Nicolas', x:43.0, y:4.2, z:18.85, rot:0, cor:'magenta', olhos:'brilho', robusto:true, extras:[{ tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }], sentada:true, pose:'digitando', teclado:[42.97, 19.45] },
+      /* Escritório de Projetos: Taynara à direita e Tânia Patslaf à esquerda de quem entra.
+         Na mesa compartilhada, Nicolas ocupa a cadeira ao lado de Maurício. */
       { nome:'Taynara', x:42.85, y:4.2, z:17.6, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'laco', corAcessorio:'agua', sentada:true, pose:'digitando', teclado:[42.22, 17.57] },
       { nome:'Tânia Patslaf', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38] },
       { nome:'Maurício', x:47.4, y:4.2, z:16.93, rot:0, cor:'folha', olhos:'bolinha', extras:['oculos-grau'], sentada:true, pose:'conversando-mesa', teclado:[47.42, 17.48], alturaMesa:0.78, olhar:[46.4, 5.5, 18.85] },
+      { nome:'Nicolas', x:48.4, y:4.2, z:16.93, rot:0, cor:'magenta', olhos:'brilho', robusto:true, extras:[{ tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }], sentada:true, avanco:0.11, pose:'conversando-mesa', teclado:[48.4, 17.48], alturaMesa:0.78 },
       { nome:'Tânia Nodari', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
       /* Incubadora: Charles e Maria O. na ilha de trabalho, Christopher na mesa branca, cada um no seu equipamento */
       { nome:'Charles', x:49.8, y:4.2, z:9.72, rot:PI, cor:'laranja', olhos:'capsula', sentada:true, pose:'digitando', teclado:[49.79, 9.15] },
@@ -478,7 +492,7 @@
     ],
 
     exterior: {
-      terreno: { cor: '#a9b2a4', calcada: 4 },
+      terreno: { cor: '#a9b2a4', calcada: 4.48 },
       colinas: [{ x: 10, y: -20, z: -110, r: 70, h: 34 }, { x: 60, y: -24, z: -130, r: 80, h: 40 }, { x: -40, y: -22, z: -95, r: 55, h: 30 }],
       nuvens: [{ x: 0, y: 30, z: -70, s: 4 }, { x: 30, y: 38, z: -90, s: 5 }, { x: 55, y: 26, z: -60, s: 3 }]
     },
