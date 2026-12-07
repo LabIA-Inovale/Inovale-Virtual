@@ -354,7 +354,8 @@
   }
   function angDif(a, b){ var d = (b - a) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2; return d; }
 
-  O.criarNPCs = function(defs){
+  O.criarNPCs = function(defs, colisao, alturaPiso){
+    var FAIXA_PISO = 0.75;
     var grupo = new THREE.Group(), lista = [], filtroRotulos = null;
     (defs || []).forEach(function(d, i){
       var b = O.criarBoneco({ sombra: true, passo: 0.95 * ESCALA });
@@ -369,8 +370,15 @@
       }
       b.root.position.set(px, py, pz);
       var et = etiqueta(d.nome); b.root.add(et.sprite);
+      var base = d.y || 0, piso = alturaPiso(px, pz, base);
+      if (piso == null) piso = base;
+      var raio = b.raioTronco() * esc * 0.96 * (d.robusto ? 1.1 : 1);
+      colisao.nivel([piso - FAIXA_PISO, piso + FAIXA_PISO]);
+      var colisor = colisao.circulo(px, pz, raio);
+      colisao.nivel(null);
       var n = { boneco: b, def: d, etiqueta: et, fase: i * 1.7, anims: [], rota: d.rota && d.rota.length > 1 ? prepararRota(d) : null, rumo: rot,
-        frente: fr, lado: V3(fr.z, 0, -fr.x), mira: false };
+        frente: fr, lado: V3(fr.z, 0, -fr.x), mira: false, colisor: colisor, piso: piso,
+        apoiado: d.sentada || Math.abs(base - piso) > 0.1, impactoX: 0, impactoZ: 0 };
       /* teclado / tampo: [x, z] no mundo; sem ele, 0,46 m à frente na altura de uma mesa (0,76 m) */
       var tk = d.teclado || [px + fr.x * 0.46, pz + fr.z * 0.46];
       n.teclado = V3(tk[0], (d.y || 0) + (d.alturaMesa || 0.76), tk[1]);
@@ -385,6 +393,41 @@
       n.mira = !!(n.camera || d.pose === 'digitando' || d.pose === 'conversando-mesa' || d.cuida);
       grupo.add(b.root); lista.push(n);
     });
+
+    /* O colisor acompanha o NPC e usa as mesmas paredes e móveis do jogador. O passo curto limita a correção
+       da colisão a um deslizamento local, inclusive quando duas pessoas se encostam num canto. */
+    function deslocar(n, dx, dz, jog){
+      var c = n.colisor, p = { x: c.x + dx, z: c.z + dz };
+      colisao.resolver(p, c.r, n.piso, c);
+      var distancia = Math.hypot(p.x - c.x, p.z - c.z), piso = alturaPiso(p.x, p.z, n.piso);
+      if (distancia > Math.hypot(dx, dz) + 0.002 || piso == null || Math.abs(piso - n.piso) > 0.05 ||
+          colisao.folga(p, n.piso, c) < c.r - 0.002) return 0;
+      if (jog && Math.abs(jog.y - n.piso) <= FAIXA_PISO) {
+        var antes = Math.hypot(c.x - jog.x, c.z - jog.z), depois = Math.hypot(p.x - jog.x, p.z - jog.z);
+        if (depois < (jog.raio || 0.33) + c.r - 0.002 && depois < antes) return 0;
+      }
+      c.x = p.x; c.z = p.z;
+      n.boneco.root.position.x = p.x; n.boneco.root.position.z = p.z;
+      return distancia;
+    }
+
+    function esbarrar(n, jog, dt){
+      var c = n.colisor, empurrao = 0, nx = 0, nz = 0;
+      if (jog && Math.abs(jog.y - n.piso) <= FAIXA_PISO && jog.jy < 0.3 && (jog.vx || jog.vz)) {
+        var dx = c.x - jog.x, dz = c.z - jog.z, d = Math.hypot(dx, dz);
+        if (d > 1e-5 && d <= c.r + (jog.raio || 0.33) + 0.04) {
+          nx = dx / d; nz = dz / d;
+          var pressao = jog.vx * nx + jog.vz * nz;
+          if (pressao > 0.05 && colisao.raio(jog.x, jog.z, nx, nz, n.piso) >= d) empurrao = Math.min(2.2, pressao * 0.85);
+        }
+      }
+      if (!n.apoiado) return empurrao ? deslocar(n, nx * empurrao * dt, nz * empurrao * dt, jog) : 0;
+      var k = 1 - Math.exp(-dt * 13);
+      n.impactoX += (nx * empurrao - n.impactoX) * k;
+      n.impactoZ += (nz * empurrao - n.impactoZ) * k;
+      return 0;
+    }
+
     function aplicarRobusto(b, k){   // ombros e tronco mais largos, braços um pouco mais fortes (sem caricatura)
       var T = tronco(b); T.scale.x *= 1 + 0.17 * k;   // só na largura: a profundidade fica a do kit (folga do encosto)
       b.armL.position.x -= 0.075 * k; b.armR.position.x += 0.075 * k; b.armL.scale.x = b.armL.scale.z = b.armR.scale.x = b.armR.scale.z = 1 + 0.16 * k;
@@ -395,25 +438,40 @@
       /* rótulos dos nomes: null = automático (perto da câmera); [] = nenhum; ['Karen', ...] = só esses */
       rotulos: function(f){ filtroRotulos = f == null ? null : f; },
       lista: function(){ return lista.map(function(n){ return { nome: n.def.nome, x: n.boneco.root.position.x, y: n.boneco.root.position.y, z: n.boneco.root.position.z }; }); },
-      atualizar: function(t, dt, cam){
+      atualizar: function(t, dt, cam, jog){
         lista.forEach(function(n){
           var b = n.boneco, d = n.def, tt = t + n.fase, pausa = null;
+          var andou = esbarrar(n, jog, dt);
           if (n.rota) {
             var r = n.rota, tc = t % r.T, tr = r.trechos[0];
             for (var k = 0; k < r.trechos.length; k++) if (tc >= r.trechos[k].t0 && tc < r.trechos[k].t1) { tr = r.trechos[k]; break; }
-            var alvo;
-            if (tr.para) { b.root.position.x = tr.para[0]; b.root.position.z = tr.para[1]; b.andar(0, 0); alvo = tr.para[3] != null ? tr.para[3] : n.rumo; pausa = tr; }
-            else { var u = (tc - tr.t0) / (tr.t1 - tr.t0); b.root.position.x = tr.a[0] + (tr.b[0] - tr.a[0]) * u; b.root.position.z = tr.a[1] + (tr.b[1] - tr.a[1]) * u; b.andar(r.vel, 0); alvo = tr.rumo; }
-            n.rumo += angDif(n.rumo, alvo) * Math.min(1, (dt || 0.016) * 6); b.root.rotation.y = n.rumo;
-          } else b.andar(0, 0);
+            var u = tr.para ? 0 : (tc - tr.t0) / (tr.t1 - tr.t0), a = tr.para || tr.a, fim = tr.para || tr.b;
+            var dx = a[0] + (fim[0] - a[0]) * u - n.colisor.x, dz = a[1] + (fim[1] - a[1]) * u - n.colisor.z;
+            var distancia = Math.hypot(dx, dz), alvo = tr.para ? (tr.para[3] != null ? tr.para[3] : n.rumo) : tr.rumo;
+            if (!andou && distancia > 0.001) {
+              var fracao = Math.min(1, (r.vel + 0.35) * dt / distancia);
+              andou = deslocar(n, dx * fracao, dz * fracao, jog);
+              if (distancia > 0.08) alvo = Math.atan2(dx, dz);
+            }
+            if (tr.para && distancia < 0.08) pausa = tr;
+            n.rumo += angDif(n.rumo, alvo) * Math.min(1, dt * 6); b.root.rotation.y = n.rumo;
+          }
+          b.andar(dt ? andou / dt : 0, 0);
           /* cuidar das plantas nas paradas: olha para a planta e mexe nas folhas */
           var planta = null;
           if (pausa && d.cuida) { var pk = (tc - pausa.t0) / (pausa.t1 - pausa.t0); planta = tP.set(b.root.position.x + Math.sin(n.rumo) * 0.62, (d.y || 0) + 0.78, b.root.position.z + Math.cos(n.rumo) * 0.62); if (pk > 0.12 && pk < 0.9) b.olharPara(planta); else b.soltarOlhar(); }
           else if (n.olhar) b.olharPara(n.olhar);
           else if (d.cuida) b.soltarOlhar();
-          b.update(tt, dt || 0.016);
+          b.update(tt, dt);
           if (n.mira || d.robusto) { b.armL.scale.set(1, 1, 1); b.armR.scale.set(1, 1, 1); }
           if (d.sentada) b.fig.rotation.x = 0.04;   // trabalhando: levemente para a frente, as costas longe do encosto
+          if (n.apoiado) {
+            /* Sentados e pessoas sobre estrados cedem com o tronco, mantendo o apoio. */
+            var lado = n.impactoX * n.lado.x + n.impactoZ * n.lado.z;
+            var frente = n.impactoX * n.frente.x + n.impactoZ * n.frente.z;
+            b.fig.rotation.z -= lado * 0.05;
+            b.fig.rotation.x += d.sentada ? Math.max(-0.03, frente * 0.05) : frente * 0.05;
+          }
           if (d.robusto) aplicarRobusto(b, d.robusto === true ? 1 : d.robusto);
           if (n.mira || d.sentada || d.robusto) b.root.updateMatrixWorld(true);
           if (planta && pk > 0.18 && pk < 0.86) {
