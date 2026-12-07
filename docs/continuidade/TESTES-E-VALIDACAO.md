@@ -267,6 +267,24 @@ Medições em emulação (GPU do computador, CPU 4× mais lenta), informativas:
 
 Os quadros/s de um Android real ainda precisam ser medidos no aparelho.
 
+## Provador: aba Acessórios (02/12/2026)
+
+- **Defeito:** a aba Acessórios não abria, nem no computador nem no celular. A Tiara (criada para as NPCs do Hall no commit `16bef9f`) entrou em `paleta.js` e no boneco 3D, mas não ganhou miniatura no provador. O desenho das miniaturas lançava um erro, e a aba ficava presa na categoria anterior. O botão Aleatório também quebrava a tela quando sorteava a Tiara.
+- **Correção** (`src/ui/provador.js`):
+  - miniatura da Tiara no formato do modelo 3D (arco, pontas e três pedrinhas brancas);
+  - um acessório, corpo ou olho sem miniatura própria passa a mostrar só a cabeça ou a silhueta, em vez de derrubar a aba.
+- **`teste:avatar`:** agora dá uma volta completa no vestiário:
+  - as 4 abas, com contagem de opções igual às listas de `paleta.js` e todas com miniatura;
+  - os 19 acessórios um a um, sem erro na prévia 3D;
+  - todos os olhos (com o Piscar), corpos e braços;
+  - a aba Interface (Fundo e Mouse);
+  - o Aleatório 25 vezes dentro da aba Acessórios;
+  - girar, acenar e centralizar o boneco;
+  - salvar a Tiara com uma cor e conferir ao reabrir.
+- **Prova do teste:** rodando contra o `provador.js` antigo, o teste falha na aba Acessórios.
+- **`teste:mobile`:** a aba Acessórios é aberta por toque nos três corpos, e a Tiara é escolhida pelo toque.
+- **`teste:tudo`** depois da correção: 1.370 verificações, 0 falhas (avatar com o vestiário completo, 3º andar, Lab e Hall nos três corpos).
+
 ## 2º andar: recepção e circulação (07/12/2026)
 
 - **Cenário novo:** `node testes/navegacao.js --ambiente=segundo-andar`. Roda nos três corpos com `npm run teste:segundo` e também faz parte de `npm run teste:tudo`. Descrição completa em `EXPANSAO-SEGUNDO-ANDAR.md` ("Testes").
@@ -308,3 +326,18 @@ commit da `main` sem alterações (`effb885`), numa cópia limpa.
     (1,5 → 1,25 → 1) antes da carga pesada e não tinha mais para onde descer, então a verificação falhava por pré-condição.
     Agora, se a resolução já estiver no mínimo antes da carga pesada, vale a descida registrada no histórico da seção,
     feita com menos de 40 quadros/s. A regra original continua valendo nos outros casos.
+
+## Refinamento v2 dos personagens e da entrada (07/12/2026)
+
+- **Conferido nesta entrega, por pedido, sem suítes completas:**
+  - sintaxe (`node --check`) de todos os `.js` alterados;
+  - partida do jogo e troca de ambientes sem erro no console (em todas as gravações);
+  - porta de entrada: andando com W desde z −2,7, as folhas chegam a 0,9 aberta antes do vidro (z 0), o boneco passa e elas voltam a fechar e a colidir (z ≈ 4,6);
+  - inspeção visual de cada personagem alterado e das tomadas do vídeo.
+- **`npm run teste:tudo` não foi rodado.** Pontos que provavelmente pedem ajuste nos testes:
+  - `testes/navegacao.js`, Hall:
+    - o BFS e a cobertura partem de `amb.entrada`, que agora fica do lado de fora (z −2,7), sob a marquise;
+    - o caminho para dentro passa pelas portas animadas;
+    - o anexo externo (x 12,4–17,1 × z −4,6–0) é piso novo;
+  - `testes/navegacao.js`, 3º andar e Lab: as larguras de corredor dependem da posição das cadeiras, e as do Lab mudaram;
+  - qualquer verificação que espere o boneco já dentro do Hall na primeira entrada.

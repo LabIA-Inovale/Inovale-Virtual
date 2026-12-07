@@ -493,6 +493,15 @@ async function colocar(page, x, z, ax, az, y){
       const corpos = await dentroDaTela(p, '#prov-pane [data-v="jujuba"], #prov-pane [data-v="gota"], #prov-pane [data-v="esguio"]');
       ok(corpos.length === 3 && corpos.every(b => b.dentro && b.livre), 'os três corpos aparecem inteiros e tocáveis');
       if (corpo === 'jujuba') await p.screenshot({ path: path.join(SAIDA, 'provador.png') });
+      /* aba Acessórios pelo toque: abre com todas as opções e a Tiara (a última adicionada) pode ser escolhida */
+      const ca = await centro(p, '#cat-acess'); await D.tocar(ca.x, ca.y); await espera(300);
+      const ac = await p.evaluate(() => ({ titulo: (document.querySelector('#prov-pane h2') || {}).textContent, n: document.querySelectorAll('#prov-pane .opt[data-v]').length, total: Object.keys(Orvalho.paleta.ACC).length }));
+      ok(ac.titulo === 'Acessórios' && ac.n === ac.total, `aba Acessórios abre pelo toque com ${ac.n}/${ac.total} opções`);
+      if (corpo === 'jujuba') await p.screenshot({ path: path.join(SAIDA, 'provador-acessorios.png') });
+      await p.evaluate(() => document.querySelector('#prov-pane .opt[data-v="tiara"]').scrollIntoView({ block: 'center' })); await espera(150);
+      const ti = await centro(p, '#prov-pane .opt[data-v="tiara"]'); await D.tocar(ti.x, ti.y); await espera(200);
+      ok((await p.getAttribute('#prov-pane .opt[data-v="tiara"]', 'aria-checked')) === 'true', 'Tiara escolhida pelo toque');
+      await D.tocar(cc.x, cc.y); await espera(300);
       const outro = corpo === 'gota' ? 'esguio' : 'gota', oc = await centro(p, `#prov-pane [data-v="${outro}"]`);
       await D.tocar(oc.x, oc.y); await espera(200);
       const sv = await centro(p, '#prov-save'); await D.tocar(sv.x, sv.y); await espera(700);

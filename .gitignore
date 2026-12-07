@@ -65,3 +65,12 @@ docs/segundo-andar/*.png
 *.webm
 *.7z
 *.bundle
+# áudio local (ex.: a trilha do vídeo institucional, de licença a confirmar): nunca vai para o repositório nem para o Pages
+*.mp3
+*.MP3
+*.wav
+*.WAV
+*.m4a
+*.aac
+*.flac
+*.ogg

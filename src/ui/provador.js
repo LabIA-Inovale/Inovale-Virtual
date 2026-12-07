@@ -59,6 +59,10 @@
     obra: ['', '<path d="M13 33a19 18 0 0 1 38 0z" ' + A + '/><rect x="8" y="30" width="48" height="6" rx="3" ' + A + '/><path d="M32 15v15" stroke="var(--a2)" stroke-width="2.2"/>'],
     oculos: ['', '<path d="M12 36h40" stroke="var(--a2)" stroke-width="2"/><rect x="16" y="31" width="14" height="10" rx="4" fill="#1d2230" stroke="var(--a1)" stroke-width="2.6"/><rect x="34" y="31" width="14" height="10" rx="4" fill="#1d2230" stroke="var(--a1)" stroke-width="2.6"/>'],
     flor: ['', petals(46, 22) + '<circle cx="46" cy="22" r="3.2" fill="#ffcf2a" stroke="#c46a00" stroke-width="1.2"/>'],
+    /* tiara (como a do boneco 3D): arco sobre a cabeça, pontas arredondadas e três pedrinhas brancas na frente */
+    tiara: ['', '<path d="M10.4 35a21.6 21.6 0 0 1 43.2 0" fill="none" stroke="var(--a2)" stroke-width="5.4" stroke-linecap="round"/><path d="M10.4 35a21.6 21.6 0 0 1 43.2 0" fill="none" stroke="var(--a1)" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="10.6" cy="36" r="2.8" ' + A + '/><circle cx="53.4" cy="36" r="2.8" ' + A + '/>' +
+      '<circle cx="22.4" cy="27" r="2.6" fill="#f7fbff" stroke="#7f98ab" stroke-width="1.4"/><circle cx="32" cy="23" r="3" fill="#f7fbff" stroke="#7f98ab" stroke-width="1.4"/><circle cx="41.6" cy="27" r="2.6" fill="#f7fbff" stroke="#7f98ab" stroke-width="1.4"/>'],
     laco: ['', '<path d="M32 17 19 9q-4 8 0 15zM32 17l13-8q4 8 0 15z" ' + A + '/><circle cx="32" cy="17" r="3.6" ' + A + '/>'],
     cone: ['', '<path d="M24 18 30 3q2-2 4 0l6 15z" ' + A + '/><path d="M26.5 12h11M28.4 7.5h7.2" stroke="#fff" stroke-width="2.6"/><rect x="19" y="16" width="26" height="4.5" rx="2" ' + A + '/>'],
     bone: ['<rect x="42" y="26" width="20" height="4.6" rx="2.3" ' + A + '/>', '<path d="M12.5 34a19.5 18 0 0 1 39 0z" ' + A + '/><circle cx="32" cy="16" r="2" fill="var(--a2)"/>'],
@@ -77,7 +81,7 @@
     return d;
   }
   function accSvg(k){
-    var t = ACC_SVG[k];
+    var t = ACC_SVG[k] || ['', ''];   // acessório sem miniatura própria: mostra só a cabeça (a aba continua abrindo)
     return '<svg class="thumb acc" viewBox="0 0 64 64" aria-hidden="true">' + t[0] +
       '<circle cx="32" cy="38" r="20" fill="var(--c1)" stroke="var(--c2)" stroke-width="2.6"/><ellipse cx="32" cy="26" rx="11" ry="4.5" fill="#fff" opacity=".35"/>' +
       '<rect x="25" y="33" width="5" height="9" rx="2.5" fill="var(--c2)"/><rect x="34" y="33" width="5" height="9" rx="2.5" fill="var(--c2)"/>' + t[1] + '</svg>';
@@ -91,7 +95,7 @@
     return '<svg class="thumb" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--c1)" stroke="var(--c2)" stroke-width="2.6"><circle cx="32" cy="15" r="11"/><path d="M19 60c-1-14 3-24 13-24s14 10 13 24z"/>' + ARM_SVG[k] + '</g></svg>';
   }
   function bodySvg(k){
-    return '<svg class="thumb" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--c1)" stroke="var(--c2)" stroke-width="2.6">' + BODY_SVG[k] + '</g></svg>';
+    return '<svg class="thumb" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--c1)" stroke="var(--c2)" stroke-width="2.6">' + (BODY_SVG[k] || '') + '</g></svg>';
   }
   /* aba Interface: por enquanto só organiza as opções (ainda não aplicam nada) */
   var UI = {
@@ -129,7 +133,7 @@
     pane.innerHTML = html;
   }
   var CAT = {
-    olhos: { t: 'Olhos', sub: 'O jeito que ele olha para você.', key: 'eyes', list: EYES, thumb: function(k){ return headSvg(EYE_SVG[k]); } },
+    olhos: { t: 'Olhos', sub: 'O jeito que ele olha para você.', key: 'eyes', list: EYES, thumb: function(k){ return headSvg(EYE_SVG[k] || ''); } },
     corpo: { t: 'Corpo', sub: 'A cabeça e os braços acompanham o formato.', key: 'body', list: BODIES, thumb: bodySvg },
     cores: { t: 'Cores', sub: 'Vidro-gelatina com brilho por dentro.', key: 'color', list: PRESETS },
     acess: { t: 'Acessórios', sub: 'Um por vez. A cor dele fica na aba Cores.', key: 'acc', list: ACC, thumb: accSvg }

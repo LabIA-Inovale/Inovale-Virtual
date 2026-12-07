@@ -342,14 +342,15 @@
     ];
   } };
   /* mesa compartilhada de nogueira com 6 cadeiras pretas (E22–E24): 3,0 × 1,2 */
-  T['mesa-compartilhada'] = { colisao: { caixa: [3.0, 2.14] }, sombra: [3.3, 2.3], partes: function(){
+  T['mesa-compartilhada'] = { colisao: { caixa: [3.0, 2.56] }, sombra: [3.3, 2.3], partes: function(){
     return [
       parte(Q(3.0, 0.05, 1.2, 0.02), 'nogueira', 0.01, [M(0, 0.74, 0)]),
       parte(Q(0.06, 0.7, 1.0, 0.015), 'grafite', 0.006, [M(-1.35, 0.35, 0), M(1.35, 0.35, 0)]),
       parte(Q(2.6, 0.32, 0.03, 0.01), 'grafite', 0.004, [M(0, 0.52, 0)]),
       parte(Q(0.38, 0.55, 0.5, 0.02), 'grafite', 0.006, [M(-0.4, 0.29, -0.3), M(0.9, 0.29, 0.3)])
-    ].concat(cadeirasEm([[-1, -0.75, 0], [0, -0.75, 0], [1, -0.75, 0], [-1, 0.75, Math.PI], [0, 0.75, Math.PI], [1, 0.75, Math.PI]]),
-      equipamento('notebook', [[0.3, 0.765, 0.2, Math.PI], [-0.9, 0.765, -0.25, 0]]));
+    /* cadeiras a 0,37 m da borda: quem senta não atravessa a mesa nem o encosto (ver npcs.js); notebooks diante das cadeiras */
+    ].concat(cadeirasEm([[-1, -0.97, 0], [0, -0.97, 0], [1, -0.97, 0], [-1, 0.97, Math.PI], [0, 0.97, Math.PI], [1, 0.97, Math.PI]]),
+      equipamento('notebook', [[0.02, 0.765, -0.36, Math.PI], [-1.0, 0.765, 0.36, 0]]));
   } };
   /* armário alto branco de duas portas, atrás dos postos (E28, E29): 1,05 × 0,48 × 1,9 */
   T['armario-alto'] = { alto: true, colisao: { caixa: [1.05, 0.48] }, sombra: [1.25, 0.7], partes: function(){
@@ -396,19 +397,20 @@
 
   /* --- Incubadora Joaçaba --- */
   /* par de mesas coloridas frente a frente (azul + verde), gaveteiros azuis e 4 cadeiras (E34, E35, E37) */
-  T['ilha-incubadora'] = { colisao: { caixa: [1.6, 2.56] }, sombra: [1.8, 2.7], partes: function(){
+  T['ilha-incubadora'] = { colisao: { caixa: [1.6, 2.86] }, sombra: [1.8, 2.7], partes: function(){
     return [
       parte(Q(1.6, 0.05, 0.75, 0.015), 'azul-mesa', 0.01, [M(0, 0.73, -0.375)]), parte(Q(1.6, 0.05, 0.75, 0.015), 'verde-mesa', 0.01, [M(0, 0.73, 0.375)]),
       parte(Q(0.05, 0.71, 0.7, 0.01), 'azul-mesa', 0.006, [M(-0.775, 0.355, -0.375), M(0.775, 0.355, -0.375)]),
       parte(Q(0.05, 0.71, 0.7, 0.01), 'verde-mesa', 0.006, [M(-0.775, 0.355, 0.375), M(0.775, 0.355, 0.375)]),
       parte(Q(0.4, 0.55, 0.5, 0.03), 'azul-mesa', 0.006, [M(0.45, 0.28, -0.4), M(-0.45, 0.28, 0.4)])
-    ].concat(cadeirasEm([[-0.4, -0.97, 0], [0.4, -0.97, 0], [-0.4, 0.97, Math.PI], [0.4, 0.97, Math.PI]]), equipamento('monitor', [[0.3, 0.755, -0.5, 0]]), equipamento('notebook', [[-0.3, 0.755, 0.45, Math.PI]]));
+    ].concat(cadeirasEm([[-0.4, -1.12, 0], [0.4, -1.12, 0], [-0.4, 1.12, Math.PI], [0.4, 1.12, Math.PI]]), equipamento('monitor', [[0.4, 0.755, 0.35, 0]]), equipamento('notebook', [[-0.4, 0.755, -0.55, Math.PI]]));
   } };
   /* mesa branca com 4 cadeiras (E35): 1,6 × 0,8 */
-  T['mesa-branca-4'] = { colisao: { caixa: [1.6, 1.98] }, sombra: [1.8, 2.1], partes: function(){
+  T['mesa-branca-4'] = { colisao: { caixa: [1.6, 2.26] }, sombra: [1.8, 2.1], partes: function(){
     return [parte(Q(1.6, 0.04, 0.8, 0.012), 'branco', 0.008, [M(0, 0.73, 0)]),
       parte(new THREE.CylinderGeometry(0.025, 0.025, 0.71, 8), 'metal', 0, [M(-0.72, 0.355, -0.33), M(0.72, 0.355, -0.33), M(-0.72, 0.355, 0.33), M(0.72, 0.355, 0.33)])]
-      .concat(cadeirasEm([[-0.4, -0.67, 0], [0.4, -0.67, 0], [-0.4, 0.67, Math.PI], [0.4, 0.67, Math.PI]]));
+      .concat(cadeirasEm([[-0.4, -0.77, 0], [0.4, -0.77, 0], [-0.4, 0.77, Math.PI], [0.4, 0.77, Math.PI]]),
+        equipamento('notebook', [[0.4, 0.75, 0.22, 0]]));   // notebook de quem senta na cadeira (0,4; 0,77)
   } };
   /* mesa verde maciça com TV (E33, E36): 1,8 × 0,75 */
   T['mesa-verde-tv'] = { colisao: { caixa: [1.8, 0.75] }, sombra: [2.0, 1.0], partes: function(){

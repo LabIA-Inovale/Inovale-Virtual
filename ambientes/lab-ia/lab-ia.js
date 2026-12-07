@@ -62,25 +62,37 @@ Orvalho.ambientes.registrar({
     { id: 'mesa-1',    tipo: 'mesa',     x: 3.75, z: 0.42,             real: { x: 3.72, z: 0.40 } },
     { id: 'monitor-1', tipo: 'monitor',  x: 3.85, z: 0.34, y: 0.75 },
     { id: 'gabinete',  tipo: 'gabinete', x: 3.17, z: 0.36, y: 0.75 },
-    { id: 'cadeira-1', tipo: 'cadeira',  x: 3.75, z: 0.89, rot: Math.PI, real: { x: 3.81, z: 0.95 } }, // encaixada sob a mesa
+    { id: 'cadeira-1', tipo: 'cadeira',  x: 3.75, z: 1.09, rot: Math.PI, real: { x: 3.81, z: 0.95 } }, // ocupada: afastada da mesa (07/12/2026)
     { id: 'lixeira',   tipo: 'lixeira',  x: 2.67, z: 0.28,             real: { x: 4.71, z: 0.31 } },  // v3: fora da frente da porta
     { id: 'quadro',    tipo: 'quadro',   x: 5.35, z: 0.06, y: 1.70,    real: { x: 5.30, y: 1.70 } },
     { id: 'ar',        tipo: 'ar',       x: 2.35, z: 0.11, y: 2.62,    real: { x: 2.60, y: 2.62 } },
-    { id: 'mesa-2',    tipo: 'mesa',     x: 2.05, z: 2.95,             real: { x: 2.11, z: 1.93 } },
-    { id: 'mesa-3',    tipo: 'mesa',     x: 3.67, z: 2.95,             real: { x: 3.68, z: 1.93 } },
-    { id: 'monitor-2', tipo: 'monitor',  x: 2.25, z: 2.87, y: 0.75 },
-    { id: 'monitor-3', tipo: 'monitor',  x: 3.75, z: 2.87, y: 0.75 },
-    { id: 'notebook-2', tipo: 'notebook', x: 1.57, z: 3.02, y: 0.75 },
-    { id: 'notebook-3', tipo: 'notebook', x: 4.17, z: 3.04, y: 0.75, rot: -0.25 },
-    { id: 'cadeira-2', tipo: 'cadeira',  x: 2.05, z: 3.47, rot: Math.PI, real: { x: 2.13, z: 2.47 } }, // encaixada
-    { id: 'cadeira-3', tipo: 'cadeira',  x: 3.67, z: 3.47, rot: Math.PI, real: { x: 3.81, z: 2.47 } }, // encaixada
+    { id: 'mesa-2',    tipo: 'mesa',     x: 2.05, z: 2.87,             real: { x: 2.11, z: 1.93 } },
+    { id: 'mesa-3',    tipo: 'mesa',     x: 3.67, z: 2.87,             real: { x: 3.68, z: 1.93 } },
+    { id: 'monitor-2', tipo: 'monitor',  x: 2.25, z: 2.79, y: 0.75 },
+    { id: 'monitor-3', tipo: 'monitor',  x: 3.75, z: 2.79, y: 0.75 },
+    { id: 'notebook-2', tipo: 'notebook', x: 1.57, z: 2.94, y: 0.75 },
+    { id: 'notebook-3', tipo: 'notebook', x: 4.17, z: 2.96, y: 0.75, rot: -0.25 },
+    { id: 'cadeira-2', tipo: 'cadeira',  x: 2.05, z: 3.54, rot: Math.PI, real: { x: 2.13, z: 2.47 } }, // ocupada: 0,37 m da borda
+    { id: 'cadeira-3', tipo: 'cadeira',  x: 3.67, z: 3.54, rot: Math.PI, real: { x: 3.81, z: 2.47 } }, // ocupada: 0,37 m da borda
     { id: 'armario',   tipo: 'armario',  x: 0.75, z: 4.555, rot: Math.PI, real: { x: 0.74, z: 2.67 } },
     { id: 'puff',      tipo: 'puff',     x: 5.45, z: 4.20,             real: { x: 5.40, z: 2.50 } }, // no canto do fundo
-    { id: 'poste',     tipo: 'poste',    x: 1.33, z: 2.72, y: 0.75,    real: { x: 1.42, z: 1.70 } },
+    { id: 'poste',     tipo: 'poste',    x: 1.33, z: 2.64, y: 0.75,    real: { x: 1.42, z: 1.70 } },
     { id: 'planta',    tipo: 'planta',   x: -0.75, z: 4.05, fora: true },
     { id: 'arvore-1',  tipo: 'arvore',   x: -6, z: -1.5, y: -3.6, fora: true, paisagem: true },
     { id: 'arvore-2',  tipo: 'arvore',   x: -9, z: 4.5, y: -3.2, fora: true, paisagem: true },
     { id: 'arvore-3',  tipo: 'arvore',   x: -5.5, z: 8, y: -4, fora: true, paisagem: true }
+  ],
+
+  /* equipe do Lab (versão demonstrativa): sentados nas três cadeiras, de frente para as mesas. Juan de preto, Kalil de
+     vermelho e de óculos, Calléu de azul. O 3º andar importa a lista girada */
+  npcs: [
+    /* revisão de 07/12/2026: Kalil na cadeira 1 (mesa da janela), Juan na cadeira 2, Calléu na 3; cada um com as mãos no
+       próprio teclado. Ricardo Antonello em pé no canto da janela, fora da circulação e das estações. */
+    { nome: 'Kalil', x: 3.75, z: 1.09, rot: Math.PI, cor: 'fogo', olhos: 'feliz', extras: ['oculos-grau'], sentada: true, pose: 'digitando', teclado: [3.83, 0.57], alturaMesa: 0.77 },
+    { nome: 'Juan', x: 2.05, z: 3.54, rot: Math.PI, cor: 'onix', olhos: 'capsula', sentada: true, pose: 'digitando', teclado: [2.2, 3.0], alturaMesa: 0.77 },
+    { nome: 'Calléu', x: 3.67, z: 3.54, rot: Math.PI, cor: 'azul', olhos: 'feliz', sentada: true, pose: 'digitando', teclado: [3.72, 3.0], alturaMesa: 0.77 },
+    { nome: 'Ricardo Antonello', x: 0.62, z: 0.66, rot: 0.93, cor: 'agua', olhos: 'feliz', pose: 'observando', olhar: [2.9, 1.25, 2.2],
+      extras: ['oculos-escuros', { tipo: 'cabelo', cor: '#1a1a20', brilho: '#44444f', grisalho: '#c3c6cc', grisalhoK: 0.8, topete: 1.6, volume: 0.04, frenteVol: 0.03 }, { tipo: 'mochila', cor: '#2c3640' }] }
   ],
 
   /* eletrodutos pretos das fotos: dois descendo pela parede azul até as tomadas e um correndo baixo na parede cinza */

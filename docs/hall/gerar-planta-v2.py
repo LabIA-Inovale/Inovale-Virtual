@@ -123,8 +123,8 @@ s.append(f'<line x1="{X((x0+x1)/2)}" y1="{Y(z0+0.3)}" x2="{X((x0+x1)/2)}" y2="{Y
 s.append(f'<text x="{X(44.4)}" y="{Y(7)}" font-size="11" fill="#7a3d00">escada (2 lances)</text><text x="{X(44.4)}" y="{Y(7)+14}" font-size="11" fill="#7a3d00">sobe ao 1º andar</text>')
 # paredes
 s.append(f'<line x1="{X(0)}" y1="{Y(0)}" x2="{X(L)}" y2="{Y(0)}" stroke="#2f9be8" stroke-width="6"/>')
-s.append(f'<line x1="{X(16.6)}" y1="{Y(0)}" x2="{X(24.0)}" y2="{Y(0)}" stroke="#9aa7b3" stroke-width="8"/>')
-s.append(f'<text x="{X(20.3)}" y="{Y(0)-22}" font-size="10" fill="#5c6b78" text-anchor="middle">parede branca da entrada (H29)</text>')
+# x 16,6–24,0: era a parede branca (H29); desde 07/12/2026 é vidro igual ao resto da fachada (pedido do responsável)
+s.append(f'<text x="{X(20.3)}" y="{Y(0)-22}" font-size="10" fill="#1d6fb8" text-anchor="middle">vidro (antes parede branca, H29)</text>')
 s.append(f'<line x1="{X(0)}" y1="{Y(0)}" x2="{X(0)}" y2="{Y(D)}" stroke="#2f9be8" stroke-width="6"/>')
 s.append(f'<line x1="{X(L)}" y1="{Y(0)}" x2="{X(L)}" y2="{Y(D)}" stroke="#8a6a46" stroke-width="6"/>')
 s.append(f'<line x1="{X(0)}" y1="{Y(D)}" x2="{X(L)}" y2="{Y(D)}" stroke="#8a6a46" stroke-width="6"/>')

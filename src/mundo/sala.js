@@ -110,10 +110,12 @@
       /* a parede colide inteira, menos nos vãos do tipo "abertura" (passagem para um anexo navegável);
          "soTerreo": acima dela há piso navegável (ala leste do 1º andar), então a colisão vale só no térreo */
       if (p.soTerreo) col.nivel([-1, 2]);
-      var ini2 = 0;
-      vaos.filter(function(v){ return v.tipo === 'abertura'; }).forEach(function(v){
-        if (v.u0 > ini2) { var a1 = Ld.pos(ini2, 0, 0), b1 = Ld.pos(v.u0, 0, 0); col.segmento(a1.x, a1.z, b1.x, b1.z); }
-        ini2 = v.u1;
+      var ini2 = 0, passagens = vaos.filter(function(v){ return v.tipo === 'abertura'; }).map(function(v){ return [v.u0, v.u1]; });
+      /* portas animadas da fachada ("animada"): o vão fica livre; quem colide é a folha (portasAnimadas) */
+      vaos.filter(function(v){ return v.tipo === 'fachada'; }).forEach(function(v){ (v.portas || []).forEach(function(pt){ if (pt[3] !== 'animada') return; var a0 = uDe(p, pt[0], Lw), a1 = uDe(p, pt[1], Lw); passagens.push([Math.min(a0, a1), Math.max(a0, a1)]); }); });
+      passagens.sort(function(a, b){ return a[0] - b[0]; }).forEach(function(v){
+        if (v[0] > ini2) { var a1 = Ld.pos(ini2, 0, 0), b1 = Ld.pos(v[0], 0, 0); col.segmento(a1.x, a1.z, b1.x, b1.z); }
+        ini2 = v[1];
       });
       var a = Ld.pos(ini2, 0, 0), b = Ld.pos(Lw, 0, 0);
       col.segmento(a.x, a.z, b.x, b.z);
@@ -202,16 +204,23 @@
     function fachada(Ld, v, w, h, cu, cv, poe){
       var b = v.base || 0, mod = v.modulo || 1.35, geos = [];
       caixilhoMat = caixilhoMat || std('#dfe5ea', { roughness: 0.35, metalness: 0.35 });
-      var vidro = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, h)), vidroMat); vidro.renderOrder = 2; poe(vidro, cu, cv, -0.03);
+      var portasAn = (v.portas || []).filter(function(pt){ return pt[3] === 'animada'; }).map(function(pt){ var a = uDe(v._p, pt[0], Ld.L), c = uDe(v._p, pt[1], Ld.L); return [Math.min(a, c), Math.max(a, c), pt[2] || 2.4]; }).sort(function(a, c){ return a[0] - c[0]; });
+      if (!portasAn.length) { var vidro = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, h)), vidroMat); vidro.renderOrder = 2; poe(vidro, cu, cv, -0.03); }
+      else { // vidro em pedaços: entre as portas até o alto; sobre cada porta, só a bandeira
+        var uu = v.u0, pedaco = function(u0, u1, y0, y1){ if (u1 - u0 < 0.01 || y1 - y0 < 0.01) return; var vg = new THREE.Mesh(guarda(new THREE.PlaneGeometry(u1 - u0, y1 - y0)), vidroMat); vg.renderOrder = 2; poe(vg, (u0 + u1) / 2, (y0 + y1) / 2, -0.03); };
+        portasAn.forEach(function(pt){ pedaco(uu, pt[0], b, v.topo); pedaco(pt[0], pt[1], b + pt[2], v.topo); uu = pt[1]; });
+        pedaco(uu, v.u1, b, v.topo);
+      }
       function barra(u, vv, bw, bh, ww){ var g = new THREE.BoxGeometry(bw, bh, 0.07), q = Ld.pos(u, vv, ww == null ? -0.03 : ww); g.rotateY(Ld.rot); g.translate(q.x, q.y, q.z); geos.push(g); }
       var n = Math.max(1, Math.round(w / mod)), step = w / n;
       for (var i = 0; i <= n; i++) barra(v.u0 + i * step, cv, (i === 0 || i === n) ? 0.08 : 0.05, h);
       barra(cu, b + 0.03, w, 0.06); barra(cu, v.topo - 0.03, w, 0.06);
       (v.travessas || []).forEach(function(y){ if (y > b + 0.1 && y < v.topo - 0.1) barra(cu, y, w, 0.05); });
       /* portas de vidro (coordenadas do mundo, como os vãos): marco e puxadores altos */
-      var portas = (v.portas || []).map(function(pt){ var a = uDe(v._p, pt[0], Ld.L), c = uDe(v._p, pt[1], Ld.L); return [Math.min(a, c), Math.max(a, c), pt[2] || 2.4]; });
+      var portas = (v.portas || []).map(function(pt){ var a = uDe(v._p, pt[0], Ld.L), c = uDe(v._p, pt[1], Ld.L); return [Math.min(a, c), Math.max(a, c), pt[2] || 2.4, pt[3]]; });
       portas.forEach(function(pt){
         barra(pt[0], pt[2] / 2, 0.07, pt[2], 0.02); barra(pt[1], pt[2] / 2, 0.07, pt[2], 0.02); barra((pt[0] + pt[1]) / 2, pt[2], pt[1] - pt[0], 0.07, 0.02);
+        if (pt[3] === 'animada') return;   // as folhas que abrem têm os próprios puxadores
         var mid = (pt[0] + pt[1]) / 2; barra(mid - 0.08, 1.1, 0.03, 1.3, 0.06); barra(mid + 0.08, 1.1, 0.03, 1.3, 0.06);
       });
       var mesh = new THREE.Mesh(guarda(F.mesclar(geos)), caixilhoMat); grupo.add(mesh);
@@ -467,28 +476,35 @@
       if (pd.arte) folha = new THREE.Mesh(guarda(new THREE.BoxGeometry(L2 - 0.03, hp - 0.02, 0.035)), std('#ffffff', { map: artePor(pd.arte), roughness: 0.5 }));
       else folha = new THREE.Mesh(guarda(new THREE.BoxGeometry(L2 - 0.03, hp - 0.02, 0.012)), guarda(new THREE.MeshPhysicalMaterial({ color: lin('#e8f7ff'), transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false })));
       folha.position.set(L2 / 2, hp / 2, 0); folha.renderOrder = 2; piv.add(folha);
-      if (!pd.arte) { // folha de vidro: caixilho de alumínio em volta e duas dobradiças, filhos do mesmo pivô
+      if (!pd.arte && pd.temperado) { // vidro temperado sem caixilho (H02): ferragens de pivô nos cantos e puxador tubular longo nos dois lados
+        var inox = caixilhoMat || (caixilhoMat = std('#dfe5ea', { roughness: 0.35, metalness: 0.35 }));
+        [[0.09, 0.05], [0.09, hp - 0.05]].forEach(function(q){ var fm = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.18, 0.1, 0.035)), inox); fm.position.set(q[0], q[1], 0); piv.add(fm); });
+        [-1, 1].forEach(function(sg){
+          var tb = new THREE.Mesh(guarda(new THREE.CylinderGeometry(0.016, 0.016, 1.25, 10)), inox); tb.position.set(L2 - 0.11, 1.05, sg * 0.055); piv.add(tb);
+          [0.45, 1.65].forEach(function(yy){ var sp = new THREE.Mesh(guarda(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 6)), inox); sp.rotation.x = Math.PI / 2; sp.position.set(L2 - 0.11, yy, sg * 0.03); piv.add(sp); });
+        });
+      } else if (!pd.arte) { // folha de vidro: caixilho de alumínio em volta e duas dobradiças, filhos do mesmo pivô
         var cxm = caixilhoMat || (caixilhoMat = std('#dfe5ea', { roughness: 0.35, metalness: 0.35 }));
         [[L2 - 0.03, 0.045, (hp - 0.02) / 2 + 0.0, 0], [L2 - 0.03, 0.045, 0.0225, 0]].forEach(function(b, i){ var bm = new THREE.Mesh(guarda(new THREE.BoxGeometry(b[0], b[1], 0.03)), cxm); bm.position.set(L2 / 2, i ? 0.0225 : hp - 0.0425, 0); piv.add(bm); });
         [0.03, L2 - 0.03].forEach(function(xx){ var bm = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.04, hp - 0.02, 0.03)), cxm); bm.position.set(xx, hp / 2, 0); piv.add(bm); });
         [0.35, hp - 0.35].forEach(function(yy){ var dm = new THREE.Mesh(guarda(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8)), cxm); dm.position.set(0.01, yy, 0); piv.add(dm); });
       }
-      var pux = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.03, 0.9, 0.09)), caixilhoMat || (caixilhoMat = std('#dfe5ea', { roughness: 0.35, metalness: 0.35 })));
-      pux.position.set(L2 - 0.12, 1.05, 0); piv.add(pux);
+      if (!pd.temperado) { var pux = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.03, 0.9, 0.09)), caixilhoMat || (caixilhoMat = std('#dfe5ea', { roughness: 0.35, metalness: 0.35 })));
+        pux.position.set(L2 - 0.12, 1.05, 0); piv.add(pux); }
       grupo.add(piv);
       var sentido = pd.abre === 'direita' ? -1 : 1, oa = pd.a, open = { x: pd.a[0] + (-dz / L2) * sentido * L2, z: pd.a[1] + (dx / L2) * sentido * L2 };
       /* a colisão acompanha a folha: fechada, o vão é sólido; aberta, a folha encostada é que colide */
       col.nivel(NIV ? (y0 > 3 ? [3, 99] : [-1, 2]) : null);
       var segAberta = col.segmento(oa[0], oa[1], open.x, open.z), segFechada = col.segmento(pd.a[0], pd.a[1], pd.b[0], pd.b[1]);
       col.nivel(null); segAberta.off = true;
-      portasA.push({ id: pd.id, piv: piv, base: piv.rotation.y, sentido: sentido, ang: 0, cx: (pd.a[0] + pd.b[0]) / 2, cz: (pd.a[1] + pd.b[1]) / 2, y: y0, segAberta: segAberta, segFechada: segFechada, trancada: !!pd.trancada });
+      portasA.push({ id: pd.id, piv: piv, base: piv.rotation.y, sentido: sentido, ang: 0, cx: (pd.a[0] + pd.b[0]) / 2, cz: (pd.a[1] + pd.b[1]) / 2, y: y0, segAberta: segAberta, segFechada: segFechada, trancada: !!pd.trancada, raio: pd.raio || 1.7, vel: pd.vel || 0.12 });
     });
     if (portasA.length) animados.push(function(t, cam, jog){
       if (!jog) return;
       portasA.forEach(function(pa){
         /* "trancada": folha de verdade (arte, caixilho, puxador) que não abre — salas fechadas de empresas */
-        var perto = !pa.trancada && Math.abs((jog.y || 0) - pa.y) < 1.2 && Math.hypot(jog.x - pa.cx, jog.z - pa.cz) < 1.7;
-        pa.ang += ((perto ? 1 : 0) - pa.ang) * 0.12;
+        var perto = !pa.trancada && Math.abs((jog.y || 0) - pa.y) < 1.2 && Math.hypot(jog.x - pa.cx, jog.z - pa.cz) < pa.raio;
+        pa.ang += ((perto ? 1 : 0) - pa.ang) * pa.vel;
         pa.segFechada.off = pa.ang > 0.55; pa.segAberta.off = pa.ang < 0.35;
         pa.piv.rotation.y = pa.base - pa.sentido * pa.ang * Math.PI / 2; // girar em -y leva a folha para o lado de dentro (normal à esquerda)
       });
@@ -793,7 +809,7 @@
     });
 
     return {
-      def: def, grupo: grupo, colisao: col,
+      def: def, grupo: grupo, colisao: col, npcs: npcs,
       /* interativos da planta + um "Sentar" por assento */
       interativos: (def.interativos || []).concat(assentos.map(function(a){ return { id: a.id, x: a.x, y: (a.y || 0) + 0.85, piso: a.y || 0, z: a.z, raio: 1.6, rotulo: 'Sentar', assento: a }; })),
       assentos: assentos,

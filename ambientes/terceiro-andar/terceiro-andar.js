@@ -298,6 +298,13 @@
     tubos: tubos,
     luminarias: luminarias,
     moveis: moveis,
+    /* equipe do Lab: posição, teclado e ponto de olhar convertidos das coordenadas do Lab para as do andar */
+    npcs: (LAB.npcs || []).map(function(n){
+      var p = labP(n.x, n.z), o = { x: X(p[0]), z: Z(p[1]), rot: (n.rot || 0) - PI / 2 };
+      if (n.teclado) { var k = labP(n.teclado[0], n.teclado[1]); o.teclado = [X(k[0]), Z(k[1])]; }
+      if (n.olhar) { var q = labP(n.olhar[0], n.olhar[2]); o.olhar = [X(q[0]), n.olhar[1], Z(q[1])]; }
+      return Object.assign({}, n, o);
+    }),
 
     exterior: {
       colinas: [{ x: 0, y: -40, z: -120, r: 80, h: 44 }, { x: 60, y: -42, z: -140, r: 90, h: 50 }, { x: -60, y: -40, z: -100, r: 60, h: 38 }, { x: 30, y: -36, z: -95, r: 45, h: 30 }],
@@ -322,8 +329,8 @@
     ])
   });
 
-  /* o jogo começa no 3º andar (dentro do Lab); saves do Lab avulso viram posições no Lab do 3º andar */
-  Orvalho.ambientes.inicial = 'terceiro-andar';
+  /* o jogo começa na entrada do Inovale (Hall, térreo) desde 07/12/2026; saves do Lab avulso viram posições no Lab do 3º andar */
+  Orvalho.ambientes.inicial = 'hall-inovale';
   Orvalho.ambientes.migracoes = Orvalho.ambientes.migracoes || {};
   Orvalho.ambientes.migracoes['lab-ia'] = function(s){
     var p = labP(Math.min(s.x, 5.9), s.z);

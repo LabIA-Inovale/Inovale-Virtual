@@ -420,6 +420,6 @@
       return renderer.getPixelRatio();
     },
     /* para testes e depuração */
-    _debug: function(){ return { raio: RAIO, escala: ESCALA, st: st, cam: cam3 && cam3.estado, player: player, amb: amb, renderer: renderer, camera: camera, keys: keys, info: renderer && renderer.info, toque: toque }; }
+    _debug: function(){ return { raio: RAIO, escala: ESCALA, st: st, cam: cam3 && cam3.estado, player: player, amb: amb, inter: inter, renderer: renderer, camera: camera, keys: keys, info: renderer && renderer.info, toque: toque }; }
   };
 })(window.Orvalho);
