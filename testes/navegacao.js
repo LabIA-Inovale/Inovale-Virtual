@@ -333,14 +333,20 @@ async function empurrarAte(page, x, z, ms) {
   await page.waitForTimeout(300);
 }
 /* vira o boneco para um ponto com um toque curto de tecla (ele se vira para onde anda) */
+/* vira o boneco para (x, z) com toques curtos nas teclas, como uma pessoa faria. Repete (até 4 toques) enquanto o boneco
+   não estiver de frente: com a máquina carregada, um toque de 260 ms rende menos quadros (dt limitado a 0,05 s) e o giro
+   fica curto. O critério do jogo (interacao.js: frente ≥ 0,15) não muda; só o teste deixa de depender da velocidade. */
 async function virarPara(page, x, z) {
-  const s = await page.evaluate(() => __estado());
-  const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1;
-  const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
-  const a = (dx * fx + dz * fz) / d, b = (dx * rx + dz * rz) / d, ks = [];
-  if (a > 0.38) ks.push('KeyW'); if (a < -0.38) ks.push('KeyS'); if (b > 0.38) ks.push('KeyD'); if (b < -0.38) ks.push('KeyA');
-  for (const k of ks) await page.keyboard.down(k); await page.waitForTimeout(260); for (const k of ks) await page.keyboard.up(k);
-  await page.waitForTimeout(500);
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    const s = await page.evaluate(() => { const e = __estado(); e.rumo = Orvalho.jogo._debug().st.rumo; return e; });
+    const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1;
+    if (tentativa > 0 && (Math.sin(s.rumo) * dx + Math.cos(s.rumo) * dz) / d >= 0.5) break;   // já está de frente
+    const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
+    const a = (dx * fx + dz * fz) / d, b = (dx * rx + dz * rz) / d, ks = [];
+    if (a > 0.38) ks.push('KeyW'); if (a < -0.38) ks.push('KeyS'); if (b > 0.38) ks.push('KeyD'); if (b < -0.38) ks.push('KeyA');
+    for (const k of ks) await page.keyboard.down(k); await page.waitForTimeout(260); for (const k of ks) await page.keyboard.up(k);
+    await page.waitForTimeout(500);
+  }
 }
 
 (async () => {

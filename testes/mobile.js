@@ -558,13 +558,24 @@ async function colocar(page, x, z, ax, az, y){
         nota(`${amb}: ${r.fps.toFixed(0)} quadros/s · ${r.calls} chamadas de desenho · ${(r.tri / 1000).toFixed(0)} mil triângulos · ${r.geo} geometrias, ${r.tex} texturas · ${r.px} px (dpr ${r.dpr})`);
       }
       /* carga pesada (CPU 20× mais lenta): o ajuste adaptativo tem de baixar a resolução, sem tirar nada da cena */
-      const antesCarga = await p.evaluate(() => ({ dpr: Orvalho.jogo.resolucao(), calls: Orvalho.jogo._debug().info.render.calls }));
+      /* "a cena continua igual": conta os objetos visíveis da cena (malhas, sprites, linhas) e a memória do renderizador, e
+         não as chamadas de desenho. As chamadas dependem do que cai dentro do quadro, e no Hall as bolhas sobem de posições
+         sorteadas (Math.random) e entram e saem dele: variam de 505 a 508 entre execuções, mesmo sem carga (07/12/2026) */
+      const cena = () => p.evaluate(() => { const d = Orvalho.jogo._debug(); let obj = 0;
+        const visto = o => { if (!o.visible) return; if (o.isMesh || o.isSprite || o.isLine || o.isPoints) obj++; o.children.forEach(visto); };
+        visto(d.amb.grupo); visto(d.player.root);
+        return { dpr: Orvalho.jogo.resolucao(), obj, geo: d.info.memory.geometries, tex: d.info.memory.textures, calls: d.info.render.calls, e: Orvalho.desempenho.estado() }; });
+      const antesCarga = await cena();
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
       await espera(14000);
-      const sob = await p.evaluate(() => ({ e: Orvalho.desempenho.estado(), calls: Orvalho.jogo._debug().info.render.calls }));
+      const sob = await cena();
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       nota('ajustes de resolução sob carga: ' + sob.e.historico.map(h => `${h.de}→${h.para} (${h.fps} q/s)`).join(', '));
-      ok(sob.e.dpr < antesCarga.dpr && sob.e.dpr >= 1 && sob.calls === antesCarga.calls, `sob carga a resolução desce (${antesCarga.dpr} → ${sob.e.dpr}) e a cena continua igual (${sob.calls} chamadas de desenho)`);
+      /* a resolução tem de descer por causa dos quadros lentos. Se a máquina já estava lenta na fase de 4× e a resolução já
+         chegou ao mínimo (1) antes da carga pesada, vale a descida registrada no histórico, com menos de 40 quadros/s */
+      const desceuAntes = antesCarga.dpr <= 1.001 && sob.e.historico.some(h => h.para < h.de && h.fps < 40);
+      ok((sob.e.dpr < antesCarga.dpr || desceuAntes) && sob.e.dpr >= 1 && sob.obj === antesCarga.obj && sob.geo === antesCarga.geo && sob.tex === antesCarga.tex,
+        `sob carga a resolução desce (${desceuAntes ? 'já no mínimo, descida registrada na fase de 4×: ' : ''}${antesCarga.dpr} → ${sob.e.dpr}) e a cena continua igual (${antesCarga.obj} → ${sob.obj} objetos visíveis, ${antesCarga.geo} → ${sob.geo} geometrias, ${antesCarga.tex} → ${sob.tex} texturas; ${antesCarga.calls} → ${sob.calls} chamadas de desenho, informativo)`);
       await c.close();
     }
 
