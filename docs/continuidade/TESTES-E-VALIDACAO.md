@@ -43,7 +43,7 @@ Além dos testes anteriores, o Hall passa a validar:
 - persistência e restauração de `y`;
 - descida ao térreo;
 - elevador térreo ↔ primeiro andar mantendo aparência e ambiente;
-- 2º pavimento indisponível no seletor (o 3º passou a funcionar em 25/11/2026);
+- seletor do elevador com só o andar atual bloqueado (o 3º passou a funcionar em 25/11/2026; o 2º, em 07/12/2026);
 - ACIOC Hub, Incubadora e Administrativo com piso/folga navegáveis;
 - cadastro dos NPCs Keila, Dagliê e Danimara;
 - quatro empresas confirmadas na Incubadora;
@@ -266,3 +266,45 @@ Medições em emulação (GPU do computador, CPU 4× mais lenta), informativas:
 - **Sob carga (CPU 20×, ~25 quadros/s):** o ajuste baixou a resolução de 2 para 1,5 sem mudar a cena.
 
 Os quadros/s de um Android real ainda precisam ser medidos no aparelho.
+
+## 2º andar: recepção e circulação (07/12/2026)
+
+- **Cenário novo:** `node testes/navegacao.js --ambiente=segundo-andar`. Roda nos três corpos com `npm run teste:segundo` e também faz parte de `npm run teste:tudo`. Descrição completa em `EXPANSAO-SEGUNDO-ANDAR.md` ("Testes").
+- **Privacidade, verificada pelo teste:**
+  - portas trancadas e sólidas;
+  - vidros que não se atravessam;
+  - áreas privadas sem piso nem caminho;
+  - câmera fora das salas;
+  - nenhum móvel dentro delas.
+- **Memória:** as contagens de geometrias e texturas do renderizador são iguais depois de 2 → 3 → 2 → 1 → 2 andares.
+- **Alterações em testes existentes:**
+  - o seletor do elevador agora tem **1** botão desabilitado (só o andar atual), em `navegacao.js` (Hall e 3º andar) e em `primeiro-andar.js`;
+  - o título do painel do elevador é "Térreo, 1º, 2º e 3º andar";
+  - `__cobertura` aceita `semAcesso`, a lista de retângulos atrás de portas trancadas que ficam fora da conta.
+
+## Falhas intermitentes: diagnóstico e correção (07/12/2026)
+
+Os dois casos vêm de antes do 2º andar. Para separar código de condição de execução, os testes foram rodados contra o
+commit da `main` sem alterações (`effb885`), numa cópia limpa.
+
+- **Lab, "retorno à porta: a bolha NÃO apareceu"** (`testes/navegacao.js`):
+  - **Causa:** depois de chegar, `virarPara` vira o boneco com um único toque de 260 ms. Com a máquina carregada, esse
+    toque rende menos quadros, porque `dt` é limitado a 0,05 s em `jogo.js`, e o giro fica curto. O boneco, a 0,28 m da
+    porta, parou a 83° dela, e o jogo só mostra a bolha com frente ≥ 0,15 (`interacao.js`).
+  - **Prova:** com 10 processos ocupando a CPU, a `main` falhou 1 vez em 5, com a mesma mensagem.
+  - **Correção pontual:** `virarPara` repete o toque (até 4) enquanto o boneco não estiver de frente para o alvo
+    (frente ≥ 0,5), como uma pessoa faria. O critério do jogo não mudou.
+- **Celular, "sob carga a resolução desce e a cena continua igual"** (`testes/mobile.js`):
+  - **Causa:** a verificação comparava as chamadas de desenho antes e depois da carga. Esse número depende do que cai
+    dentro do quadro. No Hall, as bolhas sobem a partir de posições sorteadas (`Math.random`) e entram e saem do quadro,
+    então o valor variou de 505 a 508 entre execuções, mesmo antes da carga.
+  - **Prova:** só a seção `--so=desempenho`, na `main`, falhou 3 vezes em 6.
+  - **Correção pontual:** a verificação passa a comparar o número de objetos visíveis da cena (malhas, sprites e linhas
+    do ambiente e do boneco, estejam ou não no quadro) e a memória do renderizador (geometrias e texturas). Se a
+    resolução adaptativa tirasse algo da cena, a contagem cairia. As chamadas de desenho continuam no relatório, como
+    informação.
+  - **Segunda condição de execução, vista na rodada final:** depois de 40 minutos de `teste:tudo`, a máquina ficou mais
+    lenta e o celular emulado já rodava a 30 quadros/s na fase de 4×. A resolução adaptativa desceu corretamente
+    (1,5 → 1,25 → 1) antes da carga pesada e não tinha mais para onde descer, então a verificação falhava por pré-condição.
+    Agora, se a resolução já estiver no mínimo antes da carga pesada, vale a descida registrada no histórico da seção,
+    feita com menos de 40 quadros/s. A regra original continua valendo nos outros casos.

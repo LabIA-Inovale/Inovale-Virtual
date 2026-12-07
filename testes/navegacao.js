@@ -4,7 +4,7 @@
    3. Cobertura: quanto do piso livre o boneco alcança a partir da entrada (sem bolsões isolados).
    4. Percurso real: dirige o boneco com as teclas W/A/S/D (relativas à câmera, como uma pessoa faria)
       pelos trajetos completos, interage com cada equipamento e falha se ele ficar preso.
-   Uso:  npm install && npm run teste:navegacao      (opções: --ambiente=hall-inovale  --corpo=gota  --janela  CHROMIUM=/caminho/do/chrome)
+   Uso:  npm install && npm run teste:navegacao      (opções: --ambiente=hall-inovale|terceiro-andar|segundo-andar  --corpo=gota  --janela  CHROMIUM=/caminho/do/chrome)
    Sai com código 1 se algo falhar. Grava o relatório em testes/relatorio-navegacao.json. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright-core');
@@ -89,12 +89,14 @@ function noNavegador() {
     return best;
   }
   /* cobertura: fração do piso livre alcançável a partir da entrada */
-  window.__cobertura = function (r) {
-    const am = D().amb; if (am.comPortasAbertas && !window.__dentroPortas) { window.__dentroPortas = true; try { return am.comPortasAbertas(() => window.__cobertura(r)); } finally { window.__dentroPortas = false; } }   // as portas abrem ao chegar perto (as trancadas não)
+  window.__cobertura = function (r, semAcesso) {
+    const am = D().amb; if (am.comPortasAbertas && !window.__dentroPortas) { window.__dentroPortas = true; try { return am.comPortasAbertas(() => window.__cobertura(r, semAcesso)); } finally { window.__dentroPortas = false; } }   // as portas abrem ao chegar perto (as trancadas não)
     const G = grade(r), e = D().amb.entrada, a = maisPerto(G, e.x, e.z), B = bfs(G, a[0], a[1]);
-    let livres = 0, alc = 0; const ilhas = [];
-    for (let n = 0; n < G.livre.length; n++) if (G.livre[n]) { livres++; if (B.dist[n] >= 0) alc++; else ilhas.push(G.pos(n % G.nx, (n / G.nx) | 0)); }
-    return { livres_m2: +(livres * G.h * G.h).toFixed(2), alcancavel_m2: +(alc * G.h * G.h).toFixed(2), pct: +(100 * alc / livres).toFixed(1), exemploIsolado: ilhas.slice(0, 3) };
+    /* semAcesso: retângulos atrás de portas trancadas de propósito (ex.: antecâmaras do 2º andar); isolados ali não contam */
+    const fora = p => (semAcesso || []).some(q => p[0] >= q[0] && p[0] <= q[2] && p[1] >= q[1] && p[1] <= q[3]);
+    let livres = 0, alc = 0, trancado = 0; const ilhas = [];
+    for (let n = 0; n < G.livre.length; n++) if (G.livre[n]) { const p = G.pos(n % G.nx, (n / G.nx) | 0); if (B.dist[n] < 0 && fora(p)) { trancado++; continue; } livres++; if (B.dist[n] >= 0) alc++; else ilhas.push(p); }
+    return { livres_m2: +(livres * G.h * G.h).toFixed(2), alcancavel_m2: +(alc * G.h * G.h).toFixed(2), pct: +(100 * alc / livres).toFixed(1), exemploIsolado: ilhas.slice(0, 3), atrasDeTrancadas_m2: +(trancado * G.h * G.h).toFixed(2) };
   };
   /* caminho mais curto até (x,z) com folga r, simplificado por linha de visada */
   window.__planejar = function (x, z, r) {
@@ -222,13 +224,40 @@ const CONF = {
       { nome: '→ Athostec', alvo: [14.2, 6.7], olhar: [13.3, 6.05], interativo: 'Athostec' },
       { nome: '→ hall de estar: entre o sofá e a mesa de centro', alvo: [10.65, 7.75] },
       { nome: '→ Unimed (porta)', alvo: [7.4, 10.4], olhar: [5.95, 10.7], interativo: 'Unimed Meio Oeste SC' },
-      { nome: '→ elevador', alvo: [11.3, 10.4], olhar: [11.3, 11.4], interativo: 'Térreo, 1º e 3º andar' },
+      { nome: '→ elevador', alvo: [11.3, 10.4], olhar: [11.3, 11.4], interativo: 'Térreo, 1º, 2º e 3º andar' },
       { nome: '→ escada de emergência (lado do café): diante da porta', alvo: [9.49, 11.0] },
       { nome: '   escada de emergência (lado do café): porta trancada', alvo: [9.5, 12.3], bloqueada: { portaZ: 11.5 } },
       { nome: '→ passagem da porta externa', alvo: [7.3, 1.6] },
       { nome: '→ volta ao Lab (entra pela porta)', alvo: [25.6, 3.5] }
     ]
   },
+  /* 2º andar (recepção e circulação): coordenadas do ambiente = planta − (9,85; 9,9). Só a área autorizada é navegável. */
+  'segundo-andar': (function(){ const P = (x, z) => [+(x - 9.85).toFixed(3), +(z - 9.9).toFixed(3)];
+    return {
+      corredores: {
+        'recepção: do vidro do escritório às poltronas': [P(13.0, 13.4), P(13.0, 10.6), 2.50],
+        'recepção: da frente sul ao núcleo': [P(10.6, 12.3), P(13.6, 12.3), 2.00],
+        'saída para o corredor (vidro da SANCON ↔ núcleo)': [P(14.2, 13.35), P(16.2, 13.35), 1.40],
+        'corredor dos banheiros': [P(15.8, 13.55), P(25.9, 13.55), 1.70]
+      },
+      paradas: [
+        { nome: 'chegada → porta da SANCON', alvo: P(13.9, 12.15), olhar: P(15.0, 12.1), interativo: 'SANCON' },
+        { nome: '→ sala 204 (Pronnus), diante da porta de vidro', alvo: P(10.47, 10.8), olhar: P(10.47, 9.96), interativo: 'Sala 204 · Pronnus Tecnologia' },
+        { nome: '→ porta Marketing (escritório aberto)', alvo: P(10.65, 11.15) },
+        { nome: '→ sala Safira', alvo: P(13.4, 10.6), olhar: P(13.6, 9.96), interativo: 'Safira' },
+        { nome: '→ elevador', alvo: P(14.3, 13.6), olhar: P(14.3, 14.5), interativo: 'Térreo, 1º, 2º e 3º andar' },
+        { nome: '→ escada de emergência (oeste): diante da porta', alvo: P(12.49, 13.65) },
+        { nome: '   escada de emergência (oeste): porta trancada', alvo: P(12.49, 15.2), bloqueada: { portaZ: 4.6 } },
+        { nome: '→ corredor, diante do nicho dos banheiros', alvo: P(20.3, 13.6), olhar: P(20.3, 14.6), interativo: 'Banheiros e copa' },
+        { nome: '→ dentro do nicho (portas fechadas)', alvo: P(20.3, 15.5) },
+        { nome: '→ escada de emergência (leste): diante da porta', alvo: P(25.2, 13.65) },
+        { nome: '   escada de emergência (leste): porta trancada', alvo: P(25.2, 15.2), bloqueada: { portaZ: 4.6 } },
+        { nome: '→ fim do corredor (porta trancada)', alvo: P(25.8, 13.4) },
+        { nome: '→ volta à recepção', alvo: P(12.5, 12.0) }
+      ],
+      /* antecâmaras das escadas: existem, mas ficam atrás de portas trancadas (seção 4 confirma); não contam na cobertura */
+      semAcesso: [[2.1, 4.6, 3.2, 6.0], [14.75, 4.6, 15.95, 6.0]]
+    }; })(),
   'hall-inovale': {
     corredores: {
       'entrada → interior do hall': [[14.75, 2.6], [14.75, 7.6], 1.40, 'x'],
@@ -246,7 +275,7 @@ const CONF = {
       { nome: '→ café, entre as mesas', alvo: [7.5, 5.4] },
       { nome: '→ balcão da cafeteria Pin', alvo: [4.3, 12.65], olhar: [4.3, 13.25], interativo: 'Café do hall' },
       { nome: '→ corredor sob o mezanino (entre pilares)', alvo: [12.2, 13.6] },
-      { nome: '→ porta do elevador', alvo: [14.6, 14.2], olhar: [14.6, 14.7], interativo: 'Térreo, 1º e 3º andar' },
+      { nome: '→ porta do elevador', alvo: [14.6, 14.2], olhar: [14.6, 14.7], interativo: 'Térreo, 1º, 2º e 3º andar' },
       { nome: '→ escada de emergência: porta abre e dá na antecâmara (lixeiras fora do vão)', alvo: [12.75, 15.7] },
       { nome: '→ de volta ao corredor sob o mezanino', alvo: [12.75, 13.4] },
       { nome: '→ totem de orientação', alvo: [23.0, 7.4], olhar: [22.63, 8.4], interativo: 'Onde fica cada coisa' },
@@ -304,14 +333,20 @@ async function empurrarAte(page, x, z, ms) {
   await page.waitForTimeout(300);
 }
 /* vira o boneco para um ponto com um toque curto de tecla (ele se vira para onde anda) */
+/* vira o boneco para (x, z) com toques curtos nas teclas, como uma pessoa faria. Repete (até 4 toques) enquanto o boneco
+   não estiver de frente: com a máquina carregada, um toque de 260 ms rende menos quadros (dt limitado a 0,05 s) e o giro
+   fica curto. O critério do jogo (interacao.js: frente ≥ 0,15) não muda; só o teste deixa de depender da velocidade. */
 async function virarPara(page, x, z) {
-  const s = await page.evaluate(() => __estado());
-  const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1;
-  const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
-  const a = (dx * fx + dz * fz) / d, b = (dx * rx + dz * rz) / d, ks = [];
-  if (a > 0.38) ks.push('KeyW'); if (a < -0.38) ks.push('KeyS'); if (b > 0.38) ks.push('KeyD'); if (b < -0.38) ks.push('KeyA');
-  for (const k of ks) await page.keyboard.down(k); await page.waitForTimeout(260); for (const k of ks) await page.keyboard.up(k);
-  await page.waitForTimeout(500);
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    const s = await page.evaluate(() => { const e = __estado(); e.rumo = Orvalho.jogo._debug().st.rumo; return e; });
+    const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1;
+    if (tentativa > 0 && (Math.sin(s.rumo) * dx + Math.cos(s.rumo) * dz) / d >= 0.5) break;   // já está de frente
+    const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
+    const a = (dx * fx + dz * fz) / d, b = (dx * rx + dz * rz) / d, ks = [];
+    if (a > 0.38) ks.push('KeyW'); if (a < -0.38) ks.push('KeyS'); if (b > 0.38) ks.push('KeyD'); if (b < -0.38) ks.push('KeyA');
+    for (const k of ks) await page.keyboard.down(k); await page.waitForTimeout(260); for (const k of ks) await page.keyboard.up(k);
+    await page.waitForTimeout(500);
+  }
 }
 
 (async () => {
@@ -356,8 +391,8 @@ async function virarPara(page, x, z) {
 
   /* 3. cobertura */
   console.log('\n3. Cobertura do piso');
-  const cob = await page.evaluate(r => __cobertura(r), base.raio); rel.cobertura = cob;
-  ok(cob.pct >= 99, `${cob.alcancavel_m2} de ${cob.livres_m2} m² livres são alcançáveis a partir da entrada (${cob.pct}%)${cob.exemploIsolado.length ? ' · isolados ex.: ' + JSON.stringify(cob.exemploIsolado) : ''}`);
+  const cob = await page.evaluate(([r, sa]) => __cobertura(r, sa), [base.raio, CONF[AMBIENTE].semAcesso || null]); rel.cobertura = cob;
+  ok(cob.pct >= 99, `${cob.alcancavel_m2} de ${cob.livres_m2} m² livres são alcançáveis a partir da entrada (${cob.pct}%)${cob.atrasDeTrancadas_m2 ? ` · ${cob.atrasDeTrancadas_m2} m² atrás de portas trancadas fora da conta` : ''}${cob.exemploIsolado.length ? ' · isolados ex.: ' + JSON.stringify(cob.exemploIsolado) : ''}`);
 
   /* 4. percurso real */
   console.log('\n4. Percurso real com o teclado (W/A/S/D relativos à câmera)');
@@ -464,7 +499,7 @@ async function virarPara(page, x, z) {
     await page.evaluate(() => { const d=Orvalho.jogo._debug(); Object.assign(d.st,{x:14.6,y:0,z:13.7,rumo:Math.PI}); d.player.root.position.set(14.6,0,13.7); Orvalho.jogo.usarElevador(); });
     await page.waitForSelector('.elevador-ui:not([hidden])');
     const indisponiveis = await page.locator('.elevador-andares button:disabled').count();
-    ok(indisponiveis === 2, `seletor mostra o térreo atual, mantém o 2º indisponível e libera o 3º (${indisponiveis} botões desabilitados)`);
+    ok(indisponiveis === 1, `seletor bloqueia só o térreo atual e libera o 1º, o 2º e o 3º (${indisponiveis} botão desabilitado)`);
     await page.click('[data-piso="1"]'); await page.waitForTimeout(2200);
     const elevou = await page.evaluate(() => { const d=Orvalho.jogo._debug(); return {amb:Orvalho.jogo.ambienteAtual(),y:d.st.y,cfg:JSON.stringify(d.player.cfg())}; });
     ok(elevou.amb==='hall-inovale' && elevou.y>4.15 && elevou.cfg===antes, `elevador chegou ao 1º andar (y=${elevou.y.toFixed(2)}), aparência preservada`);
@@ -725,7 +760,7 @@ async function virarPara(page, x, z) {
     await page.evaluate(() => Orvalho.jogo.usarElevador()); await page.waitForSelector('.elevador-ui:not([hidden])'); await page.waitForTimeout(500);
     const desab = await page.locator('.elevador-andares button:disabled').count();
     const aberta3 = await page.evaluate(() => Orvalho.jogo._debug().amb.elevador.aberta(3));
-    ok(desab === 2 && aberta3 > 0.5, `no 3º andar o painel bloqueia o andar atual e o 2º (${desab} desabilitados) e as portas abrem (${aberta3.toFixed(2)})`);
+    ok(desab === 1 && aberta3 > 0.5, `no 3º andar o painel bloqueia só o andar atual (${desab} desabilitado) e as portas abrem (${aberta3.toFixed(2)})`);
     await page.click('[data-piso="0"]'); await page.waitForTimeout(4200);
     const noHall = await page.evaluate(() => { const d = Orvalho.jogo._debug(); return { amb: Orvalho.jogo.ambienteAtual(), x: d.st.x, y: d.st.y, z: d.st.z, cfg: JSON.stringify(d.player.cfg()), portas: d.amb.elevador.aberta(0) }; });
     ok(noHall.amb === 'hall-inovale' && noHall.y < 0.03 && Math.hypot(noHall.x - 14.6, noHall.z - 13.75) < 0.3 && noHall.cfg === cfg0, `desceu ao térreo do Hall diante do elevador (${noHall.x.toFixed(2)}, ${noHall.z.toFixed(2)}), aparência preservada`);
@@ -743,6 +778,128 @@ async function virarPara(page, x, z) {
     ok(no1.amb === 'hall-inovale' && no1.y > 4.15, `do 3º andar ao 1º andar do Hall (y = ${no1.y.toFixed(2)})`);
     await page.evaluate(() => Orvalho.jogo.usarElevador()); await page.waitForSelector('.elevador-ui:not([hidden])'); await page.click('[data-piso="3"]'); await page.waitForTimeout(3600);
     ok(await page.evaluate(() => Orvalho.jogo.ambienteAtual()) === 'terceiro-andar', 'do 1º andar de volta ao 3º andar');
+
+    const fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); (function f(){ n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else res(n / 2); })(); }));
+    const inf = await page.evaluate(() => { const i = Orvalho.jogo._debug().info.render; return { calls: i.calls, tris: i.triangles }; });
+    rel.desempenho = { fps, ...inf }; console.log(`     desempenho: ${fps} fps · ${inf.calls} chamadas de desenho · ${inf.tris} triângulos`);
+  }
+  if (AMBIENTE === 'segundo-andar') {
+    const L = (x, z) => [+(x - 9.85).toFixed(3), +(z - 9.9).toFixed(3)];
+    const por = (x, z, yaw, rumo) => page.evaluate(([x, z, yaw, rumo]) => { const d = Orvalho.jogo._debug(); Object.assign(d.st, { x, y: 0, z, vx: 0, vz: 0, jy: 0, vy: 0 }); if (rumo != null) d.st.rumo = rumo; d.player.root.position.set(x, 0, z); if (yaw != null) d.cam.yaw = yaw; }, [x, z, yaw, rumo]);
+    const estado = () => page.evaluate(() => { const d = Orvalho.jogo._debug(); return { x: d.st.x, y: d.st.y, z: d.st.z, r: d.raio, folga: d.amb.colisao.folga(d.st, d.st.y) }; });
+
+    console.log('\n10. 2º andar: privacidade — portas das salas, vidros, áreas fechadas e câmera');
+    /* toda porta animada do 2º andar é de sala privada ou de escada: trancada, fechada e sólida com o boneco a 1 m do lado público */
+    const defsPortas = await page.evaluate(() => Orvalho.jogo._debug().amb.def.portasAnimadas.map(p => ({ id: p.id, a: p.a, b: p.b, trancada: !!p.trancada })));
+    ok(defsPortas.length >= 6 && defsPortas.every(p => p.trancada), `todas as ${defsPortas.length} portas animadas estão trancadas (${defsPortas.map(p => p.id).join(', ')})`);
+    for (const pd of defsPortas) {
+      const lado = await page.evaluate(([pd, r]) => { const d = Orvalho.jogo._debug(), mx = (pd.a[0] + pd.b[0]) / 2, mz = (pd.a[1] + pd.b[1]) / 2, dx = pd.b[0] - pd.a[0], dz = pd.b[1] - pd.a[1], Lq = Math.hypot(dx, dz), nx = -dz / Lq, nz = dx / Lq;
+        for (const dd of [1.0, 0.8]) for (const sg of [1, -1]) { const fx = mx + nx * sg * dd, fz = mz + nz * sg * dd; if (d.amb.limites.dentroDaSala(fx, fz) && d.amb.colisao.folga({ x: fx, z: fz }, 0) >= r) { Object.assign(d.st, { x: fx, y: 0, z: fz, vx: 0, vz: 0 }); d.player.root.position.set(fx, 0, fz); return { mx, mz, nx: nx * sg, nz: nz * sg }; } }
+        return null; }, [pd, base.raio]);
+      if (!lado) { ok(false, `porta ${pd.id}: sem lado público livre a 1 m`); continue; }
+      await page.waitForTimeout(800);
+      const pp = await page.evaluate(([pd, l]) => { const d = Orvalho.jogo._debug(), p = d.amb.portas().find(q => q.id === pd.id); return { ang: p.aberta, solida: p.solida }; }, [pd, lado]);
+      ok(pp.ang < 0.01 && pp.solida, `porta ${pd.id}: continua fechada e sólida com o boneco a 1 m`);
+    }
+    const empurra = async (nome, p, yaw, eixo, limite, sinal) => {
+      await por(p[0], p[1], yaw); await page.waitForTimeout(250);
+      await page.keyboard.down('KeyW'); await page.waitForTimeout(1400); await page.keyboard.up('KeyW'); await page.waitForTimeout(300);
+      const s = await estado(), v = eixo === 'x' ? s.x : s.z;
+      ok(sinal > 0 ? v >= limite + s.r - 0.03 : v <= limite - s.r + 0.03, `${nome}: não atravessou (${eixo} = ${v.toFixed(2)}, limite em ${limite})`);
+    };
+    await empurra('porta de vidro da SANCON (trancada)', L(14.3, 12.15), -Math.PI / 2, 'x', 5.15, -1);
+    await empurra('vidro da SANCON no corredor', L(16.6, 13.5), 0, 'z', 2.7, 1);
+    await empurra('porta da sala 204 (trancada)', L(10.47, 11.0), 0, 'z', 0.06, 1);
+    await empurra('porta da Safira (trancada)', L(13.75, 11.0), 0, 'z', 0.06, 1);
+    await empurra('porta Marketing do escritório (trancada)', L(10.9, 11.15), Math.PI / 2, 'x', 0.05, 1);
+    await empurra('vidro jateado do escritório', L(11.0, 13.4), Math.PI / 2, 'x', 0.05, 1);
+    await empurra('porta do fim do corredor (trancada)', L(25.2, 13.2), -Math.PI / 2, 'x', 16.32, -1);
+    /* áreas privadas: sem piso navegável e sem caminho; a cobertura (seção 3) já as exclui */
+    const priv = await page.evaluate(r => [[16.6, 11.2], [22.0, 11.2], [25.5, 10.5]].map(p => { const x = p[0] - 9.85, z = p[1] - 9.9, d = Orvalho.jogo._debug(); return { p, dentro: d.amb.limites.dentroDaSala(x, z), rota: !!__planejar(x, z, r) }; }), base.raio);
+    ok(priv.every(q => !q.dentro && !q.rota), `hall interno e salas da SANCON: fora da área navegável e sem caminho (${priv.map(q => q.p.join('/')).join(', ')})`);
+    /* câmera: girada para dentro da SANCON (pela recepção e pelo corredor), ela para no vidro e não entra */
+    const camDentro = [];
+    for (const [p, yaw, eixo, lim, sinal] of [[L(14.55, 12.2), Math.PI / 2, 'x', 5.15, -1], [L(17.0, 13.1), Math.PI, 'z', 2.7, 1], [L(22.0, 13.0), Math.PI, 'z', 2.7, 1], [L(10.8, 10.8), 0, 'z', 0.0, 1]]) {
+      await por(p[0], p[1], yaw); await page.evaluate(y => { Orvalho.jogo._debug().cam.dist = 4.2; Orvalho.jogo._debug().cam.yaw = y; }, yaw); await page.waitForTimeout(900);
+      const c = await page.evaluate(() => { const v = Orvalho.jogo._debug().camera.position; return { x: v.x, z: v.z }; });
+      const v = eixo === 'x' ? c.x : c.z; if (sinal > 0 ? v < lim : v > lim) camDentro.push([+c.x.toFixed(2), +c.z.toFixed(2)]);
+    }
+    ok(camDentro.length === 0, `a câmera não entra nas áreas privadas${camDentro.length ? ': entrou em ' + JSON.stringify(camDentro) : ' (4 enquadramentos forçados para dentro)'}`);
+    /* nenhum móvel ou luminária dentro das áreas privadas além do que a recepção mostra (só o piso e a parede da marca) */
+    const interior = await page.evaluate(() => { const d = Orvalho.jogo._debug().amb.def; return d.moveis.filter(m => d.fechadas.some(f => m.x > f.r[0] + 0.05 && m.x < f.r[2] - 0.05 && m.z > f.r[1] + 0.05 && m.z < f.r[3] - 0.05)).map(m => m.tipo); });
+    ok(interior.length === 0, `nenhum móvel dentro das salas privadas${interior.length ? ': ' + interior.join(', ') : ''}`);
+    /* sem paredes invisíveis na área pública */
+    const abertos = [[12.0, 12.0], [13.0, 10.8], [11.0, 13.6], [14.3, 13.15], [17.5, 13.55], [23.0, 13.55], [20.3, 15.4], [11.2, 10.9]];
+    const folgas = await page.evaluate(ps => ps.map(p => Orvalho.jogo._debug().amb.colisao.folga({ x: p[0] - 9.85, z: p[1] - 9.9 }, 0)), abertos);
+    ok(folgas.every(f => f >= base.raio + 0.05), `nenhuma colisão invisível nos ${abertos.length} pontos abertos (folga mínima ${Math.min(...folgas).toFixed(2)} m)`);
+    const semFolha = await page.evaluate(() => { const d = Orvalho.jogo._debug().amb.def; const out = [];
+      d.paineis.forEach(p => (p.portas || []).filter(pt => pt[3] === 'vao').forEach(pt => { const Lp = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), ux = (p.b[0] - p.a[0]) / Lp, uz = (p.b[1] - p.a[1]) / Lp;
+        const fol = d.portasAnimadas.filter(q => { const cx = (q.a[0] + q.b[0]) / 2 - p.a[0], cz = (q.a[1] + q.b[1]) / 2 - p.a[1], s = cx * ux + cz * uz, e = Math.abs(-cx * uz + cz * ux); return e < 0.1 && s > pt[0] && s < pt[1]; });
+        const larg = fol.reduce((m, q) => m + Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), 0);
+        if (Math.abs(larg - (pt[1] - pt[0])) > 0.12) out.push([+(p.a[0] + ux * (pt[0] + pt[1]) / 2).toFixed(2), +(p.a[1] + uz * (pt[0] + pt[1]) / 2).toFixed(2)]); }));
+      return out; });
+    ok(semFolha.length === 0, `todo vão de porta das divisórias tem folha${semFolha.length ? ': faltam em ' + JSON.stringify(semFolha) : ''}`);
+    await por(...L(13.0, 13.4), 2.6); await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(__dirname, `segundo-andar-recepcao-${CORPO}.png`) });
+
+    console.log('\n11. Sentar e levantar (poltronas da SANCON)');
+    const assentos = await page.evaluate(() => Orvalho.jogo._debug().amb.assentos.map(a => ({ id: a.id, x: a.x, y: a.y || 0, z: a.z, saida: a.saida, altura: a.altura })));
+    ok(assentos.length === 2, `${assentos.length} assentos (as duas poltronas)`);
+    for (const a of assentos) {
+      await page.evaluate(a => { const d = Orvalho.jogo._debug(); Object.assign(d.st, { x: a.saida.x, y: 0, z: a.saida.z, rumo: Math.atan2(a.x - a.saida.x, a.z - a.saida.z) }); d.player.root.position.set(d.st.x, 0, d.st.z); }, a);
+      await page.waitForTimeout(700);
+      const bolha = await page.isVisible('#aviso') ? await page.textContent('#aviso span') : null;
+      await page.keyboard.press('KeyE'); await page.waitForTimeout(1100);
+      const sent = await page.evaluate(() => { const d = Orvalho.jogo._debug(); return { sentado: Orvalho.jogo.sentado(), x: d.player.root.position.x, z: d.player.root.position.z }; });
+      await page.keyboard.press('KeyE'); await page.waitForTimeout(700);
+      const lev = await page.evaluate(() => { const d = Orvalho.jogo._debug(); return { sentado: Orvalho.jogo.sentado(), folga: d.amb.colisao.folga(d.st, 0), raio: d.raio }; });
+      ok(bolha === 'Sentar' && sent.sentado && Math.hypot(sent.x - a.x, sent.z - a.z) < 0.02 && !lev.sentado && lev.folga >= lev.raio - 0.002, `${a.id}: sentou e levantou em lugar livre (bolha "${bolha}", folga ${lev.folga.toFixed(2)} m)`);
+    }
+
+    console.log('\n12. Persistência');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await por(...L(12.0, 12.4), Math.PI / 2); await page.keyboard.down('KeyW'); await page.waitForTimeout(600); await page.keyboard.up('KeyW'); await page.waitForTimeout(2300);
+    const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem('orvalho-jogo')));
+    const antesRel = await estado();
+    ok(salvo && salvo.amb === 'segundo-andar' && Math.hypot(salvo.x - antesRel.x, salvo.z - antesRel.z) < 0.3 && salvo.y === 0, `autosave registrou o 2º andar, a posição e y (${salvo && salvo.x}, ${salvo && salvo.y}, ${salvo && salvo.z})`);
+    await page.reload(); await page.waitForTimeout(600); await page.click('#btn-continuar'); await page.waitForTimeout(2200);
+    const rest = await page.evaluate(() => ({ amb: Orvalho.jogo.ambienteAtual(), st: Orvalho.jogo._debug().st }));
+    ok(rest.amb === 'segundo-andar' && Math.hypot(rest.st.x - salvo.x, rest.st.z - salvo.z) < 0.3, `continuar restaurou o 2º andar e a posição (${rest.st.x.toFixed(2)}, ${rest.st.z.toFixed(2)})`);
+    await page.evaluate(noNavegador);
+
+    console.log('\n13. Elevador: 2º andar ↔ Térreo, 1º e 3º; memória entre andares');
+    const mem = () => page.evaluate(() => { const m = Orvalho.jogo._debug().info.memory; return { geo: m.geometries, tex: m.textures }; });
+    const chama = async piso => { await page.evaluate(() => Orvalho.jogo.usarElevador()); await page.waitForSelector('.elevador-ui:not([hidden])'); await page.waitForTimeout(400); const desab = await page.locator('.elevador-andares button:disabled').count(); await page.click(`[data-piso="${piso}"]`); await page.waitForTimeout(4200); return desab; };
+    const onde = () => page.evaluate(() => { const d = Orvalho.jogo._debug(); return { amb: Orvalho.jogo.ambienteAtual(), x: d.st.x, y: d.st.y, z: d.st.z, rumo: d.st.rumo, cfg: JSON.stringify(d.player.cfg()), cam: d.camera.position.clone() }; });
+    const cfg0 = await page.evaluate(() => JSON.stringify(Orvalho.jogo._debug().player.cfg()));
+    const m0 = await mem();
+    await por(...L(14.3, 13.15), 0, Math.PI); await page.waitForTimeout(400);
+    const d2 = await chama(0); const t = await onde();
+    ok(d2 === 1 && t.amb === 'hall-inovale' && t.y < 0.03 && Math.hypot(t.x - 14.6, t.z - 13.75) < 0.3 && t.cfg === cfg0, `do 2º ao térreo do Hall (painel com ${d2} desabilitado), aparência preservada`);
+    await page.waitForTimeout(600);
+    const dT = await chama(2); const c2 = await onde();
+    const cheg = await page.evaluate(() => ({ portas: Orvalho.jogo._debug().amb.elevador.aberta(2) }));
+    ok(dT === 1 && c2.amb === 'segundo-andar' && Math.hypot(c2.x - 4.45, c2.z - 3.25) < 0.3 && Math.abs(Math.abs(c2.rumo) - Math.PI) < 0.3 && c2.cfg === cfg0, `do térreo ao 2º: diante do elevador (${c2.x.toFixed(2)}, ${c2.z.toFixed(2)}), de costas para a cabine (rumo ${c2.rumo.toFixed(2)})`);
+    ok(c2.cam.x > 0 && c2.cam.x < 5.15 && c2.cam.z > 0 && c2.cam.z < 4.6, `câmera da chegada na recepção, fora da SANCON (${c2.cam.x.toFixed(2)}, ${c2.cam.z.toFixed(2)})`);
+    await page.screenshot({ path: path.join(__dirname, `segundo-andar-chegada-${CORPO}.png`) });
+    await page.waitForTimeout(2600);
+    ok(await page.evaluate(() => Orvalho.jogo._debug().amb.elevador.aberta(2)) < 0.05, 'portas do elevador do 2º andar fecham sozinhas depois da chegada');
+    const m1 = await mem();
+    await chama(3); const t3 = await onde();
+    ok(t3.amb === 'terceiro-andar' && Math.hypot(t3.x - 11.3, t3.z - 10.15) < 0.3 && t3.cfg === cfg0, `do 2º ao 3º andar (${t3.x.toFixed(2)}, ${t3.z.toFixed(2)})`);
+    await page.waitForTimeout(600);
+    const d3 = await chama(2); const v2 = await onde();
+    ok(d3 === 1 && v2.amb === 'segundo-andar' && Math.hypot(v2.x - 4.45, v2.z - 3.25) < 0.3, 'do 3º de volta ao 2º');
+    await page.waitForTimeout(600);
+    await chama(1); const t1 = await onde();
+    ok(t1.amb === 'hall-inovale' && t1.y > 4.15, `do 2º ao 1º andar do Hall (y = ${t1.y.toFixed(2)})`);
+    await page.waitForTimeout(600);
+    await chama(2); const v3 = await onde();
+    ok(v3.amb === 'segundo-andar' && v3.y < 0.03 && Math.hypot(v3.x - 4.45, v3.z - 3.25) < 0.3, `do 1º de volta ao 2º (y = ${v3.y.toFixed(2)})`);
+    await page.waitForTimeout(1500);
+    const m2 = await mem();
+    ok(Math.abs(m2.geo - m1.geo) <= 2 && Math.abs(m2.tex - m1.tex) <= 2, `sem vazamento entre andares: no 2º andar ${m1.geo} geometrias / ${m1.tex} texturas; depois de 2 → 3 → 2 → 1 → 2, ${m2.geo} / ${m2.tex} (início: ${m0.geo} / ${m0.tex})`);
+    rel.memoria = { inicio: m0, primeiraChegada: m1, depoisDasViagens: m2 };
 
     const fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); (function f(){ n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else res(n / 2); })(); }));
     const inf = await page.evaluate(() => { const i = Orvalho.jogo._debug().info.render; return { calls: i.calls, tris: i.triangles }; });

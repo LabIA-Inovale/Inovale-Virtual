@@ -51,3 +51,17 @@ testes/relatorio-*.json
 .env.*
 *.log
 .claude/
+docs/segundo-andar/comparacoes/
+docs/segundo-andar/planta-2o-andar-v*.svg
+docs/segundo-andar/planta-2o-andar-v*.png
+docs/segundo-andar/planta-2o-andar-v*.json
+docs/segundo-andar/*.png
+# vídeos de referência (ex.: a volta de 180° do 2º andar) e pacotes locais
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+*.webm
+*.7z
+*.bundle

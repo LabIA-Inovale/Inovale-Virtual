@@ -8,8 +8,8 @@ Orvalho.conteudo['terceiro-andar'] = Object.assign({}, Orvalho.conteudo['lab-ia'
     itens: [['Onde', '3º andar, na fachada, de frente para a SCL Automação'], ['Ao lado', 'escada de emergência e hall de estar']]
   },
   'elevador': {
-    demo: false, kicker: 'Elevador', titulo: 'Térreo, 1º e 3º andar',
-    texto: 'Chame a cabine, entre e escolha o pavimento. O térreo e o 1º andar levam ao Hall do Polo Inovale. O 2º andar ainda não está disponível nesta versão.',
+    demo: false, kicker: 'Elevador', titulo: 'Térreo, 1º, 2º e 3º andar',
+    texto: 'Chame a cabine, entre e escolha o pavimento. O térreo e o 1º andar levam ao Hall do Polo Inovale; o 2º andar, à recepção da SANCON e da sala 204 (só a recepção e a circulação são visitáveis).',
     itens: []
   },
   'scl': {

@@ -50,8 +50,8 @@ Orvalho.conteudo['hall-inovale'] = {
     itens: []
   },
   'elevador': {
-    demo: false, kicker: 'Elevador', titulo: 'Térreo, 1º e 3º andar',
-    texto: 'Chame a cabine, entre e escolha o pavimento. O 3º andar leva ao corredor onde fica o Laboratório de Inteligência Artificial. O 2º andar ainda não está disponível nesta versão.',
+    demo: false, kicker: 'Elevador', titulo: 'Térreo, 1º, 2º e 3º andar',
+    texto: 'Chame a cabine, entre e escolha o pavimento. O 2º andar leva à recepção da SANCON e da sala 204 (só a recepção e a circulação são visitáveis). O 3º andar leva ao corredor onde fica o Laboratório de Inteligência Artificial.',
     itens: []
   },
   'keila': {

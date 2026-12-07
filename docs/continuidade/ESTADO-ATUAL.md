@@ -1,5 +1,11 @@
 # Estado atual do Orvalho
 
+> **2º andar: recepção e circulação (07/12/2026, branch `segundo-andar/recepcao`):**
+> - leia `EXPANSAO-SEGUNDO-ANDAR.md` (implementação) e `docs/segundo-andar/ANALISE-2O-ANDAR.md` (fotos S01–S14, vídeo, planta v0);
+> - ambiente `segundo-andar`: recepção diante do elevador (SANCON, sala 204 · Pronnus, Safira, porta Marketing), corredor e nicho dos banheiros;
+> - **privacidade:** nenhum interior de sala mobiliado; portas das salas trancadas; vidros do escritório e da frente da 204 jateados; pelo vidro, só o hall vazio e o letreiro da SANCON e a parede com a marca da Pronnus; áreas privadas fora da navegação e da câmera;
+> - o elevador agora liga os quatro pavimentos; a câmera de chegada pode ser definida por andar (`def.elevador.camChegada`).
+
 > **Celular e PWA (publicado em 02/12/2026, branch `feature/mobile-pwa`):**
 > - no celular e no tablet o jogo só abre pelo app instalado (PWA); no computador nada muda;
 > - joystick, câmera por arraste e pinça e botões de interagir, correr e pular, todos sobre os mesmos sistemas do computador;
@@ -9,7 +15,7 @@
 > **3º andar explorável e Lab IA integrado (25/11/2026, Fase B):**
 > - leia `EXPANSAO-TERCEIRO-ANDAR.md` (implementação) e `docs/terceiro-andar/ANALISE-3O-ANDAR.md` (análise e planta v0);
 > - o jogo começa no 3º andar (ambiente `terceiro-andar`), dentro do Lab, que agora é uma sala da fachada (planta x 25,4–30,2) com a porta para o corredor da SCL;
-> - o elevador liga térreo, 1º e 3º andar (o 2º segue indisponível);
+> - o elevador liga térreo, 1º e 3º andar (o 2º passou a existir em 07/12/2026, só recepção e circulação);
 > - o Lab ficou com 6,0 × 4,8 m e com os materiais do prédio; o Lab avulso (`lab-ia`) continua registrado por compatibilidade;
 > - empresas com nome legível: SCL Automação, Salus, Athostec e Unimed Meio Oeste SC (salas fechadas, vistas pelo vidro);
 > - o PDF da raiz é a planta oficial do ático; conversão para o jogo: `x = 44 − x_pdf`, `z = 20 − y_pdf`.
