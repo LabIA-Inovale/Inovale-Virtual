@@ -9,7 +9,7 @@ Orvalho.conteudo['segundo-andar'] = {
   },
   'sancon': {
     demo: true, kicker: 'Empresa do 2º andar', titulo: 'SANCON',
-    texto: 'Recepção envidraçada de frente para o elevador, com a marca iluminada na parede. No tapete da porta: "Juntos, transformamos o tempo em resultados". A sala é privada: a porta fica fechada.',
+    texto: 'Recepção envidraçada de frente para o elevador, com a marca iluminada na parede e o balcão de atendimento logo abaixo. No tapete da porta: "Juntos, transformamos o tempo em resultados". A sala é privada: a porta fica fechada.',
     itens: [['Sobre a empresa', 'texto oficial pendente']]
   },
   'pronnus': {
