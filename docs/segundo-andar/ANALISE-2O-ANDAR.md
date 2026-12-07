@@ -89,6 +89,10 @@ Legenda: **C** confirmado (PDF + foto, ou duas fotos coerentes) · **E** estimad
 Revisão de 07/12/2026: na auditoria final, as marcas internas foram retiradas e todos os vidros, jateados por inteiro.
 A pedido do responsável, tudo voltou à forma acima.
 
+Revisão posterior (07/12/2026), a pedido do responsável: os itens 1 a 3 foram substituídos. Os vidros são
+transparentes, com só as películas reais, e as salas têm interiores simulados (não são reproduções dos espaços reais).
+Os itens 4 a 6 continuam valendo. Detalhes em `docs/continuidade/EXPANSAO-SEGUNDO-ANDAR.md`.
+
 ## 5. Comparação visual
 
 As capturas do jogo, tiradas dos mesmos pontos de vista das fotos, ficam lado a lado em `docs/segundo-andar/comparacoes/`

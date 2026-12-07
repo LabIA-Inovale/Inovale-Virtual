@@ -788,7 +788,7 @@ async function virarPara(page, x, z) {
     const por = (x, z, yaw, rumo) => page.evaluate(([x, z, yaw, rumo]) => { const d = Orvalho.jogo._debug(); Object.assign(d.st, { x, y: 0, z, vx: 0, vz: 0, jy: 0, vy: 0 }); if (rumo != null) d.st.rumo = rumo; d.player.root.position.set(x, 0, z); if (yaw != null) d.cam.yaw = yaw; }, [x, z, yaw, rumo]);
     const estado = () => page.evaluate(() => { const d = Orvalho.jogo._debug(); return { x: d.st.x, y: d.st.y, z: d.st.z, r: d.raio, folga: d.amb.colisao.folga(d.st, d.st.y) }; });
 
-    console.log('\n10. 2º andar: privacidade — portas das salas, vidros, áreas fechadas e câmera');
+    console.log('\n10. 2º andar: salas trancadas — portas, vidros, áreas fechadas, câmera e interiores simulados');
     /* toda porta animada do 2º andar é de sala privada ou de escada: trancada, fechada e sólida com o boneco a 1 m do lado público */
     const defsPortas = await page.evaluate(() => Orvalho.jogo._debug().amb.def.portasAnimadas.map(p => ({ id: p.id, a: p.a, b: p.b, trancada: !!p.trancada })));
     ok(defsPortas.length >= 6 && defsPortas.every(p => p.trancada), `todas as ${defsPortas.length} portas animadas estão trancadas (${defsPortas.map(p => p.id).join(', ')})`);
@@ -812,7 +812,7 @@ async function virarPara(page, x, z) {
     await empurra('porta da sala 204 (trancada)', L(10.47, 11.0), 0, 'z', 0.06, 1);
     await empurra('porta da Safira (trancada)', L(13.75, 11.0), 0, 'z', 0.06, 1);
     await empurra('porta Marketing do escritório (trancada)', L(10.9, 11.15), Math.PI / 2, 'x', 0.05, 1);
-    await empurra('vidro jateado do escritório', L(11.0, 13.4), Math.PI / 2, 'x', 0.05, 1);
+    await empurra('vidro do escritório', L(11.0, 13.4), Math.PI / 2, 'x', 0.05, 1);
     await empurra('porta do fim do corredor (trancada)', L(25.2, 13.2), -Math.PI / 2, 'x', 16.32, -1);
     /* áreas privadas: sem piso navegável e sem caminho; a cobertura (seção 3) já as exclui */
     const priv = await page.evaluate(r => [[16.6, 11.2], [22.0, 11.2], [25.5, 10.5]].map(p => { const x = p[0] - 9.85, z = p[1] - 9.9, d = Orvalho.jogo._debug(); return { p, dentro: d.amb.limites.dentroDaSala(x, z), rota: !!__planejar(x, z, r) }; }), base.raio);
@@ -825,9 +825,11 @@ async function virarPara(page, x, z) {
       const v = eixo === 'x' ? c.x : c.z; if (sinal > 0 ? v < lim : v > lim) camDentro.push([+c.x.toFixed(2), +c.z.toFixed(2)]);
     }
     ok(camDentro.length === 0, `a câmera não entra nas áreas privadas${camDentro.length ? ': entrou em ' + JSON.stringify(camDentro) : ' (4 enquadramentos forçados para dentro)'}`);
-    /* nenhum móvel ou luminária dentro das áreas privadas além do que a recepção mostra (só o piso e a parede da marca) */
-    const interior = await page.evaluate(() => { const d = Orvalho.jogo._debug().amb.def; return d.moveis.filter(m => d.fechadas.some(f => m.x > f.r[0] + 0.05 && m.x < f.r[2] - 0.05 && m.z > f.r[1] + 0.05 && m.z < f.r[3] - 0.05)).map(m => m.tipo); });
-    ok(interior.length === 0, `nenhum móvel dentro das salas privadas${interior.length ? ': ' + interior.join(', ') : ''}`);
+    /* interiores simulados (vistos pelos vidros): móveis fora da área navegável e nenhum ponto "Sentar" dentro das salas */
+    const interior = await page.evaluate(() => { const d = Orvalho.jogo._debug(), def = d.amb.def, fora = m => !d.amb.limites.dentroDaSala(m.x, m.z) || def.fechadas.some(f => m.x > f.r[0] && m.x < f.r[2] && m.z > f.r[1] && m.z < f.r[3]);
+      const moveisInt = def.moveis.filter(m => (m.x < 0 || m.z < 0 || def.fechadas.some(f => m.x > f.r[0] && m.x < f.r[2] && m.z > f.r[1] && m.z < f.r[3])));
+      return { n: moveisInt.length, todosFora: moveisInt.every(fora), assentos: d.amb.assentos.filter(a => fora(a)).map(a => a.id) }; });
+    ok(interior.n > 0 && interior.todosFora && interior.assentos.length === 0, `${interior.n} móveis dos interiores simulados, todos fora da área navegável; nenhum assento nas salas${interior.assentos.length ? ': ' + interior.assentos.join(', ') : ''}`);
     /* sem paredes invisíveis na área pública */
     const abertos = [[12.0, 12.0], [13.0, 10.8], [11.0, 13.6], [14.3, 13.15], [17.5, 13.55], [23.0, 13.55], [20.3, 15.4], [11.2, 10.9]];
     const folgas = await page.evaluate(ps => ps.map(p => Orvalho.jogo._debug().amb.colisao.folga({ x: p[0] - 9.85, z: p[1] - 9.9 }, 0)), abertos);

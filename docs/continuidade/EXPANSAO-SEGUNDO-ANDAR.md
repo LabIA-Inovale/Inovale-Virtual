@@ -14,9 +14,10 @@ com o núcleo do PDF do ático. Análise completa: `docs/segundo-andar/ANALISE-2
 - **Câmera de chegada:** cada ambiente pode definir a sua em `def.elevador.camChegada` (`src/mundo/jogo.js`, `camElev`).
   - No 2º andar ela fica do lado oeste, porque o lado padrão daria no vidro da SANCON.
   - Os outros andares continuam com o enquadramento antigo.
-- **Escopo restrito por privacidade:**
+- **Escopo navegável:**
   - só a recepção diante do elevador, o corredor dos banheiros e o nicho;
-  - todo o resto é `fechadas`: não navegável, sem móveis e fora do alcance da câmera.
+  - as salas ficam trancadas e fora da navegação (`fechadas` ou fora do retângulo do ambiente);
+  - pelos vidros, agora transparentes, aparecem interiores simulados (seção "Interiores simulados").
 
 ## Coordenadas
 
@@ -35,13 +36,30 @@ com o núcleo do PDF do ático. Análise completa: `docs/segundo-andar/ANALISE-2
 | Área | No jogo |
 |---|---|
 | Núcleo (z 14,5) | o mesmo do 3º andar, conferido nas fotos. Inclui: veneziana com placa laranja; escada oeste (trancada, com antecâmara); lixeiras e placa de reciclagem; elevador com faixa tátil; guarda-chuva, álcool em gel, "não use o elevador"; nicho dos banheiros com placa-bandeira; hidrante e extintores; veneziana; escada leste (trancada) |
-| Lado oeste (x 9,85) | vidros jateados e o pilar lilás. A porta **Marketing** está trancada. O escritório aberto não é modelado |
-| Frente sul (z 9,9) | a porta **204** é de vidro e está trancada; atrás dela fica só a parede da marca Pronnus. Há 3 vidros cinza com o banner SANCON e o painel "Safira" ao lado da porta branca, também trancada |
-| SANCON | frente de vidro com película e porta de vidro trancada. Duas poltronas azuis (sentar/levantar) e o tapete com a frase. Pelo vidro: só um hall vazio e a parede com o letreiro |
+| Lado oeste (x 9,85) | vidros transparentes com o adesivo de triângulos e o pilar lilás. A porta **Marketing** (vidro) está trancada. Atrás: o escritório aberto simulado |
+| Frente sul (z 9,9) | a porta **204** é de vidro e está trancada; atrás dela, a divisória com a marca Pronnus e a sala simulada. Vidros transparentes com o banner SANCON e o painel "Safira" ao lado da porta branca, também trancada |
+| SANCON | frente de vidro com película e porta de vidro trancada. Duas poltronas azuis (sentar/levantar) e o tapete com a frase. Pelo vidro: o balcão de atendimento sob o letreiro, o corredor interno à esquerda dele e o escritório |
 | Fim do corredor | porta branca com leitor de cartão, trancada |
 
-**Não modelado (de propósito):** qualquer interior de sala mobiliado, pessoas, telas, documentos, a decoração de Natal
-e o selo do banner. Pelo vidro aparecem só o hall vazio e o letreiro da SANCON e a parede com a marca da Pronnus. Ver a seção 4 da análise para as decisões que o responsável pode rever.
+## Interiores simulados (revisão de 07/12/2026)
+
+A pedido do responsável, as restrições de privacidade foram revistas: os vidros voltaram a ser transparentes (só as
+películas reais ficam: faixa e triângulos do escritório, chevrons da SANCON, painel "Safira") e as salas ganharam
+interiores **simulados**. Não reproduzem os espaços reais (não há foto de dentro) e não têm pessoas, documentos, telas
+com conteúdo nem nomes.
+
+- **Onde:** fim de `segundo-andar.js` (bloco "interiores simulados"); função `sala()` cria piso e forro.
+- **Escritório aberto** (x 5,4–9,85): duas ilhas de estações, armários, plantas e janelas com céu.
+- **Sala 204** (x 9,9–12,75, z 6,6–9,96): divisória com a marca Pronnus atrás da porta, estações e armário.
+- **Safira** (x 12,75–15,0, z 6,6–9,96): mesa de reunião para seis e TV.
+- **SANCON:** balcão `balcao-sancon` sob o letreiro, sofá de espera e plantas. A parede do letreiro vai de z 10,15 a
+  12,6; à esquerda dela (z 9,0–10,15) o corredor interno, com portas, quadro e janela no fundo. Uma divisória de vidro o
+  separa do escritório (estações).
+- **Regras:** tudo fica fora da área navegável; as portas seguem trancadas e os vidros seguem sendo a colisão.
+  Móveis com assento (sofá) entram sem os assentos (`sofa-espera`), para não aparecer "Sentar" através do vidro.
+- **Mantido:** alturas de parede, forro e portas, piso e estrutura do prédio.
+
+**Não modelado:** pessoas, documentos, telas com conteúdo, a decoração de Natal e o selo do banner.
 
 ## Testes
 
@@ -58,7 +76,7 @@ e o selo do banner. Pelo vidro aparecem só o hall vazio e o letreiro da SANCON 
     - empurrar 7 vidros e portas não atravessa;
     - áreas privadas sem piso e sem caminho;
     - a câmera não entra na SANCON nem na 204 (4 enquadramentos forçados);
-    - nenhum móvel dentro de sala privada;
+    - móveis dos interiores simulados fora da área navegável e sem assentos;
     - nenhum vão de porta sem folha;
   - seção 11: as duas poltronas;
   - seção 12: autosave e "continuar" com `y`;
@@ -79,5 +97,5 @@ e o selo do banner. Pelo vidro aparecem só o hall vazio e o letreiro da SANCON 
   - fundo do nicho;
   - placas das duas portas oeste do nicho.
 - **Textos oficiais:** SANCON, Pronnus e Safira estão com `demo: true` em `conteudo.js`.
-- **Privacidade:** portas fechadas e inacessíveis, nenhum interior mobiliado e nenhuma foto, vídeo ou áudio publicado.
-  As marcas vistas pelo vidro (SANCON, Pronnus) voltaram a pedido do responsável (07/12/2026).
+- **Privacidade:** portas fechadas e salas inacessíveis; nenhuma foto, vídeo ou áudio publicado. As marcas e os
+  interiores simulados vistos pelo vidro foram autorizados pelo responsável (07/12/2026).

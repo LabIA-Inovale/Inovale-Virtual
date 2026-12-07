@@ -2,9 +2,9 @@
    (docs/segundo-andar/ANALISE-2O-ANDAR.md). Mesmas regras do Hall e do 3º andar: peças arredondadas, gelatina com
    contorno, tudo instanciado, logotipos desenhados no código (nenhuma imagem é publicada).
 
-   Restrição de privacidade (pedido de 07/12/2026): só a recepção e a circulação autorizadas. Nada aqui reproduz
-   interior de sala, documento, tela ou pessoa. As marcas (SANCON, Pronnus Tecnologia) aparecem só com o que a
-   sinalização visível da recepção mostra: nome legível e composição simplificada. Textos pequenos ilegíveis viram
+   Interiores das salas (revisão de 07/12/2026): simulados, para dar vida ao andar. Não reproduzem os espaços reais,
+   que não foram fotografados por dentro, e não têm documentos, telas legíveis nem nomes de pessoas. As marcas (SANCON,
+   Pronnus Tecnologia) aparecem com o que a sinalização visível mostra: nome legível e composição simplificada. Textos pequenos ilegíveis viram
    linhas cinzas; o selo de certificação do banner foi omitido (não é legível o bastante para reproduzir). */
 (function(O){
   var F = O.formas, MV = O.moveis, M = MV.M, parte = MV.parte, A = F.ARTES, T = MV.TIPOS;
@@ -22,12 +22,12 @@
   function jateado(x, W, H, a, b){ var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 
   /* ---------- películas dos vidros (um módulo de ~1 m por textura; do piso até 2,2 m) ---------- */
-  /* escritório aberto e frente da 204 (S05, S07, S12): jateado inteiro (privacidade), faixa branca na altura da maçaneta,
-     triângulos brancos grandes sobre a faixa e triângulos vazados embaixo */
+  /* escritório aberto (S07, S12): vidro transparente, como no real, com a faixa branca na altura da maçaneta, triângulos
+     brancos grandes sobre ela e triângulos vazados embaixo (o resto do adesivo é transparente) */
   A['pelicula-escritorio'] = function(){
     var W = 256, pxm = 256, Hp = Math.round(2.2 * pxm), c = cv(W, Hp), x = c.getContext('2d'); semente = 7;
     var y = function(m){ return Hp - m * pxm; };
-    jateado(x, W, Hp, 'rgba(226,233,238,.80)', 'rgba(214,224,230,.90)');
+    x.clearRect(0, 0, W, Hp);
     x.fillStyle = 'rgba(255,255,255,.95)'; x.fillRect(0, y(1.2), W, 0.14 * pxm);
     for (var k = 0; k < 7; k++) tri(x, 18 + k * 38 + rnd() * 8, y(1.3 + rnd() * 0.18), 30 + rnd() * 26, 'rgba(255,255,255,.92)', 'rgba(150,160,170,.35)', 1.5);
     for (var i = 0; i < 10; i++) tri(x, 20 + rnd() * 216, y(0.12 + rnd() * 0.8), 16 + rnd() * 20, null, 'rgba(120,135,148,.5)', 2);
@@ -94,17 +94,30 @@
     var g = x.createLinearGradient(0, 0, 0, 96); g.addColorStop(0, 'rgba(90,255,140,0)'); g.addColorStop(0.55, 'rgba(90,255,140,.55)'); g.addColorStop(1, 'rgba(120,255,160,.95)');
     x.fillStyle = g; x.fillRect(0, 0, 256, 96); return tx(c);
   };
-  /* porta do escritório aberto (S07, S12): vidro com a película do escritório e "Marketing" na vertical. Jateada por
-     inteiro: pela porta não se vê o interior */
+  /* porta do escritório aberto (S07, S12): adesivo sobre a folha de vidro (fundo transparente), com a faixa, os
+     triângulos e "Marketing" na vertical */
   A['porta-marketing'] = function(){
     var c = cv(256, 600), x = c.getContext('2d'); semente = 3;
     var y = function(m){ return 600 - m * 600 / 2.25; };
-    jateado(x, 256, 600, '#dfe6ea', '#d0d9de');
+    x.clearRect(0, 0, 256, 600);
     x.fillStyle = '#ffffff'; x.fillRect(0, y(1.2), 256, 40);
     for (var k = 0; k < 6; k++) tri(x, 20 + k * 44, y(1.32), 34, 'rgba(255,255,255,.95)', 'rgba(150,160,170,.4)', 1.5);
     for (var i = 0; i < 8; i++) tri(x, 20 + rnd() * 216, y(0.1 + rnd() * 0.8), 18, null, 'rgba(120,135,148,.5)', 2);
     vertical(x, 'Marketing', 206, y(1.75), '500 26px Figtree, Arial', '#6b7680');
     return tx(c);
+  };
+  /* céu claro visto pelas janelas dos escritórios (interiores simulados), com copas de árvores embaixo (S12) */
+  A['ceu-janela'] = function(){
+    var c = cv(512, 256), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#9fd4f4'); g.addColorStop(0.7, '#e3f4fc'); g.addColorStop(1, '#f2fbff'); x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+    semente = 11; for (var i = 0; i < 18; i++) { x.fillStyle = ['#7fb36a', '#5f9a55', '#9cc77c'][i % 3]; x.beginPath(); x.arc(rnd() * 512, 230 + rnd() * 30, 26 + rnd() * 30, 0, Math.PI * 2); x.fill(); }
+    return tx(c);
+  };
+  /* quadro decorativo genérico (formas no estilo Aero, sem texto) para as paredes dos escritórios simulados */
+  A['quadro-abstrato'] = function(){
+    var c = cv(256, 180), x = c.getContext('2d'); x.fillStyle = '#f7fbff'; x.fillRect(0, 0, 256, 180);
+    [['#5fb7e8', 70, 80, 52], ['#8fd36e', 160, 104, 40], ['#f2a33a', 196, 54, 24], ['#2f6fb0', 110, 128, 22]].forEach(function(b){ x.fillStyle = b[0]; x.globalAlpha = 0.85; x.beginPath(); x.arc(b[1], b[2], b[3], 0, Math.PI * 2); x.fill(); });
+    x.globalAlpha = 1; x.strokeStyle = '#c9d6e0'; x.lineWidth = 10; x.strokeRect(5, 5, 246, 170); return tx(c);
   };
   /* porta branca do fim do corredor (S02): leitor de cartão preto e maçaneta; sala sem nome legível */
   A['porta-leitor'] = function(){
@@ -183,4 +196,21 @@
   /* tapetes (rente ao chão: sem colisão) */
   T['tapete-sancon'] = { colisao: false, partes: function(){ return [parte(new THREE.PlaneGeometry(1.2, 0.7), 'tapete-sancon', 0, [M(0, 0.006, 0, -Math.PI / 2, 0, 0)])]; } };
   T['tapete-porta'] = { colisao: false, partes: function(){ return [parte(new THREE.PlaneGeometry(0.9, 0.55), 'tapete-escuro', 0, [M(0, 0.006, 0, -Math.PI / 2, 0, 0)])]; } };
+
+  /* ---------- interiores simulados (não navegáveis) ---------- */
+  MV.PAL['marinho-sancon'] = ['#2a3a7c', '#0e1533', '#a9b8ff'];
+  MV.PAL['laranja-sancon'] = ['#f47a24', '#8a3500', '#ffd2a8'];
+  /* sofá de espera dentro da SANCON: o sofá azul do 3º andar sem os assentos (atrás do vidro, não pode virar "Sentar") */
+  T['sofa-espera'] = { colisao: { caixa: [1.9, 0.74] }, sombra: [2.1, 1.0], partes: function(){ return T['sofa-azul'].partes(); } };
+  /* balcão de atendimento da recepção da SANCON: corpo branco, frente azul-marinho com filete laranja, tampo alto e
+     mesa de trabalho atrás com monitor (tela apagada, sem conteúdo). Frente = +z */
+  T['balcao-sancon'] = { colisao: { caixa: [1.9, 0.9] }, sombra: [2.1, 1.1], partes: function(){
+    return [parte(Q(1.8, 1.0, 0.42, 0.04), 'branco', 0.01, [M(0, 0.5, 0.08)]),
+      parte(Q(1.74, 0.82, 0.03, 0.02), 'marinho-sancon', 0.006, [M(0, 0.48, 0.3)]),
+      parte(Q(1.74, 0.05, 0.035, 0.01), 'laranja-sancon', 0, [M(0, 0.66, 0.32)]),
+      parte(Q(1.9, 0.05, 0.56, 0.02), 'branco', 0.006, [M(0, 1.04, 0.1)]),
+      parte(Q(1.7, 0.04, 0.5, 0.015), 'branco', 0.004, [M(0, 0.74, -0.32)]),
+      parte(Q(0.52, 0.32, 0.03, 0.01), 'preto', 0.004, [M(0.38, 1.0, -0.48)]),
+      parte(Q(0.06, 0.2, 0.06, 0.01), 'preto', 0, [M(0.38, 0.84, -0.48)])];
+  } };
 })(window.Orvalho);

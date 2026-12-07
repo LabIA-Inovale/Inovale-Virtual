@@ -3,11 +3,11 @@
    cruzados com a planta do núcleo (PDF do ático: o núcleo se repete em todos os pavimentos, confirmado nas fotos).
    Planta reconstruída: docs/segundo-andar/planta-2o-andar-v0.json · análise: docs/segundo-andar/ANALISE-2O-ANDAR.md.
 
-   PRIVACIDADE (restrição definitiva do pedido): só a recepção e a circulação autorizadas. Nenhum interior de sala é
-   modelado; as portas das empresas ficam trancadas e sólidas; os vidros que dariam para dentro das salas são jateados
-   por inteiro, com uma parede neutra logo atrás; as áreas privadas não são navegáveis (fechadas) e a câmera não as
-   alcança (paredes e vidros a barram). Pela porta de vidro da SANCON se vê só um hall vazio e a parede com a marca; pela
-   porta da 204, só a parede com a marca da Pronnus, logo atrás do vidro (é o que se vê da recepção, S14).
+   SALAS (revisão de 07/12/2026): o jogador visita só a recepção e a circulação; as portas das empresas ficam trancadas
+   e sólidas e as salas não são navegáveis (fechadas ou fora do retângulo do ambiente). Pelos vidros, agora
+   transparentes como no real, aparecem INTERIORES SIMULADOS: escritório aberto, sala 204 (Pronnus), sala de reunião
+   Safira, recepção da SANCON com balcão sob o letreiro, corredor interno à esquerda dele e o escritório ao lado. Não são
+   reproduções dos espaços reais (que não foram fotografados por dentro) e não têm documentos nem nomes de pessoas.
 
    Coordenadas: as da planta do prédio (as mesmas do Hall e do 3º andar: x da ponta do café (0) à do palco (44); z da
    fachada (0) para o núcleo). O ambiente é o retângulo x 9,85–26,17 × z 9,9–14,5: ambiente = planta − (9,85; 9,9). */
@@ -20,7 +20,7 @@
   /* ---------- cores (fotos S01–S14) ---------- */
   var BRANCA = '#cfccc6', RODAPE = '#8f8070', CINZA = '#c6c9cc', CINZA_FUNDO = '#b9bdc1', LILAS = '#aaa5bd', LOGO_PAREDE = '#a7abb0', CARPETE = '#5b5f66';
 
-  var moveis = [], paineis = [], portasA = [], placas = [], blocos = [], luminarias = [], tubos = [], pisos = [];
+  var moveis = [], paineis = [], portasA = [], placas = [], blocos = [], luminarias = [], tubos = [], pisos = [], forros = [];
   function add(tipo, x, z, extra){ var it = { tipo: tipo, x: X(x), z: Z(z) }; for (var k in extra || {}) it[k] = extra[k]; moveis.push(it); return it; }
   /* painel de (ax, az) a (bx, bz): o lado "de leitura" fica à direita de a → b (mesma convenção do 3º andar) */
   function painel(ax, az, bx, bz, o){ o = o || {}; o.a = P(ax, az); o.b = P(bx, bz); if (o.y0 == null) o.y0 = 0; if (o.y1 == null) o.y1 = PE; paineis.push(o); return o; }
@@ -37,22 +37,23 @@
 
   /* ================= lado oeste (x 9,85): escritório aberto, só pelo lado de fora (S07, S12, S13) ================= */
   /* dois vidros entre o núcleo e o pilar lilás, e mais dois com a porta "Marketing" entre o pilar e a quina da 204.
-     Jateados de alto a baixo (no real, a película só cobre a faixa baixa): pelo vidro não se vê o escritório */
+     Vidro transparente com o adesivo de triângulos, como no real: pelo vidro se vê o escritório simulado */
   vidro(9.9, 14.5, 9.9, 12.27, { n: 2, pelicula: 'pelicula-escritorio' });
   vidro(9.9, 11.65, 9.9, 9.96, { n: 2, pelicula: 'pelicula-escritorio', portas: [[0.05, 0.95, 2.25, 'vao']] });
-  porta('marketing', 9.9, 11.6, 9.9, 10.7, { altura: 2.25, arte: 'porta-marketing', trancada: true });
+  porta('marketing', 9.9, 11.6, 9.9, 10.7, { altura: 2.25, trancada: true });                            // folha de vidro, trancada
+  placa('porta-marketing', 9.925, 1.125, 11.15, 0.86, 2.2, PI / 2, { transparente: true });              // adesivo sobre a folha
 
   /* ================= frente sul da recepção (z 9,9): 204 · Pronnus, vidros cinza e sala Safira (S05, S09, S14) ================= */
   /* ao longo da frente (x 9,96 → 15,0): porta 204 · três vidros cinza · painel "Safira" · porta da Safira · arremate até a
      quina da SANCON. Larguras dos módulos estimadas (a poltrona encostada no vidro da SANCON fica fora do vão da porta) */
   vidro(9.96, 9.96, 15.0, 9.96, { n: 6, portas: [[0.06, 0.96, 2.25, 'vao'], [3.19, 4.09, 2.25, 'vao']],
-    faixas: faixasMod(1.8, 3, 'jateado-cinza', 0.05, 2.2, 0.96, 2.76).concat([{ de: 2.79, ate: 3.16, y0: 0.05, y1: 2.2, arte: 'painel-safira' }, { de: 4.12, ate: 5.0, y0: 0.05, y1: 2.2, arte: 'jateado-cinza' }]) });
+    faixas: [{ de: 2.79, ate: 3.16, y0: 0.05, y1: 2.2, arte: 'painel-safira' }] });                         // vidros transparentes; só o painel "Safira" é jateado
   porta('pronnus-204', 10.02, 9.96, 10.92, 9.96, { altura: 2.25, trancada: true });                     // porta de vidro, fechada
   porta('safira', 14.05, 9.96, 13.15, 9.96, { altura: 2.25, arte: 'porta-lisa', trancada: true, abre: 'direita' });
   placa('placa-204', 9.98, 2.4, 9.99, 0.24, 0.15, 0);
-  /* o que se vê pela porta da 204: a parede escura logo atrás do vidro (o vão da parede norte é coberto por ela) */
-  placa('pronnus-vista', 10.47, 1.12, 9.72, 0.92, 2.24, 0);
-  blocos.push({ r: [X(10.0), Z(9.7), X(10.94), Z(9.9)], y0: -0.02, y1: 0.0, cor: '#2b3a8f' });           // carpete azul no vão
+  /* logo atrás da porta da 204: a parede escura com a marca da Pronnus (S14), agora uma divisória de entrada */
+  blocos.push({ r: [X(9.95), Z(9.36), X(10.99), Z(9.44)], y0: 0, y1: PE, cor: '#34373c' });
+  placa('pronnus-vista', 10.47, 1.12, 9.45, 0.92, 2.24, 0);
   placa('pronnus-led', 10.47, 2.47, 9.93, 0.88, 0.4, 0);                                                // luz verde vista pela bandeira
   add('banner-sancon', 11.9, 10.22, { id: 'banner-sancon' });
   add('tapete-porta', 10.46, 10.32, { id: 'tapete-204' });
@@ -66,12 +67,62 @@
   parede(18.3, 12.6, 26.17, 12.6, CINZA, 0.1);
   /* parede da marca: cinza, com o letreiro iluminado (é o que se vê pelo vidro). Balcão, sofá, plantas, mesas, quadros
      e pessoas do lado de dentro NÃO são reproduzidos */
-  parede(18.3, 12.6, 18.3, 9.9, LOGO_PAREDE, 0.1);
+  parede(18.3, 12.6, 18.3, 10.15, LOGO_PAREDE, 0.1);                                                    // à esquerda dela (z < 10,15), o corredor interno
   placa('sancon-logo', 18.24, 1.78, 11.25, 2.1, 0.62, -PI / 2, { transparente: true });
-  pisos.push({ r: [X(15.03), Z(9.93), X(18.25), Z(12.57)], cor: CARPETE, rugosidade: 0.95 });
+  pisos.push({ r: [X(15.03), Z(9.0), X(18.25), Z(12.57)], cor: CARPETE, rugosidade: 0.95 });
   add('poltrona-sancon', 14.52, 10.5, { rot: -PI / 2, id: 'poltrona-sancon-1' }); add('poltrona-sancon', 14.52, 11.32, { rot: -PI / 2, id: 'poltrona-sancon-2' });
   add('tapete-sancon', 14.58, 12.16, { rot: -PI / 2, id: 'tapete-sancon' });
   add('tapete-porta', 10.3, 11.15, { rot: PI / 2, id: 'tapete-marketing' });
+
+  /* ================= interiores simulados (não navegáveis), vistos pelos vidros ================= */
+  /* Composição livre no padrão do Orvalho: não reproduz os espaços reais. Pisos, forros, paredes, luzes e móveis ficam
+     fora do retângulo do ambiente ou em "fechadas"; os vidros e as portas trancadas seguem sendo a colisão */
+  var PAREDE_INT = '#e9ecef', CARPETE_ESC = '#6f757d';
+  function sala(r, piso, o){ o = o || {};
+    var z1 = r[2] > 9.86 ? Math.min(r[3], 9.9) : r[3];                                                    // piso e forro do ambiente começam em z 9,9
+    pisos.push({ r: [X(r[0]), Z(r[1]), X(r[2]), Z(z1)], cor: piso, rugosidade: o.rug || 0.95, textura: o.textura });
+    if (o.forro !== false) forros.push({ r: [X(r[0]), Z(r[1]), X(r[2]), Z(z1)] }); }
+  function quadro(x, y, z, rot){ placa('quadro-abstrato', x, y, z, 0.9, 0.63, rot); }
+  /* escritório aberto (Marketing), a oeste: duas ilhas de estações de trabalho, armários, plantas e janelas ao fundo */
+  sala([5.4, 9.0, 9.85, 14.5], CARPETE_ESC);
+  painel(5.4, 14.5, 5.4, 9.0, { tipo: 'janelas', cor: PAREDE_INT, peitoril: 0.85, verga: 2.3 });
+  placa('ceu-janela', 5.1, 1.575, 11.75, 5.5, 1.45, PI / 2);
+  parede(5.4, 9.0, 9.9, 9.0, PAREDE_INT); parede(9.85, 14.5, 5.4, 14.5, PAREDE_INT);
+  [[6.3, 10.25], [7.8, 10.25], [6.3, 12.75], [7.8, 12.75]].forEach(function(p){ add('mesa-empresa', p[0], p[1], { rot: PI }); add('mesa-empresa', p[0], p[1] + 1.2); });
+  add('armario-alto', 9.25, 14.2, { rot: PI }); add('armario-alto', 8.15, 14.2, { rot: PI });
+  add('planta', 9.4, 9.45); add('planta', 5.85, 14.05); add('planta', 5.85, 11.5);
+  quadro(7.0, 1.6, 9.02, 0);
+  [[6.6, 10.8], [8.4, 10.8], [6.6, 13.2], [8.4, 13.2]].forEach(function(p){ lum(p[0], p[1]); });
+  /* sala 204 · Pronnus: divisória da marca na entrada, estações de trabalho e armário */
+  sala([9.9, 6.6, 12.75, 9.96], '#2b3a8f');
+  parede(9.9, 9.96, 9.9, 6.6, PAREDE_INT); parede(9.9, 6.6, 15.0, 6.6, PAREDE_INT); parede(12.75, 6.6, 12.75, 9.96, PAREDE_INT, 0.08);
+  add('mesa-empresa', 10.75, 7.25); add('mesa-empresa', 12.0, 7.25); add('mesa-empresa', 11.4, 8.65, { rot: PI });
+  add('armario-alto', 10.25, 8.6, { rot: PI / 2 }); add('planta', 12.4, 9.55);
+  quadro(11.4, 1.65, 6.62, 0);
+  lum(10.9, 7.6); lum(11.9, 8.8);
+  /* sala Safira: sala de reunião com mesa para seis, TV na parede do fundo e planta */
+  sala([12.75, 6.6, 15.0, 9.96], '#c9b79c', { textura: 'madeira', rug: 0.6 });
+  parede(15.0, 6.6, 15.0, 9.96, PAREDE_INT);
+  add('mesa-reuniao-6', 13.9, 8.0); add('tv-parede', 13.9, 6.62); add('planta', 14.6, 9.5);
+  lum(13.9, 7.6); lum(13.9, 8.9);
+  /* SANCON: recepção com balcão sob o letreiro, sofá de espera, corredor interno à esquerda do letreiro (com portas e
+     janela ao fundo) e, separado dele por vidro, o escritório com estações de trabalho */
+  forros.push({ r: [X(15.0), Z(9.0), X(18.3), Z(9.9)] });                                               // o carpete da recepção já vai até z 9,0
+  add('balcao-sancon', 17.2, 11.25, { rot: -PI / 2 }); add('cadeira', 17.85, 11.0, { rot: -PI / 2 });
+  add('planta', 17.9, 12.25); add('planta', 15.45, 9.4); add('sofa-espera', 16.8, 9.45);
+  parede(15.0, 9.0, 25.0, 9.0, '#d3dbe4');                                                                 // lado esquerdo do hall e do corredor (tom mais escuro: dá profundidade)
+  sala([18.3, 9.0, 25.0, 10.15], CARPETE_ESC, { forro: false }); forros.push({ r: [X(18.3), Z(9.0), X(25.0), Z(9.9)] });
+  placa('porta-lisa', 20.2, 1.05, 9.03, 0.9, 2.1, 0); placa('porta-lisa', 22.6, 1.05, 9.03, 0.9, 2.1, 0);
+  quadro(21.4, 1.6, 9.03, 0);
+  painel(25.0, 9.0, 25.0, 10.15, { tipo: 'janelas', cor: PAREDE_INT, peitoril: 0.85, verga: 2.3 });
+  placa('ceu-janela', 25.3, 1.575, 9.575, 1.4, 1.45, -PI / 2);
+  vidro(18.3, 10.15, 25.0, 10.15, { n: 6 });                                                                // divisória de vidro corredor | escritório
+  sala([18.3, 10.15, 25.0, 12.57], '#7d838b', { forro: false });
+  parede(25.0, 10.15, 25.0, 12.57, PAREDE_INT);
+  add('mesa-empresa', 19.6, 11.0); add('mesa-empresa', 21.3, 11.0); add('mesa-empresa', 23.0, 11.0);
+  add('armario-alto', 24.45, 12.25, { rot: PI }); add('planta', 18.75, 12.2);
+  [19.5, 21.5, 23.5].forEach(function(x){ lum(x, 9.55); lum(x, 11.4); });
+  lum(16.6, 9.5);
 
   /* ================= núcleo (z 14,5): mesmo desenho do 3º andar (PDF + S01, S04, S08, S13) ================= */
   var nucleoVaos = [
@@ -130,7 +181,7 @@
     medidas: {
       confirmadas: { nucleo: 'x 9,85–26,17, frente em z 14,5 (PDF + fotos)', elevador: 'x 13,75–14,85', escadas: 'x 12,02–12,96 e 24,7–25,7', nicho: 'x 19,4–21,2', pilar: '(10,03; 11,96), lilás' },
       estimadas: { frenteSul: 'z 9,9', frenteSancon: 'x 15,0', corredor: 'z 12,6–14,5', paredeMarca: 'x 18,3', peDireito: PE, fundoNicho: 2.0, cota: 8.4 },
-      privacidade: 'só recepção e circulação; salas fechadas, trancadas e fora da navegação; vidros jateados; nenhum interior'
+      privacidade: 'só recepção e circulação são navegáveis; salas trancadas, com interiores simulados vistos pelos vidros'
     },
 
     sala: { largura: X(26.17), fundo: Z(14.5), pe: PE, placa: 0.9, corForro: '#e3e3e0', pisoRugosidade: 0.38, pisoTinta: '#b1aca4',
@@ -141,9 +192,7 @@
     camera: { dist: 3.0, distMax: 4.2 },
 
     paredes: [
-      /* as faces norte e oeste ficam logo atrás dos vidros jateados: cinza neutro, nada além dele */
-      { lado: 'norte', cor: 'cinza', vaos: emX([{ tipo: 'abertura', de: 10.0, ate: 10.92, base: 0, topo: 2.25, altura: 2.25, cor: 'metal' }]) },
-      { lado: 'oeste', cor: 'cinza' },
+      /* sem as faces norte e oeste: atrás dos vidros ficam os interiores simulados (paredes próprias, abaixo) */
       { lado: 'leste', cor: 'cinza', vaos: emZ([{ tipo: 'porta', de: 12.75, ate: 13.68, base: 0, topo: 2.2, altura: 2.2, arte: 'porta-leitor' }]) },
       { lado: 'sul', cor: 'madeira', textura: 'madeira', vaos: emX(nucleoVaos) }
     ],
@@ -153,6 +202,7 @@
       .map(function(f){ return { nome: f[0], r: [X(f[1]), Z(f[2]), X(f[3]), Z(f[4])] }; }),
     blocos: blocos,
     pisos: pisos,
+    forros: forros,
     paineis: paineis,
     anexos: anexos,
     portasAnimadas: portasA,
