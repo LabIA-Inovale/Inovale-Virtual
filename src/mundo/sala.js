@@ -751,8 +751,15 @@
     if (elev) { var tElev = null; animados.push(function(t){ var dt = tElev == null ? 0.016 : Math.min(0.05, Math.max(0, t - tElev)); tElev = t; elev.atualizar(dt); }); }
 
     /* ---------- pessoas do espaço: mesmo sistema de corpo/acessórios do avatar ---------- */
-    var npcs = O.criarNPCs && def.npcs && def.npcs.length ? O.criarNPCs(def.npcs) : null;
-    if (npcs) { grupo.add(npcs.grupo); animados.push(function(t, cam){ npcs.atualizar(t, 0.016, cam); }); }
+    var npcs = O.criarNPCs && def.npcs && def.npcs.length ? O.criarNPCs(def.npcs, col, alturaPiso) : null;
+    if (npcs) {
+      var tNPC = null;
+      grupo.add(npcs.grupo);
+      animados.push(function(t, cam, jog){
+        var dt = tNPC == null ? 0.016 : Math.min(0.05, Math.max(0, t - tNPC));
+        tNPC = t; npcs.atualizar(t, dt, cam, jog);
+      });
+    }
 
     /* ---------- 1º andar navegável: colisores próprios (guarda-corpo, vidros das salas) ---------- */
     if (NIV && NIV.superior) {

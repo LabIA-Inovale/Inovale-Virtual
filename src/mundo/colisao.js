@@ -8,10 +8,16 @@
     function vale(c, y){ return !c.off && (c.y0 == null || y == null || (y >= c.y0 && y <= c.y1)); }  // off: colisor desligado (ex.: porta aberta)
     function marca(c){ if (nivelAtual) { c.y0 = nivelAtual[0]; c.y1 = nivelAtual[1]; } return c; }
 
-    function empurrar(p, qx, qz, r){
+    function empurrar(p, qx, qz, r, segmento){
       var dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
       if (d >= r) return false;
-      if (d < 1e-6) { dx = 1; dz = 0; d = 1e-6; }
+      if (d < 1e-6) {
+        var sx = segmento ? segmento.bx - segmento.ax : 0, sz = segmento ? segmento.bz - segmento.az : -1;
+        var L = Math.hypot(sx, sz);
+        p.x = qx + (L ? -sz / L : 1) * r;
+        p.z = qz + (L ? sx / L : 0) * r;
+        return true;
+      }
       var k = (r - d) / d; p.x += dx * k; p.z += dz * k; return true;
     }
     function pertoSeg(px, pz, s){
@@ -29,8 +35,8 @@
       /* devolve o segmento: quem o criou pode ligá-lo e desligá-lo (s.off), como as portas que abrem */
       segmento: function(ax, az, bx, bz){ var s = marca({ ax: ax, az: az, bx: bx, bz: bz }); segs.push(s); return s; },
 
-      /* empurra o ponto p {x,z} para fora de tudo (algumas passadas resolvem cantos) */
-      resolver: function(p, r, y){
+      /* empurra o ponto p {x,z} para fora de tudo; um corpo móvel pode ignorar seu próprio círculo */
+      resolver: function(p, r, y, ignorar){
         var hit = false;
         for (var it = 0; it < 4; it++) {
           var moved = false, i, b;
@@ -43,23 +49,26 @@
               moved = true;
             } else if (empurrar(p, qx, qz, r)) moved = true;
           }
-          for (i = 0; i < circulos.length; i++) { b = circulos[i]; if (vale(b, y) && empurrar(p, b.x, b.z, r + b.r)) moved = true; }
-          for (i = 0; i < segs.length; i++) { if (!vale(segs[i], y)) continue; var q = pertoSeg(p.x, p.z, segs[i]); if (empurrar(p, q.x, q.z, r)) moved = true; }
+          for (i = 0; i < circulos.length; i++) { b = circulos[i]; if (b !== ignorar && vale(b, y) && empurrar(p, b.x, b.z, r + b.r)) moved = true; }
+          for (i = 0; i < segs.length; i++) {
+            var s = segs[i]; if (!vale(s, y)) continue;
+            var q = pertoSeg(p.x, p.z, s); if (empurrar(p, q.x, q.z, r, s)) moved = true;
+          }
           hit = hit || moved;
           if (!moved) break;
         }
         return hit;
       },
 
-      /* distância do centro até a superfície mais próxima (para o "aperto" dos braços) */
-      folga: function(p, y){
+      /* distância do centro até a superfície mais próxima (para o "aperto" dos braços e a folga de corpos móveis) */
+      folga: function(p, y, ignorar){
         var best = Infinity, i, b;
         for (i = 0; i < caixas.length; i++) {
           b = caixas[i]; if (!vale(b, y)) continue;
           var qx = Math.max(b.x0, Math.min(b.x1, p.x)), qz = Math.max(b.z0, Math.min(b.z1, p.z));
           best = Math.min(best, Math.hypot(p.x - qx, p.z - qz));
         }
-        for (i = 0; i < circulos.length; i++) { b = circulos[i]; if (vale(b, y)) best = Math.min(best, Math.hypot(p.x - b.x, p.z - b.z) - b.r); }
+        for (i = 0; i < circulos.length; i++) { b = circulos[i]; if (b !== ignorar && vale(b, y)) best = Math.min(best, Math.hypot(p.x - b.x, p.z - b.z) - b.r); }
         for (i = 0; i < segs.length; i++) { if (!vale(segs[i], y)) continue; var q = pertoSeg(p.x, p.z, segs[i]); best = Math.min(best, Math.hypot(p.x - q.x, p.z - q.z)); }
         return best;
       },
