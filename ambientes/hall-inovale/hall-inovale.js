@@ -124,7 +124,8 @@
      a sala de Dagliê e Danimara (E23, E26–E29): Dagliê logo na entrada, Danimara mais para dentro, armários atrás delas.
      Adaptação de jogo: 13 m de frente e passagens de 1,0 m ou mais entre móveis, para circular com os três corpos. */
   alto('mesa-branca-pc', 43.0, 19.575, { rot: PI }); alto('cadeira', 43.0, 18.85);
-  alto('mesa-branca', 42.125, 17.6, { rot: PI / 2 }); alto('cadeira', 42.85, 17.6, { rot: -PI / 2 });
+  alto('mesa-branca-pc', 42.125, 17.6, { rot: PI / 2 }); alto('cadeira', 42.85, 17.6, { rot: -PI / 2 });   // mesa da direita (de quem entra), com monitor (E21)
+  alto('mesa-branca-pc', 44.45, 18.35, { rot: -PI / 2 }); alto('cadeira', 43.725, 18.35, { rot: PI / 2 });   // mesa da esquerda, junto ao vidro (07/12/2026)
   alto('mesa-compartilhada', 47.4, 17.9);
   alto('bancada-cafe', 50.15, 17.9, { rot: -PI / 2 });      // bancada de café contínua no vidro da sala de Dagliê e Danimara
   alto('balcao-impressora', 47.4, 14.83);                   // impressora: parede esquerda da área de reuniões, de frente para a mesa
@@ -170,8 +171,11 @@
 
     paredes: [
       { lado: 'norte', cor: 'branca', rodape: false, vaos: [
-        { tipo: 'fachada', de: 0.0, ate: 16.6, base: 0, topo: 7.95, modulo: 1.4, travessas: [2.6, 4.4, 6.2], faixa: [0.95, 1.55], persianas: [[4.5, 7.8]], portas: [[13.0, 16.5, 2.4]] },
-        { tipo: 'fachada', de: 16.6, ate: 24.0, base: 3.4, topo: 7.95, modulo: 1.4, travessas: [4.4, 6.2], persianas: [[4.5, 7.8]] },
+        /* entrada (H02): duas folhas de vidro temperado que abrem para dentro (portasAnimadas "entrada-*"), com vidros fixos
+           e a faixa de triângulos dos dois lados. Correção de 07/12/2026: à esquerda da porta (de quem chega) a fachada
+           continua envidraçada até o chão, como no resto do prédio (antes havia ali uma parede opaca até 3,4 m) */
+        { tipo: 'fachada', de: 0.0, ate: 16.6, base: 0, topo: 7.95, modulo: 1.4, travessas: [2.6, 4.4, 6.2], faixa: [0.95, 1.55], persianas: [[4.5, 7.8]], portas: [[13.8, 15.7, 2.4, 'animada']] },
+        { tipo: 'fachada', de: 16.6, ate: 24.0, base: 0, topo: 7.95, modulo: 1.4, travessas: [2.6, 4.4, 6.2], faixa: [0.95, 1.55], persianas: [[4.5, 7.8]] },
         { tipo: 'fachada', de: 24.0, ate: 44.0, base: 0, topo: 7.95, modulo: 1.4, travessas: [2.6, 4.4, 6.2], faixa: [0.95, 1.55], persianas: [[4.5, 7.8], [2.65, 3.6]] }
       ] },
       /* fundo da área de mesas: vidro contínuo e porta de saída junto à estante (D01, D03) */
@@ -220,6 +224,9 @@
     escadas: [{ x0: 42.6, x1: 43.85, ladoSalao: 'min', navegavel: true, topo: 12.45,
       lances: [{ a0: 3.4, a1: 7.0, h0: 0, h1: 2.1 }, { a0: 8.2, a1: 11.8, h0: 2.1, h1: 4.2 }] }],
     obstaculos: [
+      /* limites da calçada coberta diante da entrada (o jogador começa do lado de fora e só entra pelas portas) */
+      { caixa: [12.3, -4.7, 12.4, -0.05], motivo: 'limite da calçada (oeste)' }, { caixa: [17.1, -4.7, 17.2, -0.05], motivo: 'limite da calçada (leste)' },
+      { caixa: [12.3, -4.7, 17.2, -4.6], motivo: 'limite da calçada (frente)' },
       { caixa: [29.1, 2.05, 36.9, 5.55], motivo: 'bloco de cadeiras (lado da fachada)' },
       { caixa: [29.1, 6.95, 36.9, 10.45], motivo: 'bloco de cadeiras (lado interno)' }
     ],
@@ -310,6 +317,8 @@
       { a: [39.4, 18.4], b: [43.8, 18.4], y0: 0, y1: 3.15, modulo: 1.1 }
     ],
     anexos: [
+      /* calçada coberta diante da entrada (H02: o forro da marquise continua do lado de fora): o jogo começa aqui */
+      { r: [12.4, -4.6, 17.1, 0.0], pe: 3.3, semParedes: true },
       { r: [20.4, 15.0, 24.2, 19.5], pe: 3.0, textura: 'madeira',
         portas: [{ lado:'x0',de:15.8,ate:16.7,arte:'banheiro-feminino' },{ lado:'x1',de:15.8,ate:16.7,arte:'banheiro-masculino' },{ lado:'x0',de:17.35,ate:18.25,arte:'banheiro-pcd' }] },
       /* corredor até a porta de vidro dos fundos, com as duas venezianas (H11, D02) */
@@ -360,6 +369,9 @@
     ],
     /* portas que abrem ao chegar perto: a = dobradiça, b = ponta da folha; abrem para dentro de cada sala */
     portasAnimadas: [
+      /* entrada principal (H02): par de folhas de vidro temperado, pivô nos cantos, abrem para dentro ao se aproximar */
+      { id: 'entrada-esq', a: [13.8, 0.0], b: [14.75, 0.0], altura: 2.4, temperado: true, raio: 2.15, vel: 0.06 },
+      { id: 'entrada-dir', a: [15.7, 0.0], b: [14.75, 0.0], altura: 2.4, temperado: true, abre: 'direita', raio: 2.15, vel: 0.06 },
       { id: 'acioc', a: [10.5, 12.2], b: [10.5, 13.2], y: 4.2, altura: 2.3 },                                          // ACIOC Hub (vidro, E12)
       { id: 'administrativo', a: [42.0, 14.6], b: [43.0, 14.6], y: 4.2, altura: 2.3, arte: 'porta-administrativo' },   // Administrativo (E07, E08)
       { id: 'projetos', a: [43.5, 16.4], b: [44.5, 16.4], y: 4.2, altura: 2.2 },                                       // sala de projetos
@@ -390,6 +402,7 @@
       { arte: 'saida', x: 14.75, y: 2.62, z: 0.08, w: 0.36, h: 0.14 },
       /* ===== 1º andar ===== */
       { arte: 'rede-centros', x: 13.6, y: 3.7, z: 11.69, w: 5.0, h: 0.62, rot: PI, transparente: true },        // faixa na laje (X46)
+      { arte: 'patrocinadores-laje', x: 39.0, y: 3.7, z: 11.69, w: 5.4, h: 0.9, rot: PI, transparente: true },   // patrocinadores na laje, junto à escada (H06, H13)
       { arte: 'acioc-parede', x: 10.47, y: 6.0, z: 17.25, w: 4.4, h: 2.2, rot: -PI / 2 },                      // parede branca do ACIOC (E16)
       { arte: 'veneziana', x: 11.4, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI }, { arte: 'veneziana', x: 29.75, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI },
       { arte: 'saida', x: 12.5, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI }, { arte: 'saida', x: 30.85, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI },
@@ -437,8 +450,31 @@
        de frente para a porta dela: Dagliê logo na entrada, Danimara mais para dentro. */
     npcs: [
       { nome:'Keila', x:17.3, y:0.45, z:9.2, rot:PI, cor:'violeta', olhos:'feliz', acessorio:'fone', corAcessorio:'lilas', acena:true },
-      { nome:'Dagliê', x:52.6, y:4.2, z:15.65, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', sentada:true },
-      { nome:'Danimara', x:53.1, y:4.2, z:18.75, rot:-PI / 2, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'lilas', sentada:true, tatuagem:true }
+      { nome:'Dagliê', x:52.6, y:4.2, z:15.65, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', sentada:true, pose:'digitando', teclado:[51.98, 15.62] },
+      { nome:'Danimara', x:53.1, y:4.2, z:18.75, rot:-PI / 2, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'lilas', sentada:true, tatuagem:true },
+
+      /* ---- equipe (versão demonstrativa, revisão de 07/12/2026): personagens no estilo do kit, sem pretensão de retrato ---- */
+      /* palco: Carise e Ângelo apresentando, de frente para a plateia; Karen fotografa os dois do corredor central */
+      { nome:'Carise', x:40.35, y:0.6, z:5.45, rot:-PI / 2 - 0.15, cor:'laranja', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', pose:'apresentando' },
+      { nome:'Ângelo', x:40.45, y:0.6, z:7.15, rot:-PI / 2 + 0.15, cor:'violeta', olhos:'capsula', corpo:'esguio', escala:1.14, extras:[{ tipo:'cabelo', cor:'#141419', volume:0.05, frenteVol:0.05 }], pose:'conversando' },
+      { nome:'Karen', x:37.55, y:0, z:6.3, rot:PI / 2, cor:'lilas', olhos:'feliz', extras:[{ tipo:'camera', fase:1.2 }], pose:'fotografando' },
+      /* Sr. Deitos: anda de planta em planta (floreiras da entrada, palmeira da fachada, palmeiras do palco) e, em cada parada, cuida dela */
+      { nome:'Sr. Deitos', x:18.7, y:0, z:3.35, rot:-2.3, cor:'folha', olhos:'feliz', extras:[{ tipo:'bone-frente', cor:'azul' }, { tipo:'barba', cor:'#f6f6f2' }], velocidade:0.7, cuida:true,
+        rota:[[18.7,3.35,7,-2.33],[20.9,3.0],[20.95,1.35,6,-2.5],[20.9,3.0],[21.0,4.7],[24.5,4.7],[28.6,1.45],[37.9,1.45],[42.5,1.6,7,2.35],[37.9,1.45],[37.9,11.2],[39.3,11.3,7,2.05],[37.9,11.2],[28.6,11.2],[24.0,6.5],[21.0,4.7]] },
+      /* 1º andar: Mircon no servidor e Jéssica no estúdio de podcast, de blazer */
+      { nome:'Mircon', x:33.35, y:4.2, z:18.75, rot:2.5, cor:'gelo', olhos:'capsula', acessorio:'gravata', corAcessorio:'fogo', extras:[{ tipo:'blazer', cor:'#232a3d', lapela:'#1a2030' }], pose:'apresentando' },     // apresenta o equipamento, de costas para o armário
+      { nome:'Jéssica', x:39.9, y:4.2, z:18.75, rot:PI, cor:'rosa-claro', olhos:'feliz', extras:[{ tipo:'blazer', cor:'#4a2340', lapela:'#3a1a32' }], pose:'apresentando' },   // em pé, na cabeceira da mesa, de frente para o vidro
+      /* Escritório de Projetos (Administrativo): Nicolas na mesa principal, Taynara na da direita e Tânia Patslaf na da
+         esquerda (de quem entra); Maurício e Tânia Nodari sentados à mesa compartilhada */
+      { nome:'Nicolas', x:43.0, y:4.2, z:18.85, rot:0, cor:'magenta', olhos:'brilho', robusto:true, extras:[{ tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }], sentada:true, pose:'digitando', teclado:[42.97, 19.45] },
+      { nome:'Taynara', x:42.85, y:4.2, z:17.6, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'laco', corAcessorio:'agua', sentada:true, pose:'digitando', teclado:[42.22, 17.57] },
+      { nome:'Tânia Patslaf', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38] },
+      { nome:'Maurício', x:47.4, y:4.2, z:16.93, rot:0, cor:'folha', olhos:'bolinha', extras:['oculos-grau'], sentada:true, pose:'conversando-mesa', teclado:[47.42, 17.48], alturaMesa:0.78, olhar:[46.4, 5.5, 18.85] },
+      { nome:'Tânia Nodari', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
+      /* Incubadora: Charles e Maria O. na ilha de trabalho, Christopher na mesa branca, cada um no seu equipamento */
+      { nome:'Charles', x:49.8, y:4.2, z:9.72, rot:PI, cor:'laranja', olhos:'capsula', sentada:true, pose:'digitando', teclado:[49.79, 9.15] },
+      { nome:'Maria O.', x:49.0, y:4.2, z:7.48, rot:0, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'violeta', sentada:true, pose:'digitando', teclado:[49.0, 8.02] },
+      { nome:'Christopher', x:49.8, y:4.2, z:6.17, rot:PI, cor:'agua', olhos:'bolinha', extras:['oculos-grau', { tipo:'cabelo', cor:'#33251b', volume:0.05, frenteVol:0.055 }], sentada:true, pose:'digitando', teclado:[49.8, 5.66], alturaMesa:0.765 }
     ],
 
     exterior: {
@@ -447,7 +483,7 @@
       nuvens: [{ x: 0, y: 30, z: -70, s: 4 }, { x: 30, y: 38, z: -90, s: 5 }, { x: 55, y: 26, z: -60, s: 3 }]
     },
 
-    entrada: { x: 14.75, z: 4.2, rumo: 0, camYaw: PI },
+    entrada: { x: 14.75, z: -2.7, rumo: 0, camYaw: PI },   // do lado de fora, diante das portas de vidro
     chegadas: { 'lab-ia': { x: 14.6, z: 13.95, rumo: PI, camYaw: 1.3 }, 'terceiro-andar': { x: 14.6, z: 13.75, rumo: PI, camYaw: PI / 2 + 0.45 } },
 
     interativos: [

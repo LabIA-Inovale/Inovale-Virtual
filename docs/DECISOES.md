@@ -117,6 +117,46 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
 - O vidro fixo nunca cobre o vão de uma porta que abre.
 - Os interiores da sala de reuniões com servidor e do estúdio de podcast seguem a descrição do usuário. Os painéis de interação são demonstrativos e não têm especificações técnicas.
 
+## 07/12/2026 · Equipe nos ambientes e início na entrada (Claude)
+
+- **Início:** o jogo novo começa na entrada do Inovale (Hall, térreo): `Orvalho.ambientes.inicial = 'hall-inovale'`. O "Continuar" segue restaurando o último ambiente salvo.
+- **Personagens da equipe** (versão demonstrativa), no mesmo kit do avatar e sem pretensão de retrato:
+  - Hall: Carise e Angelo no palco, Karen fotografando, Seu Deitos andando de planta em planta e Ricardo Antonello;
+  - 1º andar: Mircon no servidor, Jéssica no podcast, Escritório de Projetos (Nicolas, Taynara, Tânia P., Maurício, Tânia N., além de Dagliê e Danimara) e Incubadora (Charles, Maria O., Christhofer);
+  - Lab IA: Juan, Kalil e Calléu (`LAB.npcs`, importados girados pelo 3º andar).
+- **`src/mundo/npcs.js`:** o Avatar Kit não muda. Os complementos são peças presas ao boneco:
+  - `extras`: `oculos-grau`, `cabelo` (com `topete`), `barba`, `blazer`, `mochila`, `camera`, `tatuagens`;
+  - `pose` (só braços): `digitando`, `fotografando`, `apresentando`, `conversando`, `observando`;
+  - `escala`, para a altura;
+  - `rota` com paradas, calculada do tempo do mundo (o mesmo instante dá sempre o mesmo quadro, o que serve à gravação do vídeo).
+- **Sem colisão:** os NPCs não têm colisão própria. Os de pé ficam fora dos caminhos principais, e a rota do Seu Deitos foi conferida contra os colisores.
+
+## 07/12/2026 · Refinamento dos personagens e correções arquitetônicas, v2 (Claude)
+
+- **Porta de entrada funcional:** as duas folhas de vidro temperado da fachada (`portasAnimadas` `entrada-esq`/`entrada-dir`, `temperado: true`) abrem quando o boneco chega a 2,15 m, esperam e fecham. A folha fechada colide, e o vão só fica livre com ela aberta. O jogo novo começa do lado de fora, sob a marquise (`entrada` z −2,7). O anexo externo vai até z −4,6.
+- **Fachada:** o trecho opaco x 16,6–24,0, à esquerda da porta para quem está dentro, virou vidro igual ao resto da fachada, a pedido do responsável. A planta (`gerar-planta-v2.py`) foi atualizada junto.
+- **Sentados:** regra única em `npcs.js`, com o boneco 0,085 m à frente do centro da cadeira, assento a 0,42 m e leve inclinação. As mesas compartilhadas ganharam folga de ≥ 0,37 m até a cadeira, e os notebooks e monitores ficam voltados para quem senta.
+- **Personagens:**
+  - **Hall:**
+    - Sr. Deitos: antes "Seu Deitos". Boné com aba para a frente, barba branca; cuida das plantas nas paradas.
+    - Ângelo: cabelo preto penteado para trás, o mais alto.
+    - Karen: rosto livre. Câmera segura com as duas mãos, que sobe até o rosto, com flash só no disparo.
+  - **1º andar:**
+    - Mircon e Jéssica: blazer com gola, lapelas e mangas.
+    - Nicolas: na mesa principal, de frente para ela, mais robusto, com tatuagens nos braços.
+    - Taynara: na mesa da direita, laço água.
+    - Tânia Patslaf: na mesa da esquerda.
+    - Maurício e Tânia Nodari: na mesa administrativa, de óculos.
+    - Christopher: cabelo para trás, óculos, notebook com as mãos no teclado.
+  - **Lab:**
+    - Kalil: ruivo de óculos, na cadeira 1.
+    - Juan: preto, na outra estação.
+    - Calléu: azul.
+    - Ricardo Antonello: saiu do Hall para um canto do Lab. Óculos escuros retangulares, topete, cabelo preto com fios grisalhos e mochila.
+- **Patrocinadores:** a faixa do guarda-corpo do 1º andar, junto à escada (`patrocinadores-laje`), e o vidro do ACIOC HUB (`acioc-vidro`) foram redesenhados a partir das fotos. Textos ilegíveis viraram linhas cinzas, e nenhuma marca foi acrescentada por suposição.
+- **Cadeiras do Lab:** mudaram de lugar para a nova distribuição. As larguras de corredor medidas na v3 do 3º andar precisam ser reconferidas no próximo `npm run teste:tudo`.
+- **Vídeo institucional v2:** gravado fora do repositório (`Orvalho-demo/v2`). A trilha local (`*.mp3`, `*.wav` e afins) entrou no `.gitignore`. O `_debug()` do jogo passou a expor `inter`, usado só pela gravação.
+
 ## 07/12/2026 · 2º andar: recepção e circulação (Claude)
 
 - **Escopo restrito por privacidade (pedido do responsável):** só a recepção e a circulação autorizadas. Nenhum interior de sala é modelado, nem genérico: diferente do 3º andar, onde as salas sem foto ganharam postos de trabalho simples.

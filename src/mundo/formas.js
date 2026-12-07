@@ -415,14 +415,60 @@
       x.fillStyle = '#2b2d31'; x.fillRect(206, 250, 26, 10); return tex(c);
     },
     /* vidro da frente do ACIOC Hub, voltado para o vazio do hall (X46, E15, E16) */
+    /* vidro do ACIOC Hub na borda da laje (X46), da esquerda para a direita de quem olha do hall: coluna com a Rede Catarinense
+       de Centros de Inovação, Santa Catarina e Badesc; trevo e "coworking ACIOC HUB"; faixa verde-limão com ACIOC e BRDE.
+       Textos pequenos ilegíveis na foto viram linhas cinza (nada é inventado). */
     'acioc-vidro': function(){
       var c = canvas(2048, 512), x = c.getContext('2d'); x.clearRect(0, 0, 2048, 512);
-      x.fillStyle = 'rgba(232,240,236,.32)'; x.fillRect(0, 0, 2048, 512);
-      x.fillStyle = 'rgba(196,224,40,.95)'; round(x, 1040, 400, 960, 70, 30); x.fill();
-      for (var i = 0; i < 5; i++) { x.fillStyle = 'rgba(255,255,255,.85)'; round(x, 1110 + i * 175, 414, 130, 42, 10); x.fill(); }
-      trevo(x, 1180, 200, 70);
-      txt(x, 'coworking', 1360, 120, '700 64px Figtree, Arial', '#7aa21a'); txt(x, 'ACIOC HUB', 1360, 235, '900 132px Figtree, Arial', '#2d5f2e');
-      for (i = 0; i < 4; i++) { x.fillStyle = 'rgba(70,90,80,.55)'; round(x, 120 + i * 200, 360, 160, 52, 10); x.fill(); }
+      x.fillStyle = 'rgba(232,240,236,.30)'; x.fillRect(0, 0, 2048, 512);
+      /* coluna da esquerda */
+      x.fillStyle = '#9cc63b'; for (var k = 0; k < 6; k++) { x.save(); x.translate(46, 44); x.rotate(k * Math.PI / 3); x.beginPath(); x.ellipse(0, -16, 7, 16, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+      [[86, 32], [86, 52]].forEach(function(q){ x.fillStyle = 'rgba(70,74,80,.7)'; x.fillRect(q[0], q[1] - 5, 190, 9); });
+      txt(x, 'INOVAÇÃO', 84, 92, '900 46px Figtree, Arial', '#2f3236');
+      x.fillStyle = '#d4202c'; x.fillRect(22, 150, 40, 22); x.fillRect(22, 190, 40, 22); x.fillStyle = '#f4f4f4'; x.fillRect(22, 172, 40, 18);
+      x.fillStyle = '#2f8a3e'; x.beginPath(); x.moveTo(22, 150); x.lineTo(52, 181); x.lineTo(22, 212); x.closePath(); x.fill();
+      txt(x, 'SANTA', 78, 160, '900 46px Figtree, Arial', '#2f3236'); txt(x, 'CATARINA', 78, 206, '900 46px Figtree, Arial', '#2f3236');
+      x.fillStyle = 'rgba(70,74,80,.6)'; x.fillRect(78, 236, 230, 7);
+      txt(x, 'Bade', 24, 318, '800 74px Figtree, Arial', '#7cc242'); txt(x, 'sc', 196, 318, '800 74px Figtree, Arial', '#d4202c');
+      /* trevo e nome do coworking */
+      trevo(x, 640, 170, 92);
+      txt(x, 'coworking', 840, 110, '700 66px Figtree, Arial', '#b7d335'); txt(x, 'ACIOC HUB', 836, 228, '900 136px Figtree, Arial', '#2d5a2e');
+      /* faixa verde-limão: ACIOC, um selo ilegível e BRDE */
+      x.fillStyle = 'rgba(205,230,40,.96)'; round(x, 600, 360, 1420, 130, 36); x.fill();
+      txt(x, 'ACIOC', 690, 425, '800 52px Figtree, Arial', '#2b4a26'); x.strokeStyle = '#2b4a26'; x.lineWidth = 5; x.strokeRect(868, 402, 44, 44); x.strokeRect(880, 414, 20, 20);
+      x.fillStyle = 'rgba(43,74,38,.6)'; x.beginPath(); x.arc(1110, 410, 16, 0, Math.PI * 2); x.fill(); x.fillRect(1140, 398, 130, 8); x.fillRect(1140, 418, 110, 8); x.fillRect(1140, 438, 120, 8);
+      txt(x, 'BRDE', 1500, 425, '800 52px Figtree, Arial', '#2b4a26');
+      x.fillStyle = '#2b4a26'; x.save(); x.translate(1665, 425); x.rotate(Math.PI / 4); x.fillRect(-18, -18, 36, 36); x.restore();
+      x.fillStyle = 'rgba(43,74,38,.6)'; x.fillRect(1710, 400, 170, 8); x.fillRect(1710, 420, 150, 8); x.fillRect(1710, 440, 160, 8);
+      return tex(c);
+    },
+    /* faixa de patrocinadores na borda da laje do 1º andar, junto à chegada da escada (H06, H13). Da esquerda para a direita
+       de quem olha do hall: GRUPO PEGORARO (com o site acima), DEXCON, Dom Fiorelo (com "SC PR MT RS" acima) e STRIK.
+       O que não se lê na foto (texto pequeno sobre a DEXCON, o segundo endereço) fica como linha cinza. */
+    'patrocinadores-laje': function(){
+      var c = canvas(2048, 340), x = c.getContext('2d'); x.clearRect(0, 0, 2048, 340);
+      /* GRUPO PEGORARO */
+      x.fillStyle = '#d8212b'; round(x, 40, 196, 430, 108, 8); x.fill();
+      x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(66, 286); x.lineTo(84, 214); x.lineTo(120, 214); x.lineTo(104, 286); x.closePath(); x.fill();
+      txt(x, 'GRUPO', 132, 226, 'italic 800 30px Figtree, Arial', '#ffffff'); txt(x, 'PEGORARO', 128, 268, 'italic 900 64px Figtree, Arial', '#ffffff');
+      x.fillStyle = '#d8212b'; round(x, 150, 78, 26, 26, 5); x.fill(); txt(x, 'grupopegoraro.com.br', 186, 92, '600 30px Figtree, Arial', '#3a3c40');
+      /* DEXCON */
+      x.fillStyle = '#ffffff'; round(x, 560, 170, 380, 120, 10); x.fill(); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 3; x.stroke();
+      x.fillStyle = 'rgba(70,74,80,.55)'; x.fillRect(590, 186, 200, 9);
+      txt(x, 'DEXCON', 588, 240, 'italic 900 70px Figtree, Arial', '#d8212b');
+      x.fillStyle = '#3aa64a'; round(x, 880, 190, 30, 82, 8); x.fill(); x.fillStyle = 'rgba(70,74,80,.45)'; x.fillRect(590, 272, 280, 7);
+      x.fillStyle = '#d8212b'; round(x, 600, 70, 26, 26, 5); x.fill(); x.fillStyle = 'rgba(70,74,80,.55)'; x.fillRect(636, 78, 200, 10);
+      /* Dom Fiorelo */
+      x.save(); x.translate(1210, 210); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(0, 0, 186, 112, -0.08, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#c51f30'; x.beginPath(); x.ellipse(0, 0, 176, 102, -0.08, 0, Math.PI * 2); x.fill();
+      x.rotate(-0.12); txt(x, 'Dom', -20, -34, 'italic 700 62px Georgia, "Times New Roman", serif', '#ffffff', 'center'); txt(x, 'Fiorelo', 0, 34, 'italic 700 74px Georgia, "Times New Roman", serif', '#ffffff', 'center'); x.restore();
+      txt(x, 'SC   PR   MT   RS', 1140, 40, '800 34px Figtree, Arial', '#3a3c40');
+      /* STRIK */
+      x.save(); x.translate(1720, 150); x.rotate(-0.16);
+      x.fillStyle = '#d8212b'; x.beginPath(); x.moveTo(-180, 70); x.quadraticCurveTo(0, 30, 190, 40); x.lineTo(186, 78); x.quadraticCurveTo(0, 66, -176, 104); x.closePath(); x.fill();
+      x.font = 'italic 900 118px Figtree, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+      x.lineWidth = 18; x.strokeStyle = '#14161a'; x.strokeText('STRIK', 0, -10); x.fillStyle = '#ffffff'; x.fillText('STRIK', 0, -10);
+      x.restore();
       return tex(c);
     },
     /* parede escura logo atrás da porta do ACIOC Hub, com TV (E12, E13, E14) */

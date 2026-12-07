@@ -91,6 +91,77 @@ function chromiumPath() {
     await page.waitForTimeout(900);
     estado = await page.evaluate(() => ({ corpo: localStorage.getItem('orvalho-avatar-corpo'), raio: Orvalho.jogo._debug().raio, ambiente: Orvalho.jogo._debug().amb.def.id }));
     ok(estado.corpo === 'esguio' && estado.raio < raioGota && estado.ambiente === 'terceiro-andar', 'Continuar restaura avatar e ambiente da exploração (3º andar, onde fica o Lab)');
+
+    /* ---------- vestiário completo: todas as abas, todas as opções, prévia 3D, aleatório, salvar ---------- */
+    const errosAntes = erros.length;
+    await page.keyboard.press('KeyP');
+    await page.waitForSelector('#provador:not([hidden])');
+    const listas = await page.evaluate(() => { const P = Orvalho.paleta; return { olhos: Object.keys(P.EYES), corpo: Object.keys(P.BODIES), bracos: Object.keys(P.ARMS), cores: Object.keys(P.PRESETS), acess: Object.keys(P.ACC) }; });
+    const painel = () => page.evaluate(() => { const p = document.getElementById('prov-pane'); return { titulo: (p.querySelector('h2') || {}).textContent, opts: [...p.querySelectorAll('.opt[data-v]')].map(o => ({ v: o.dataset.v, thumb: !!o.querySelector('svg.thumb'), nome: o.textContent.trim() })), cores: p.querySelectorAll('.color-opt[data-v]').length, coresAcc: p.querySelectorAll('[data-acc-color]').length, bracos: p.querySelectorAll('[data-arms]').length }; });
+    const escolhido = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(o => o.getAttribute('aria-checked') === 'true').map(o => o.dataset.v || o.dataset.arms || o.dataset.accColor), sel);
+    const titulos = { olhos: 'Olhos', corpo: 'Corpo', cores: 'Cores', acess: 'Acessórios' };
+    for (const cat of ['olhos', 'corpo', 'cores', 'acess']) {
+      await page.click('#cat-' + cat); await page.waitForTimeout(120);
+      const pn = await painel();
+      ok(pn.titulo === titulos[cat], `aba ${titulos[cat]} abre (${pn.titulo || 'sem título'})`);
+      if (cat === 'cores') ok(pn.cores === listas.cores.length && pn.coresAcc === listas.cores.length, `Cores: ${pn.cores} cores do boneco e ${pn.coresAcc} do acessório`);
+      else {
+        const esperado = cat === 'acess' ? listas.acess : listas[cat];
+        ok(pn.opts.length === esperado.length && pn.opts.every(o => o.thumb && o.nome), `${titulos[cat]}: ${pn.opts.length}/${esperado.length} opções, todas com miniatura e nome`);
+      }
+    }
+    /* cada acessório: marca a opção, atualiza a prévia 3D e não gera erro */
+    await page.click('#cat-acess');
+    let acessOk = 0;
+    for (const v of listas.acess) {
+      await page.click(`#prov-pane .opt[data-v="${v}"]`); await page.waitForTimeout(60);
+      const marc = await escolhido('#prov-pane .opt[data-v]');
+      if (marc.length === 1 && marc[0] === v && erros.length === errosAntes) acessOk++; else console.log('    acessório com problema:', v, marc, erros.slice(errosAntes));
+    }
+    ok(acessOk === listas.acess.length, `todos os ${listas.acess.length} acessórios selecionáveis (incluindo a Tiara), prévia sem erros`);
+    /* olhos (com o Piscar), corpos e braços */
+    await page.click('#cat-olhos');
+    for (const v of listas.olhos) await page.click(`#prov-pane .opt[data-v="${v}"]`);
+    await page.click('#prov-pane .switch-row'); await page.click('#prov-pane .switch-row');
+    ok((await escolhido('#prov-pane .opt[data-v]'))[0] === listas.olhos[listas.olhos.length - 1], 'Olhos: todas as opções e o Piscar respondem');
+    await page.click('#cat-corpo');
+    for (const v of listas.corpo) await page.click(`#prov-pane .opt[data-v="${v}"]`);
+    for (const v of listas.bracos) await page.click(`#prov-pane [data-arms="${v}"]`);
+    ok((await escolhido('#prov-pane [data-arms]'))[0] === listas.bracos[listas.bracos.length - 1], 'Corpo: todos os corpos e braços respondem');
+    /* aba Interface (Fundo e Mouse) e volta ao Provador na última categoria */
+    await page.click('.prov-tab [data-mode="ui"]');
+    for (const cat of ['fundo', 'mouse']) {
+      await page.click('#cat-' + cat);
+      const n = await page.evaluate(() => document.querySelectorAll('#prov-pane [data-ui]').length);
+      const prim = await page.getAttribute('#prov-pane [data-ui]:last-child', 'data-v'); await page.click(`#prov-pane [data-v="${prim}"]`);
+      ok(n > 0 && (await escolhido('#prov-pane [data-ui]'))[0] === prim, `Interface › ${cat === 'fundo' ? 'Fundo' : 'Mouse'}: ${n} opções, escolha marcada`);
+    }
+    await page.click('.prov-tab [data-mode="prov"]');
+    ok((await painel()).titulo === 'Corpo', 'voltar à aba Provador reabre a última categoria');
+    /* Aleatório na aba Acessórios (sorteia qualquer acessório, inclusive a Tiara), girar, acenar e centralizar */
+    await page.click('#cat-acess');
+    let randOk = 0;
+    for (let i = 0; i < 25; i++) { await page.click('#prov-rand'); const pn = await painel(); if (pn.titulo === 'Acessórios' && pn.opts.length === listas.acess.length) randOk++; }
+    ok(randOk === 25 && erros.length === errosAntes, 'Aleatório (25 vezes) mantém a aba Acessórios inteira e sem erros');
+    await page.fill('#prov-spin', '90'); await page.dispatchEvent('#prov-spin', 'input');
+    await page.click('#prov-wave'); await page.click('#prov-reset');
+    ok((await page.inputValue('#prov-spin')) === '0', 'girar, acenar e centralizar o boneco funcionam');
+    /* salva a Tiara com uma cor de acessório e confere ao reabrir */
+    await page.click('#prov-pane .opt[data-v="tiara"]');
+    await page.click('#cat-cores');
+    const corAcc = listas.cores[2]; await page.click(`#prov-pane [data-acc-color="${corAcc}"]`);
+    await page.click('#prov-save');
+    await page.waitForSelector('#provador', { state: 'hidden' });
+    estado = await page.evaluate(() => ({ acc: localStorage.getItem('orvalho-avatar-acessorio'), cor: localStorage.getItem('orvalho-avatar-acessorio-cor') }));
+    ok(estado.acc === 'tiara' && estado.cor === corAcc, `Tiara e a cor ${corAcc} são salvas`);
+    await page.keyboard.press('KeyP');
+    await page.waitForSelector('#provador:not([hidden])');
+    await page.click('#cat-acess');
+    ok(JSON.stringify(await escolhido('#prov-pane .opt[data-v]')) === '["tiara"]', 'ao reabrir, a aba Acessórios mostra a Tiara escolhida');
+    await page.click('#prov-cancel');
+    await page.waitForSelector('#provador', { state: 'hidden' });
+    ok(erros.length === errosAntes, 'vestiário inteiro sem erros no console');
+
     ok(erros.length === 0, erros.length ? `console contém erros: ${erros.join(' | ')}` : 'console sem erros');
 
     const relatorio = { data: new Date().toISOString(), falhas, erros, estadoFinal: estado };
