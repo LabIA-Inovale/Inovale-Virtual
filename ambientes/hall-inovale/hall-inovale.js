@@ -478,13 +478,13 @@
       /* 1º andar: Mircon no servidor e Jéssica no estúdio de podcast, de blazer */
       { nome:'Mircon', x:33.35, y:4.2, z:18.75, rot:2.5, cor:'gelo', olhos:'capsula', acessorio:'gravata', corAcessorio:'fogo', extras:[{ tipo:'blazer', cor:'#232a3d', lapela:'#1a2030' }], pose:'apresentando' },     // apresenta o equipamento, de costas para o armário
       { nome:'Jéssica', x:39.9, y:4.2, z:18.75, rot:PI, cor:'rosa-claro', olhos:'feliz', extras:[{ tipo:'blazer', cor:'#4a2340', lapela:'#3a1a32' }], pose:'apresentando' },   // em pé, na cabeceira da mesa, de frente para o vidro
-      /* Escritório de Projetos: Taynara à direita e Tânia Patslaf à esquerda de quem entra.
+      /* Escritório de Projetos: Taynara à direita e Tânia P. à esquerda de quem entra.
          Na mesa compartilhada, Nicolas ocupa a cadeira ao lado de Maurício. */
       { nome:'Taynara', x:42.85, y:4.2, z:17.6, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'laco', corAcessorio:'agua', sentada:true, pose:'digitando', teclado:[42.22, 17.57] },
-      { nome:'Tânia Patslaf', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38] },
+      { nome:'Tânia P.', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38] },
       { nome:'Maurício', x:47.4, y:4.2, z:16.93, rot:0, cor:'folha', olhos:'bolinha', extras:['oculos-grau'], sentada:true, pose:'conversando-mesa', teclado:[47.42, 17.48], alturaMesa:0.78, olhar:[46.4, 5.5, 18.85] },
       { nome:'Nicolas', x:48.4, y:4.2, z:16.93, rot:0, cor:'magenta', olhos:'brilho', robusto:true, extras:[{ tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }], sentada:true, avanco:0.11, pose:'conversando-mesa', teclado:[48.4, 17.48], alturaMesa:0.78 },
-      { nome:'Tânia Nodari', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
+      { nome:'Tânia N.', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
       /* Incubadora: Charles e Maria O. na ilha de trabalho, Christopher na mesa branca, cada um no seu equipamento */
       { nome:'Charles', x:49.8, y:4.2, z:9.72, rot:PI, cor:'laranja', olhos:'capsula', sentada:true, pose:'digitando', teclado:[49.79, 9.15] },
       { nome:'Maria O.', x:49.0, y:4.2, z:7.48, rot:0, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'violeta', sentada:true, pose:'digitando', teclado:[49.0, 8.02] },
