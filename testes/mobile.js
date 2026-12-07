@@ -437,6 +437,38 @@ async function colocar(page, x, z, ax, az, y){
         await p.waitForFunction(() => Orvalho.jogo.ambienteAtual() === 'terceiro-andar' && !Orvalho.elevador.aberto(), null, { timeout: 20000 }).catch(() => {});
         await espera(800);
         ok(await p.evaluate(() => Orvalho.jogo.ambienteAtual() === 'terceiro-andar' && !Orvalho.toque.estado().bloqueado), 'viagem ao 3º andar pelo toque; controles voltam na chegada');
+        /* 2º andar (07/12/2026): ida pelo toque, joystick na recepção, interação com a SANCON pelo botão, porta trancada e volta */
+        await p.evaluate(() => { const d = Orvalho.jogo._debug(), pa = d.amb.def.elevador.paradas[0].chegada; Object.assign(d.st, { x: pa.x, y: 0, z: pa.z, vx: 0, vz: 0, rumo: Math.PI }); Orvalho.jogo.usarElevador(); });
+        await p.waitForSelector('.elevador-ui:not([hidden])'); await espera(400);
+        const b2 = await centro(p, '.elevador-andares button[data-piso="2"]'), b2ok = await p.evaluate(() => !document.querySelector('.elevador-andares button[data-piso="2"]').disabled);
+        await D.tocar(b2.x, b2.y);
+        await p.waitForFunction(() => Orvalho.jogo.ambienteAtual() === 'segundo-andar' && !Orvalho.elevador.aberto(), null, { timeout: 20000 }).catch(() => {});
+        await espera(900);
+        const s2 = await estado(p);
+        ok(b2ok && s2.amb === 'segundo-andar' && !(await p.evaluate(() => Orvalho.toque.estado().bloqueado)) && Math.hypot(s2.x - 4.45, s2.z - 3.25) < 0.3, `2º andar: botão liberado, viagem pelo toque e chegada diante do elevador (${s2.x.toFixed(2)}, ${s2.z.toFixed(2)})`);
+        if (corpo === 'jujuba') await p.screenshot({ path: path.join(SAIDA, 'jogo-segundo-andar.png') });
+        await p.evaluate(() => { const d = Orvalho.jogo._debug(); d.cam.yaw = Math.PI / 4; });   // frente da câmera (−sen, −cos) = (−0,7; −0,7): para a recepção
+        await espera(300); await D.por(1, base.x, base.y); await D.mover(1, base.x, base.y - R * 1.2, 3); await espera(1300); await D.tirar(1); await espera(300);
+        const s3 = await estado(p), pub = await p.evaluate(s => Orvalho.jogo._debug().amb.limites.dentroDaSala(s.x, s.z), s3);
+        ok(Math.hypot(s3.x - s2.x, s3.z - s2.z) > 0.8 && pub, `2º andar: o joystick anda pela recepção (${Math.hypot(s3.x - s2.x, s3.z - s2.z).toFixed(2)} m) e o boneco segue na área pública`);
+        await p.evaluate(() => { const d = Orvalho.jogo._debug(), st = d.st; Object.assign(st, { x: 4.2, z: 2.45, y: 0, vx: 0, vz: 0 }); st.rumo = Math.atan2(5.1 - st.x, 2.25 - st.z); d.cam.yaw = st.rumo + Math.PI; });
+        await espera(500);
+        const bs = await p.evaluate(() => { const b = document.getElementById('toque-interagir'); return { vis: !b.hidden, txt: b.textContent.trim() }; });
+        if (bs.vis) { const c3 = await centro(p, '#toque-interagir'); await D.tocar(c3.x, c3.y); await espera(400); }
+        const ps = await p.evaluate(() => ({ aberto: Orvalho.jogo.painelAberto(), t: document.getElementById('painel-t').textContent }));
+        ok(bs.vis && bs.txt === 'SANCON' && ps.aberto && ps.t === 'SANCON', `2º andar: botão "${bs.txt}" abre o painel "${ps.t}"`);
+        if (ps.aberto) { const x = await centro(p, '#painel-x'); await D.tocar(x.x, x.y); await espera(300); }
+        /* joystick contra a porta de vidro trancada da SANCON: não passa */
+        await p.evaluate(() => { const d = Orvalho.jogo._debug(), st = d.st; Object.assign(st, { x: 4.35, z: 2.25, y: 0, vx: 0, vz: 0 }); d.cam.yaw = -Math.PI / 2; });
+        await espera(300); await D.por(1, base.x, base.y); await D.mover(1, base.x, base.y - R * 1.2, 3); await espera(1400); await D.tirar(1); await espera(300);
+        const s4 = await estado(p);
+        ok(s4.x <= 5.15 - 0.2 && s4.amb === 'segundo-andar', `2º andar: a porta trancada da SANCON segura o boneco (x = ${s4.x.toFixed(2)}, vidro em 5,15)`);
+        await p.evaluate(() => { const d = Orvalho.jogo._debug(), pa = d.amb.def.elevador.paradas[0].chegada; Object.assign(d.st, { x: pa.x, y: 0, z: pa.z, vx: 0, vz: 0 }); Orvalho.jogo.usarElevador(); });
+        await p.waitForSelector('.elevador-ui:not([hidden])'); await espera(400);
+        const b3b = await centro(p, '.elevador-andares button[data-piso="3"]'); await D.tocar(b3b.x, b3b.y);
+        await p.waitForFunction(() => Orvalho.jogo.ambienteAtual() === 'terceiro-andar' && !Orvalho.elevador.aberto(), null, { timeout: 20000 }).catch(() => {});
+        await espera(800);
+        ok(await p.evaluate(() => Orvalho.jogo.ambienteAtual() === 'terceiro-andar' && !Orvalho.toque.estado().bloqueado), 'do 2º andar de volta ao 3º pelo toque');
       } else ok(false, 'interativo do elevador não encontrado no Hall');
 
       /* girar o aparelho no meio do jogo */

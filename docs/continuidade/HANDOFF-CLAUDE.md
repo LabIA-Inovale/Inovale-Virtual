@@ -1,5 +1,10 @@
 # Handoff para o Claude
 
+> **Atualização de 07/12/2026 (Claude), 2º andar:**
+> - o 2º andar é o ambiente `segundo-andar` (`ambientes/segundo-andar/`), **só recepção e circulação** por restrição de privacidade;
+> - o elevador liga os quatro pavimentos;
+> - leia `EXPANSAO-SEGUNDO-ANDAR.md` antes de mexer no 2º andar ou no elevador; análise e planta em `docs/segundo-andar/`.
+
 > **Atualização de 25/11/2026 (Claude), 3º andar:**
 > - o 3º andar (ático) é um ambiente explorável (`ambientes/terceiro-andar/`) e o Lab IA virou uma sala dele;
 > - o elevador troca de ambiente entre o Hall e o 3º andar;

@@ -97,7 +97,8 @@ O guarda-corpo visual é derivado das bordas do mezanino. A abertura da escada �
   - `jogo.abrirElevador` acha a parada atual pela cota;
   - se o destino está no mesmo ambiente, só muda a cota;
   - se está em outro, chama `irPara(id, chegada, aoChegar)`, que troca de ambiente com o véu e abre as portas no destino;
-  - os andares do painel ficam em `O.elevador.andares`.
+  - os andares do painel ficam em `O.elevador.andares`;
+  - `def.elevador.camChegada` (opcional, `{ yaw, pitch, dist }`): enquadramento da câmera ao chegar de elevador naquele ambiente; sem ele, vale o padrão (`CAM_ELEV` em `jogo.js`). O 2º andar usa o lado oeste.
 - **Entrada e saves:** `Orvalho.ambientes.inicial` define onde o jogo começa; `Orvalho.ambientes.migracoes[id](save)` converte saves de um ambiente que mudou de lugar (o Lab avulso → Lab do 3º andar).
 - **Recursos opcionais de `sala.js`** (o Hall e o Lab não precisam deles):
   - `pilares[].cor` e `pilares[].fora` (pilar externo, sem colisão);

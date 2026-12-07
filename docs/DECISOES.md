@@ -117,6 +117,18 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
 - O vidro fixo nunca cobre o vão de uma porta que abre.
 - Os interiores da sala de reuniões com servidor e do estúdio de podcast seguem a descrição do usuário. Os painéis de interação são demonstrativos e não têm especificações técnicas.
 
+## 07/12/2026 · 2º andar: recepção e circulação (Claude)
+
+- **Escopo restrito por privacidade (pedido do responsável):** só a recepção e a circulação autorizadas. Nenhum interior de sala é modelado, nem genérico: diferente do 3º andar, onde as salas sem foto ganharam postos de trabalho simples.
+- **Portas das salas:** todas `trancada` e sólidas. As áreas privadas ficam em `fechadas` (fora da navegação) e sem móveis. O teste confere que a câmera não entra nelas.
+- **Vidros:** onde dariam para dentro de uma sala (escritório aberto, frente da 204), ficam jateados de alto a baixo, com parede neutra atrás. Na SANCON, o vidro tem a película só na faixa baixa, como no real, e mostra um hall vazio e a parede com o letreiro, que é a parte visível da recepção. A porta de vidro da 204 mostra só a parede com a marca, logo atrás dela.
+- **Marcas:** SANCON e Pronnus Tecnologia, desenhadas em código com o que a sinalização legível mostra. O selo de certificação do banner foi omitido; textos pequenos viraram linhas cinzas.
+- **Revisão de 07/12/2026 (tarde):** na auditoria final, as marcas de dentro das salas chegaram a ser retiradas e todos os vidros, jateados de alto a baixo. O responsável pediu para voltar atrás: as marcas e o hall vazio da SANCON voltaram como estavam. Continuam valendo as portas trancadas, as áreas privadas fora da navegação e da câmera e a ausência de móveis dentro das salas.
+- **Núcleo:** o mesmo do 3º andar (PDF), conferido nas fotos. As portas das escadas ficam trancadas, como no 3º andar.
+- **Um ambiente por andar:** `segundo-andar`, com piso em y = 0 e cota estimada +8,4 m. Coordenadas da planta convertidas por `X()`/`Z()` (ambiente = planta − (9,85; 9,9)).
+- **Câmera de chegada do elevador por andar** (`def.elevador.camChegada`). O enquadramento padrão (lado leste) daria no vidro da SANCON. Os outros andares não mudam.
+- **Cobertura nos testes:** antecâmaras atrás de portas trancadas de propósito podem ser listadas em `semAcesso` e ficam fora da conta dos 99%. Num andar pequeno elas pesavam 2%.
+
 ## 25/11/2026 · 3º andar e Lab IA integrado (Claude)
 
 - **Um ambiente por andar:** o 3º andar é um ambiente próprio, ligado ao Hall pelo elevador, que troca de ambiente durante a viagem (guia do VR: carregar por andar). Dentro dele o piso fica em y = 0; a cota real estimada é +12,6 m.

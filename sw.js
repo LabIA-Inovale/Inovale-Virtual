@@ -23,6 +23,7 @@ var ARQUIVOS = [
   'ambientes/lab-ia/lab-ia.js', 'ambientes/lab-ia/conteudo.js',
   'ambientes/hall-inovale/moveis-hall.js', 'ambientes/hall-inovale/hall-inovale.js', 'ambientes/hall-inovale/conteudo.js',
   'ambientes/terceiro-andar/moveis-terceiro.js', 'ambientes/terceiro-andar/terceiro-andar.js', 'ambientes/terceiro-andar/conteudo.js',
+  'ambientes/segundo-andar/moveis-segundo.js', 'ambientes/segundo-andar/segundo-andar.js', 'ambientes/segundo-andar/conteudo.js',
   'src/mobile/toque.js', 'src/mobile/desempenho.js', 'src/mobile/instalacao.js',
   'src/app.js',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'

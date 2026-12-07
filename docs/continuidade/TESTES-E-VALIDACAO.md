@@ -43,7 +43,7 @@ Além dos testes anteriores, o Hall passa a validar:
 - persistência e restauração de `y`;
 - descida ao térreo;
 - elevador térreo ↔ primeiro andar mantendo aparência e ambiente;
-- 2º pavimento indisponível no seletor (o 3º passou a funcionar em 25/11/2026);
+- seletor do elevador com só o andar atual bloqueado (o 3º passou a funcionar em 25/11/2026; o 2º, em 07/12/2026);
 - ACIOC Hub, Incubadora e Administrativo com piso/folga navegáveis;
 - cadastro dos NPCs Keila, Dagliê e Danimara;
 - quatro empresas confirmadas na Incubadora;
@@ -266,3 +266,18 @@ Medições em emulação (GPU do computador, CPU 4× mais lenta), informativas:
 - **Sob carga (CPU 20×, ~25 quadros/s):** o ajuste baixou a resolução de 2 para 1,5 sem mudar a cena.
 
 Os quadros/s de um Android real ainda precisam ser medidos no aparelho.
+
+## 2º andar: recepção e circulação (07/12/2026)
+
+- **Cenário novo:** `node testes/navegacao.js --ambiente=segundo-andar`. Roda nos três corpos com `npm run teste:segundo` e também faz parte de `npm run teste:tudo`. Descrição completa em `EXPANSAO-SEGUNDO-ANDAR.md` ("Testes").
+- **Privacidade, verificada pelo teste:**
+  - portas trancadas e sólidas;
+  - vidros que não se atravessam;
+  - áreas privadas sem piso nem caminho;
+  - câmera fora das salas;
+  - nenhum móvel dentro delas.
+- **Memória:** as contagens de geometrias e texturas do renderizador são iguais depois de 2 → 3 → 2 → 1 → 2 andares.
+- **Alterações em testes existentes:**
+  - o seletor do elevador agora tem **1** botão desabilitado (só o andar atual), em `navegacao.js` (Hall e 3º andar) e em `primeiro-andar.js`;
+  - o título do painel do elevador é "Térreo, 1º, 2º e 3º andar";
+  - `__cobertura` aceita `semAcesso`, a lista de retângulos atrás de portas trancadas que ficam fora da conta.

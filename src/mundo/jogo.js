@@ -302,6 +302,8 @@
      1º andar estão no Hall (mesmo ambiente, muda só a cota); o 3º andar é outro ambiente: troca durante a viagem. */
   var travado = false, fecharPortas = 0;
   var CAM_ELEV = { yaw: Math.PI / 2 + 0.45, pitch: 0.18, dist: 3.2 };   // de lado, ao longo do corredor: vê o boneco e as portas
+  /* cada ambiente pode trocar esse enquadramento (def.elevador.camChegada): no 2º andar o lado padrão dá no vidro da SANCON */
+  function camElev(def){ return (def && def.elevador && def.elevador.camChegada) || CAM_ELEV; }
   function paradaDe(def, piso){ var e = def && def.elevador; return e ? (e.paradas || []).filter(function(p){ return p.piso === piso; })[0] : null; }
   function ambienteDoPiso(piso){ var ids = Object.keys(O.ambientes.lista); for (var i = 0; i < ids.length; i++) if (paradaDe(O.ambientes.lista[ids[i]], piso)) return ids[i]; return null; }
   function chegadaElevador(def, pa){ return pa.chegada || { x: def.elevador.x, y: pa.y, z: pa.z - 1.3, rumo: Math.PI }; }
@@ -324,14 +326,14 @@
       mover: function(piso){
         var pa = paradaDe(amb.def, piso);
         if (pa) {   // mesmo ambiente: só muda a cota
-          posicionar(chegadaElevador(amb.def, pa), null); cam3.restaurar(CAM_ELEV);
+          posicionar(chegadaElevador(amb.def, pa), null); cam3.restaurar(camElev(amb.def));
           player.update(t, 0); cam3.atualizar(st, 0, amb.colisao, amb.limites); salvar();
           return;
         }
         var id = ambienteDoPiso(piso); if (!id) return;
         var def = O.ambientes.lista[id];
         irPara(id, chegadaElevador(def, paradaDe(def, piso)), function(){
-          cam3.restaurar(CAM_ELEV); cam3.atualizar(st, 0, amb.colisao, amb.limites);
+          cam3.restaurar(camElev(amb.def)); cam3.atualizar(st, 0, amb.colisao, amb.limites);
           if (amb.elevador) amb.elevador.porta(piso, true);   // no destino, as portas abrem com o boneco já na frente
           agendarFecharElevador(piso);
         });

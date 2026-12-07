@@ -1,13 +1,14 @@
 /* Elevador do prédio: portas que abrem de verdade, cabine visível e seleção de pavimento.
-   Térreo, 1º e 3º andar estão habilitados (o 2º ainda não foi modelado). Térreo e 1º ficam no mesmo ambiente (Hall);
-   o 3º andar é outro ambiente: o jogo troca de ambiente durante a viagem (ver jogo.js, abrirElevador).
+   Os quatro pavimentos estão habilitados. Térreo e 1º ficam no mesmo ambiente (Hall); o 2º andar (só recepção e
+   circulação, desde 07/12/2026) e o 3º são ambientes próprios: o jogo troca de ambiente durante a viagem (ver jogo.js,
+   abrirElevador).
    criar3D(cfg, ctx): monta folhas e cabine em cada parada (cfg.paradas) e devolve { porta(piso, aberta), atualizar(dt) }.
    abrir(atual, h): painel; h = { portas(piso, aberta), mover(piso), fim() } — a cena continua desenhando por trás. */
 (function(O){
   var camada, estado, botoes, visor, aberto = false, timers = [];
   /* andares do painel: piso, sigla do visor, nome e se já existe no jogo */
   var ANDARES = [{ piso: 0, sigla: 'T', nome: 'Térreo', ok: true }, { piso: 1, sigla: '1', nome: '1º andar', ok: true },
-                 { piso: 2, sigla: '2', nome: '2º andar', ok: false }, { piso: 3, sigla: '3', nome: '3º andar', ok: true }];
+                 { piso: 2, sigla: '2', nome: '2º andar', ok: true }, { piso: 3, sigla: '3', nome: '3º andar', ok: true }];
   function andar(p){ return ANDARES.filter(function(a){ return a.piso === p; })[0] || ANDARES[0]; }
 
   O.elevador = {
@@ -95,7 +96,7 @@
       '<p class="kicker">Elevador</p><h2 id="elevador-titulo">Escolha o andar</h2>' +
       '<p class="elevador-estado" aria-live="polite">Portas abertas.</p><div class="elevador-andares">' +
       ANDARES.map(function(a){ return '<button type="button" data-piso="' + a.piso + '"' + (a.ok ? '' : ' disabled') + '><b>' + a.sigla + '</b><span>' + (a.ok ? a.nome : 'Indisponível') + '</span></button>'; }).join('') +
-      '</div><p class="elevador-nota">O 2º andar ainda não está disponível nesta versão.</p></section>';
+      '</div><p class="elevador-nota">No 2º andar, só a recepção e a circulação podem ser visitadas.</p></section>';
     document.getElementById('jogo').appendChild(camada);
     estado = camada.querySelector('.elevador-estado'); botoes = camada.querySelectorAll('[data-piso]'); visor = camada.querySelector('.elevador-visor');
   }

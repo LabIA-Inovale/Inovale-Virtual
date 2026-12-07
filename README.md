@@ -2,7 +2,9 @@
 
 Experiência 3D no navegador, em estilo Frutiger Aero: o visitante personaliza o próprio bonequinho de vidro-gelatina (o provador do Orvalho) e explora, em terceira pessoa, o **Laboratório de Inteligência Artificial** e o **Hall do Polo Inovale**. O Hall inclui cafeteria Pin, Nexo, banheiros corrigidos, escada principal e o 1º andar refeito pelas fotos: ACIOC Hub sobre o café, núcleo, Administrativo e, numa ala leste sobre o palco, a Incubadora Joaçaba. Também tem NPCs com conversa e elevador com portas animadas entre o térreo e o 1º andar. Consulte `docs/continuidade/ESTADO-ATUAL.md`.
 
-O Lab de IA fica no **3º andar** (ático), que também é explorável: corredor, hall de estar, núcleo com elevador e escadas, salas das empresas vistas pelo vidro e um salão ao fundo. O jogo começa dentro do Lab, e o elevador leva ao térreo e ao 1º andar do Hall (o 2º andar ainda não existe). Veja `docs/continuidade/EXPANSAO-TERCEIRO-ANDAR.md`.
+O Lab de IA fica no **3º andar** (ático), que também é explorável: corredor, hall de estar, núcleo com elevador e escadas, salas das empresas vistas pelo vidro e um salão ao fundo. O jogo começa dentro do Lab, e o elevador leva ao térreo e ao 1º andar do Hall e ao 2º andar. Veja `docs/continuidade/EXPANSAO-TERCEIRO-ANDAR.md`.
+
+No **2º andar** só a recepção diante do elevador e o corredor dos banheiros são visitáveis (fachadas da SANCON, da sala 204 · Pronnus e da Safira; nenhuma sala por dentro). Veja `docs/continuidade/EXPANSAO-SEGUNDO-ANDAR.md`.
 
 **Jogar online:** <https://millerinds.github.io/Orvalho/> · **Repositório:** <https://github.com/millerinds/Orvalho>
 
