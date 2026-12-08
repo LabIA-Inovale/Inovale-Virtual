@@ -276,11 +276,13 @@
   /* símbolo genérico de 4 folhas verdes (identidade do ACIOC sem reproduzir o logotipo) */
   function trevo(x, X, Y, r){ [['#2d5f2e', -1, -1], ['#7aa21a', 1, -1], ['#b7d335', -1, 1], ['#4f8a2a', 1, 1]].forEach(function(f){ x.fillStyle = f[0]; x.beginPath(); x.ellipse(X + f[1] * r * 0.48, Y + f[2] * r * 0.48, r * 0.5, r * 0.36, f[1] * f[2] * 0.7, 0, Math.PI * 2); x.fill(); }); }
   function cartazIncubadas(cor){
-    var c = canvas(256, 640), x = c.getContext('2d'); x.clearRect(0, 0, 256, 640);
-    x.fillStyle = cor; x.fillRect(0, 0, 256, 96); txt(x, 'empresas', 128, 36, '800 30px Figtree, Arial', '#ffffff', 'center'); txt(x, 'incubadas', 128, 70, '800 30px Figtree, Arial', '#ffffff', 'center');
-    for (var i = 0; i < 6; i++) { var cx = 70 + (i % 2) * 116, cy = 170 + Math.floor(i / 2) * 150;
-      x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(cx, cy, 44, Math.PI * 0.85, Math.PI * 2.15); x.lineTo(cx, cy + 78); x.closePath(); x.fill();
-      x.strokeStyle = cor; x.lineWidth = 6; x.stroke(); x.fillStyle = ['#9aa7b4', '#5a6a7a', '#c0c8d0'][i % 3]; round(x, cx - 26, cy - 10, 52, 18, 6); x.fill(); }
+    var c = canvas(256, 310), x = c.getContext('2d');
+    x.fillStyle = cor; round(x, 0, 0, 256, 310, 15); x.fill();
+    txt(x, 'Incubadora', 128, 78, '800 34px Figtree, Arial', '#ffffff', 'center');
+    txt(x, 'Joaçaba', 128, 117, '800 34px Figtree, Arial', '#ffffff', 'center');
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(30, 155, 196, 2);
+    txt(x, 'Diretório de', 128, 199, '700 27px Figtree, Arial', '#ffffff', 'center');
+    txt(x, 'empresas', 128, 232, '700 27px Figtree, Arial', '#ffffff', 'center');
     return tex(c);
   }
   function placaTexto(t, fundo, cor){ var c = canvas(512, 128), x = c.getContext('2d'); x.fillStyle = fundo || '#26313a'; x.fillRect(0, 0, 512, 128); txt(x, t, 256, 66, '800 46px Figtree, Arial', cor || '#ffffff', 'center'); return tex(c); }
@@ -330,31 +332,28 @@
     'placa-banheiro-masculino': function(){ return placaBanheiro('m', 'MASCULINO'); },
     'placa-banheiro-feminino': function(){ return placaBanheiro('f', 'FEMININO'); },
     'placa-banheiro-pcd': function(){ return placaBanheiro('pcd', 'PCD'); },
-    /* parede de parceiros (borda da laje junto à escada): os grupos da página "Atores" com os logotipos oficiais aplicados
-       direto na mureta (sem cartões), cada um inteiro numa célula do mesmo tamanho, sem distorção. Os logotipos chegam depois (a textura se atualiza). */
+    /* Adesivos transparentes. Cada grupo ocupa uma faixa horizontal do mesmo painel. */
     'parceiros-polo': function(){
-      var W = 2560, H = 700, c = canvas(W, H), x = c.getContext('2d'), t = tex(c); t.anisotropy = 8;
+      var W = 3072, H = 480, c = canvas(W, H), x = c.getContext('2d'), t = tex(c); t.anisotropy = 8;
       var lista = (O.institucional && O.institucional.parceiros) || [], grupos = ['Mantenedores', 'Parceiros', 'Apoio'];
-      x.fillStyle = '#f7f6f3'; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#f26a21'; x.fillRect(0, 0, W, 10);
-      var M = 46, GAP = 70, G2 = 18, TOPO = 96, cols = grupos.map(function(g){ return Math.ceil(lista.filter(function(p){ return p.grupo === g; }).length / 2); });
-      var nc = cols.reduce(function(a, b){ return a + b; }, 0), tw = (W - 2 * M - GAP * (grupos.length - 1) - G2 * (nc - grupos.length)) / nc, th = (H - TOPO - M - G2) / 2;
-      var cx = M;
-      grupos.forEach(function(g, gi){
-        var ps = lista.filter(function(p){ return p.grupo === g; }), gw = cols[gi] * tw + (cols[gi] - 1) * G2;
-        tri(x, cx + 14, 58, 22, '#f26a21', 1); txt(x, g.toUpperCase(), cx + 36, 58, '800 34px Figtree, Nunito, Arial', '#3c3f44');
-        x.fillStyle = 'rgba(60,63,68,.18)'; x.fillRect(cx + 36 + x.measureText(g.toUpperCase()).width + 18, 57, Math.max(0, gw - x.measureText(g.toUpperCase()).width - 60), 3);
+      var porGrupo = grupos.map(function(g){ return lista.filter(function(p){ return p.grupo === g; }); });
+      var margem = 24, inicio = 398, altura = H / grupos.length;
+      var celula = (W - inicio - margem) / Math.max(1, ...porGrupo.map(function(ps){ return ps.length; }));
+      porGrupo.forEach(function(ps, linha){
+        var y = (linha + 0.5) * altura;
+        tri(x, margem + 13, y, 24, '#d15e23', 1);
+        txt(x, grupos[linha].toUpperCase(), margem + 39, y, '800 32px Figtree, Arial', '#263040');
+        var passo = ps.length > 1 ? (W - inicio - margem - celula) / (ps.length - 1) : 0;
         ps.forEach(function(p, i){
-          var col = Math.floor(i / 2), row = i % 2, l = cx + col * (tw + G2), tp = TOPO + row * (th + G2);
-          /* sem cartão: o logotipo vai direto na mureta; "multiply" faz o fundo branco do arquivo sumir na cor da parede */
+          var cx = ps.length === 1 ? (inicio + W - margem) / 2 : inicio + celula / 2 + i * passo;
           var im = new Image(); im.decoding = 'async';
           im.onload = function(){
-            var pw = tw - 30, ph = th - 34, k = Math.min(pw / im.width, ph / im.height), w = im.width * k, h = im.height * k;
-            x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(im, l + (tw - w) / 2, tp + (th - h) / 2, w, h); x.restore(); t.needsUpdate = true;
+            var k = Math.min((celula - 24) / im.width, (altura - 30) / im.height), w = im.width * k, h = im.height * k;
+            x.drawImage(im, cx - w / 2, y - h / 2, w, h);
+            t.needsUpdate = true;
           };
           im.src = p.logo;
         });
-        cx += gw + GAP;
       });
       return t;
     },

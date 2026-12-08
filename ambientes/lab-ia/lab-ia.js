@@ -121,10 +121,10 @@ Orvalho.ambientes.registrar({
   /* equipamentos interativos: ponto do aviso (x, y, z), raio de alcance e qual conteúdo abrir.
      "soAvulso": só no Lab avulso (no 3º andar a porta é uma porta de verdade, que abre para o corredor) */
   interativos: [
-    { id: 'monitor-1', x: 3.85, y: 1.10, z: 0.31, raio: 1.55, rotulo: 'Ver projeto', conteudo: 'monitor-1' },
-    { id: 'monitor-2', x: 2.25, y: 1.10, z: 2.84, raio: 1.6, rotulo: 'Ver projeto', conteudo: 'monitor-2' },
-    { id: 'monitor-3', x: 3.75, y: 1.10, z: 2.84, raio: 1.6, rotulo: 'Ver projeto', conteudo: 'monitor-3' },
-    { id: 'recarga',   x: 2.07, y: 1.15, z: 0.40, raio: 1.4, rotulo: 'O que é isto?', conteudo: 'recarga' },
+    { id: 'monitor-1', x: 3.85, y: 1.10, z: 0.31, raio: 1.55, rotulo: 'Conhecer o LabIA', conteudo: 'monitor-1' },
+    { id: 'monitor-2', x: 2.25, y: 1.10, z: 2.84, raio: 1.6, rotulo: 'Conhecer o Benben', conteudo: 'monitor-2' },
+    { id: 'monitor-3', x: 3.75, y: 1.10, z: 2.84, raio: 1.6, rotulo: 'Conhecer o Orvalho', conteudo: 'monitor-3' },
+    { id: 'recarga',   x: 2.07, y: 1.15, z: 0.40, raio: 1.4, rotulo: 'Estação de recarga', conteudo: 'recarga' },
     { id: 'porta',     x: 5.92, y: 1.3, z: 0.70, raio: 1.3, rotulo: 'Corredor', conteudo: 'porta', soAvulso: true,
       acao: { ambiente: 'terceiro-andar', rotulo: 'Sair para o corredor do 3º andar' } }
   ]

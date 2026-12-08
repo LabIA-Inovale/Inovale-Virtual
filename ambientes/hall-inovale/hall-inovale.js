@@ -447,7 +447,7 @@
       { arte: 'rede-centros', x: 13.6, y: 3.7, z: 11.69, w: 5.0, h: 0.62, rot: PI, transparente: true },        // faixa na laje (X46)
       /* parede de parceiros: face da laje e da mureta junto à chegada da escada (onde ficava a faixa das fotos H06 e H13),
          voltada para o térreo. Só os mantenedores, parceiros e apoio oficiais da página "Atores" (src/dados/institucional.js) */
-      { arte: 'parceiros-polo', x: 38.05, y: 4.17, z: 11.68, w: 7.1, h: 1.94, rot: PI },
+      { arte: 'parceiros-polo', x: 35.6, y: 4.2, z: 11.67, w: 12.8, h: 2.0, rot: PI, transparente: true, adesivo: true },
       { arte: 'acioc-parede', x: 10.47, y: 6.0, z: 17.25, w: 4.4, h: 2.2, rot: -PI / 2 },                      // parede branca do ACIOC (E16)
       { arte: 'veneziana', x: 11.4, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI }, { arte: 'veneziana', x: 29.75, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI },
       { arte: 'saida', x: 12.5, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI }, { arte: 'saida', x: 30.85, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI },
@@ -459,8 +459,8 @@
       /* Incubadora: porta da sala 101, números das salas, cartazes do programa e o quadro da jornada */
       { arte: 'n101', x: 46.47, y: 6.75, z: 0.95, w: 0.36, h: 0.18, rot: -PI / 2 }, { arte: 'n102', x: 46.47, y: 6.75, z: 6.0, w: 0.36, h: 0.18, rot: -PI / 2 },
       { arte: 'n103', x: 46.47, y: 6.75, z: 10.0, w: 0.36, h: 0.18, rot: -PI / 2 },
-      { arte: 'incubadas-verde', x: 46.47, y: 5.65, z: 3.6, w: 0.7, h: 1.75, rot: -PI / 2, transparente: true }, { arte: 'incubadas-verde', x: 46.47, y: 5.65, z: 4.4, w: 0.7, h: 1.75, rot: -PI / 2, transparente: true },
-      { arte: 'incubadas-azul', x: 46.47, y: 5.65, z: 6.9, w: 0.7, h: 1.75, rot: -PI / 2, transparente: true }, { arte: 'incubadas-azul', x: 46.47, y: 5.65, z: 7.7, w: 0.7, h: 1.75, rot: -PI / 2, transparente: true },
+      { arte: 'incubadas-verde', x: 46.47, y: 5.65, z: 3.6, w: 0.84, h: 1.02, rot: -PI / 2, transparente: true },
+      { arte: 'incubadas-azul', x: 51.565, y: 5.66, z: 8.39, w: 0.84, h: 1.02, rot: -PI / 2, transparente: true },
       { arte: 'jornada', x: 47.35, y: 5.95, z: 11.73, w: 1.2, h: 0.6, rot: PI },                                   // quadro da jornada, agora na face da salinha
       /* salas de incubação: só a sinalização institucional (as empresas mudam a cada ciclo) */
       { arte: 'sala-incubacao', x: 51.57, y: 6.55, z: 1.25, w: 0.62, h: 0.16, rot: -PI / 2 }, { arte: 'sala-incubacao', x: 51.57, y: 6.55, z: 4.1, w: 0.62, h: 0.16, rot: -PI / 2 },
@@ -535,7 +535,7 @@
       { id: 'recepcao', x: 20.4, y: 1.25, z: 7.95, raio: 1.9, rotulo: 'Recepção', conteudo: 'recepcao' },
       { id: 'totem', x: 22.63, y: 1.4, z: 8.4, raio: 1.6, rotulo: 'Totem de orientação', conteudo: 'totem' },
       { id: 'painel', x: 22.4, y: 1.4, z: 3.5, raio: 2.0, rotulo: 'Painel institucional', conteudo: 'painel' },
-      { id: 'telao', x: 41.6, y: 2.2, z: 6.25, raio: 4.2, rotulo: 'Telão', conteudo: 'telao' },
+      { id: 'telao', x: 41.6, y: 2.2, z: 6.25, raio: 4.2, rotulo: 'Hall de eventos', conteudo: 'telao' },
       { id: 'expositores', x: 46.4, y: 1.2, z: 14.9, raio: 1.5, rotulo: 'Maquete do prédio', conteudo: 'expositores', alvo: [46.4, 1.0, 15.6] },   // alvo = a própria maquete: a "frente" vale mesmo encostado nela (a bolha fica na mesma altura)
       { id: 'nexo', x: 41.0, y: 1.3, z: 14.7, raio: 1.7, rotulo: 'Sala Nexo', conteudo: 'nexo' },
       { id: 'cafeteria', x: 4.3, y: 1.2, z: 13.25, raio: 2.4, rotulo: 'Cafeteria Pin', conteudo: 'cafeteria' },
@@ -551,9 +551,9 @@
       { id:'parceiros', x:38.3, y:1.4, z:10.85, piso:0, raio:2.4, rotulo:'Parceiros do Polo', conteudo:'parceiros', alvo:[38.0, 4.2, 11.7] },    // parede de parceiros na borda da laje
       { id:'daglie', x:51.0, y:5.2, z:15.65, piso:4.2, raio:1.2, rotulo:'Conversar', conteudo:'daglie', npc:'Dagliê', alvo:[52.6, 5.5, 15.65] },
       { id:'danimara', x:51.45, y:5.2, z:18.75, piso:4.2, raio:1.2, rotulo:'Conversar', conteudo:'danimara', npc:'Danimara', alvo:[53.1, 5.5, 18.75] },
-      { id:'salas-incubacao', x:51.4, y:5.6, z:8.8, piso:4.2, raio:1.6, rotulo:'Salas de incubação', conteudo:'salas-incubacao' },
+      { id:'salas-incubacao', x:51.4, y:5.6, z:8.8, piso:4.2, raio:1.6, rotulo:'Diretório da incubadora', conteudo:'salas-incubacao' },
       { id:'podcast', x:39.9, y:5.25, z:15.75, piso:4.2, raio:1.5, rotulo:'Conhecer o estúdio', conteudo:'podcast', alvo:[39.9, 5.0, 17.4] },
-      { id:'servidor', x:33.15, y:6.2, z:18.75, piso:4.2, raio:1.5, rotulo:'Ver equipamento', conteudo:'servidor', alvo:[32.45, 6.75, 19.55] }
+      { id:'servidor', x:33.15, y:6.2, z:18.75, piso:4.2, raio:1.5, rotulo:'Sala de reuniões e servidor', conteudo:'servidor', alvo:[32.45, 6.75, 19.55] }
     ]
   });
 })();

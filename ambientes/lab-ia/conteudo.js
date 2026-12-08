@@ -1,34 +1,11 @@
-/* Conteúdo dos painéis do Lab de IA.
-   ATENÇÃO: tudo marcado com demo: true é texto de exemplo para testar a interação. Não descreve projetos reais
-   nem fala pelo Polo Inovale. Troque pelos dados verdadeiros (nome, equipe, descrição, links) e tire o demo. */
+/* Os monitores apresentam iniciativas identificadas no Orvalho e nas fontes do Polo. */
 Orvalho.conteudo['lab-ia'] = {
-  'monitor-1': {
-    demo: true, kicker: 'Bancada 1 · estação de trabalho', titulo: 'Projeto de exemplo A',
-    texto: 'Este painel mostra como as informações de um projeto vão aparecer quando o visitante se aproximar de um computador do laboratório.',
-    itens: [['Equipe', 'nome das pessoas do projeto'], ['Tema', 'área de IA trabalhada'], ['Status', 'em andamento, protótipo, concluído…']],
-    fonte: 'Edite em ambientes/lab-ia/conteudo.js'
-  },
-  'monitor-2': {
-    demo: true, kicker: 'Bancada 2 · estação de trabalho', titulo: 'Projeto de exemplo B',
-    texto: 'Espaço reservado para a descrição de um segundo projeto. Pode ter texto curto, uma lista de destaques e, mais adiante, imagens e vídeos.',
-    itens: [['Equipe', '—'], ['Tema', '—'], ['Link', '—']],
-    fonte: 'Edite em ambientes/lab-ia/conteudo.js'
-  },
-  'monitor-3': {
-    demo: true, kicker: 'Bancada 3 · estação de trabalho', titulo: 'Projeto de exemplo C',
-    texto: 'Terceiro painel de teste. A ideia é que cada equipamento conte a história do que é feito nele.',
-    itens: [['Equipe', '—'], ['Tema', '—'], ['Status', '—']],
-    fonte: 'Edite em ambientes/lab-ia/conteudo.js'
-  },
-  'recarga': {
-    demo: true, kicker: 'Equipamento', titulo: 'Estação de recarga',
-    texto: 'No rabisco da sala este móvel aparece como "Estação carregamento". Pelas fotos, parece um carrinho de recarga de notebooks. Confirme o que é e para que o laboratório usa.',
-    itens: [['Origem', 'rabisco e fotos do laboratório'], ['A confirmar', 'modelo e uso']],
-    fonte: 'Edite em ambientes/lab-ia/conteudo.js'
-  },
-  'porta': {
-    demo: false, kicker: 'Saída', titulo: 'Corredor do 3º andar',
-    texto: 'O laboratório fica no 3º andar do Polo Inovale, de frente para a SCL Automação e para a escada de emergência. Pela porta se chega ao corredor do andar; o elevador leva ao térreo e ao 1º andar.',
-    itens: []
-  }
+  'monitor-1': { ficha: 'lab', local: 'Bancada junto à parede azul',
+    itens: [['Nesta bancada', 'O monitor e o gabinete compõem uma estação de trabalho do laboratório.']] },
+  'monitor-2': { ficha: 'benben', local: 'LabIA · bancada com monitor e notebook' },
+  'monitor-3': { ficha: 'orvalho', local: 'LabIA · bancada com monitor e notebook' },
+  'recarga': { kicker: 'Equipamento do LabIA', titulo: 'Estação de recarga',
+    texto: 'Ponto para recarregar os equipamentos usados no laboratório entre um uso e outro.',
+    local: 'Junto à bancada da parede azul' },
+  'porta': { kicker: 'Circulação', titulo: 'Corredor do 3º andar', texto: 'O corredor conecta o LabIA ao hall de estar e ao elevador do Centro de Inovação.' }
 };

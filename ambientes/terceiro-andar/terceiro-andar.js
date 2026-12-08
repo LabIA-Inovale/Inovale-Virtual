@@ -326,8 +326,9 @@
       { id: 'scl', x: X(29.9), y: 1.4, z: Z(11.95), raio: 1.9, rotulo: 'SCL Automação', conteudo: 'scl' },
       { id: 'salus', x: X(21.7), y: 1.4, z: Z(9.05), raio: 1.5, rotulo: 'Salus', conteudo: 'salus' },
       { id: 'athostec', x: X(16.3), y: 1.4, z: Z(9.05), raio: 1.5, rotulo: 'Athostec', conteudo: 'athostec' },
-      { id: 'unimed', x: X(8.95), y: 1.4, z: Z(13.7), raio: 1.5, rotulo: 'Unimed Meio Oeste SC', conteudo: 'unimed' },
-      { id: 'salao', x: X(35.4), y: 1.4, z: Z(10.5), raio: 2.0, rotulo: 'Unoesc', conteudo: 'salao' }
+      { id: 'unimed', x: X(8.95), y: 1.4, z: Z(13.7), raio: 1.5, rotulo: 'Sala de Reunião Unimed', conteudo: 'unimed' },
+      { id: 'sicredi', x: X(9.38), y: 1.25, z: Z(14.22), raio: 1.1, rotulo: 'Sala de Reunião Sicredi', conteudo: 'sicredi' },
+      { id: 'salao', x: X(35.4), y: 1.4, z: Z(10.5), raio: 2.0, rotulo: 'Sala de Treinamento Unoesc', conteudo: 'salao' }
     ])
   });
 

@@ -13,7 +13,7 @@
     function cx(x0, y0, z0, x1, y1, z1, m){ var b = new THREE.Mesh(caixaGeo, m); b.scale.set(x1 - x0, y1 - y0, z1 - z0); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); grupo.add(b); return b; }
     var concreto = std('#a7ad9f', { roughness: 0.85 }), sombra = std('#8f9589', { roughness: 0.9 }), parede = std('#bcc0b4', { roughness: 0.85 });
     var vidroEsc = std('#3f4e5a', { roughness: 0.18, metalness: 0.35 }), brise1 = std('#e4e6e2', { roughness: 0.5 }), brise2 = std('#a4a9a6', { roughness: 0.5 });
-    var metal = std('#d4d7d4', { roughness: 0.4, metalness: 0.3 }), vidroGc = guarda(new THREE.MeshStandardMaterial({ color: 0xcfe6f0, transparent: true, opacity: 0.35, roughness: 0.1 }));
+    var metal = std('#d4d7d4', { roughness: 0.4, metalness: 0.3 }), vidroGc = guarda(new THREE.MeshStandardMaterial({ color: 0xcfe6f0, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false }));
 
     /* ---------- prédio: casca dos pavimentos superiores (o Hall ocupa térreo e 1º andar até y 7,95) ---------- */
     var X0 = -0.8, X1 = 55.8, ZF = -1.1, ZB = 20.9;
@@ -47,7 +47,7 @@
     cx(-140, -0.03, -30, 64, -0.022, -23.4, asfalto); cx(64, -0.03, -30, 180, -0.022, -23.4, asfalto);   // R. Antônio Adolpho Maresch (continua)
     cx(-140, -0.02, -32.2, 180, 0.1, -30, calc);                                                          // calçada do outro lado
     for (x = -136; x < 178; x += 6) cx(x, -0.021, -26.8, x + 3, -0.018, -26.6, faixa);
-    cx(88, -0.03, -30, 96, -0.022, 140, asfalto); cx(86.4, -0.02, -23.4, 88, 0.1, 140, calc); cx(96, -0.02, -23.4, 97.6, 0.1, 140, calc);   // R. Jaime Martins Alves
+    cx(88, -0.03, -23.4, 96, -0.022, 140, asfalto); cx(86.4, -0.02, -23.4, 88, 0.1, 140, calc); cx(96, -0.02, -23.4, 97.6, 0.1, 140, calc);   // R. Jaime Martins Alves
     for (var z = -20; z < 138; z += 6) cx(91.9, -0.021, z, 92.1, -0.018, z + 3, faixa);
     cx(56, -0.025, -18, 86, -0.02, 40, grama);                                                            // lote entre o Polo e a rua lateral
     cx(-14, -0.025, 21, 86, -0.02, 120, mataChao); cx(-140, -0.025, -23.4, -14, -0.02, 120, mataChao);    // mata atrás e a oeste
