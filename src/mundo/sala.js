@@ -36,8 +36,24 @@
 
     /* ---------- piso e forro ---------- */
     var placa = S.placa || 0.6, placaForro = S.placaForro || 0.6;
-    var piso = new THREE.Mesh(guarda(new THREE.PlaneGeometry(W, D)), std(S.pisoTinta || '#ffffff', { map: guarda(F.piso([W / placa, D / placa], S.pisoCores)), roughness: S.pisoRugosidade || 0.3 }));
-    piso.rotation.x = -Math.PI / 2; piso.position.set(W / 2, 0, D / 2); grupo.add(piso);
+    var pisos = def.pisos || [], trechosPiso = [[0, 0, W, D]];
+    /* Cada revestimento ocupa seu recorte no piso base, com a paginação das placas contínua no restante. */
+    pisos.filter(function(p){ return !p.y; }).forEach(function(p){
+      trechosPiso = trechosPiso.flatMap(function(r){
+        var x0 = Math.max(r[0], p.r[0]), z0 = Math.max(r[1], p.r[1]), x1 = Math.min(r[2], p.r[2]), z1 = Math.min(r[3], p.r[3]);
+        if (x0 >= x1 || z0 >= z1) return [r];
+        return [[r[0], r[1], x0, r[3]], [x1, r[1], r[2], r[3]], [x0, r[1], x1, z0], [x0, z1, x1, r[3]]]
+          .filter(function(t){ return t[2] > t[0] && t[3] > t[1]; });
+      });
+    });
+    if (trechosPiso.length) {
+      var pisoGeo = F.mesclar(trechosPiso.map(function(r){
+        var w = r[2] - r[0], d = r[3] - r[1], g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv;
+        for (var i = 0; i < uv.count; i++) uv.setXY(i, (r[0] + uv.getX(i) * w) / W, 1 - (r[3] - uv.getY(i) * d) / D);
+        return g.rotateX(-Math.PI / 2).translate(r[0] + w / 2, 0, r[1] + d / 2);
+      }));
+      grupo.add(new THREE.Mesh(guarda(pisoGeo), std(S.pisoTinta || '#ffffff', { map: guarda(F.piso([W / placa, D / placa], S.pisoCores)), roughness: S.pisoRugosidade || 0.3 })));
+    }
     var forro = new THREE.Mesh(guarda(new THREE.PlaneGeometry(W, D)), std(S.corForro || '#ffffff', { map: guarda(F.forro([W / placaForro, D / placaForro])), roughness: 0.9 }));
     forro.rotation.x = Math.PI / 2; forro.position.set(W / 2, H, D / 2); grupo.add(forro);
     /* luminárias quadradas de LED: todas num InstancedMesh; "y" opcional (forro baixo sob o mezanino) */
@@ -88,7 +104,10 @@
         return Object.assign({}, v, { u0: Math.min(a, b), u1: Math.max(a, b), _p: p });
       }).sort(function(a, b){ return a.u0 - b.u0; });
       var u = 0;
-      vaos.forEach(function(v){
+      vaos.forEach(function(v, i){
+        var anterior = vaos[i - 1];
+        v.montanteCompartilhado = v.tipo === 'fachada' && anterior && anterior.tipo === 'fachada' &&
+          Math.abs(anterior.u1 - v.u0) < 0.001 && anterior.topo === v.topo && (anterior.base || 0) === (v.base || 0);
         bloco(u, v.u0, 0, Hp);
         bloco(v.u0, v.u1, 0, v.base || 0);
         bloco(v.u0, v.u1, v.topo, H);
@@ -217,6 +236,7 @@
          da passagem nem soleira); sobre a porta, o montante segue só acima da verga */
       function naPorta(u){ for (var k = 0; k < portasAn.length; k++) if (u > portasAn[k][0] - 0.06 && u < portasAn[k][1] + 0.06) return portasAn[k]; return null; }
       for (var i = 0; i <= n; i++) {
+        if (i === 0 && v.montanteCompartilhado) continue;
         var um = v.u0 + i * step, pv = naPorta(um), bw = (i === 0 || i === n) ? 0.08 : 0.05;
         if (!pv) barra(um, cv, bw, h); else if (v.topo - (b + pv[2]) > 0.1) barra(um, (b + pv[2] + v.topo) / 2, bw, v.topo - b - pv[2]);
       }
@@ -314,11 +334,11 @@
       Object.keys(porCor).forEach(function(c){ grupo.add(new THREE.Mesh(guarda(F.mesclar(porCor[c])), std(c, { roughness: 0.55 }))); });
     }
 
-    /* ---------- pisos sobrepostos (ex.: piso de madeira de uma sala), com textura opcional ---------- */
-    (def.pisos || []).forEach(function(pz){
+    /* ---------- revestimentos de piso (ex.: madeira de uma sala) ---------- */
+    pisos.forEach(function(pz){
       var r = pz.r, w = r[2] - r[0], d = r[3] - r[1], mp = std(pz.cor || '#ffffff', { roughness: pz.rugosidade || 0.5 });
       if (pz.textura === 'madeira') mp.map = guarda(F.madeira([w / (pz.regua || 3.6), d / (pz.largura || 0.6)]));
-      var pm = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, d)), mp); pm.rotation.x = -Math.PI / 2; pm.position.set(r[0] + w / 2, (pz.y || 0) + 0.004, r[1] + d / 2); grupo.add(pm);
+      var pm = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, d)), mp); pm.rotation.x = -Math.PI / 2; pm.position.set(r[0] + w / 2, pz.y || 0, r[1] + d / 2); grupo.add(pm);
     });
 
     var NIV = def.niveis, TERREO = NIV ? [-1, 2] : null, escadasNav = [];
@@ -530,7 +550,11 @@
 
     /* ---------- placas de sinalização (textos legíveis nas fotos) ---------- */
     (def.placas || []).forEach(function(pl2){
-      var m3 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(pl2.w, pl2.h)), std('#ffffff', { map: artePor(pl2.arte), roughness: 0.6, side: THREE.DoubleSide, transparent: !!pl2.transparente }));
+      var m3 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(pl2.w, pl2.h)), std('#ffffff', {
+        map: artePor(pl2.arte), roughness: 0.6, side: pl2.adesivo ? THREE.FrontSide : THREE.DoubleSide,
+        transparent: !!pl2.transparente, depthWrite: !pl2.transparente
+      }));
+      if (pl2.transparente) m3.renderOrder = 1;
       m3.position.set(pl2.x, pl2.y, pl2.z); m3.rotation.y = pl2.rot || 0; grupo.add(m3);
       if (pl2.moldura) { var mb = new THREE.Mesh(guarda(new THREE.BoxGeometry(pl2.w + 0.04, pl2.h + 0.04, 0.03)), std(pl2.moldura, { roughness: 0.5 })); mb.position.copy(m3.position); mb.rotation.y = m3.rotation.y; mb.translateZ(-0.02); grupo.add(mb); }
     });
@@ -603,7 +627,7 @@
     /* sombras macias pintadas no chão (sem sombra em tempo real) */
     if (sombras.length) {
       var sg = guarda(new THREE.PlaneGeometry(1, 1)); sg.rotateX(-Math.PI / 2);
-      var sm = guarda(new THREE.MeshBasicMaterial({ map: guarda(F.sombra()), transparent: true, depthWrite: false, opacity: 0.85 }));
+      var sm = guarda(new THREE.MeshBasicMaterial({ map: guarda(F.sombra()), transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
       var si = new THREE.InstancedMesh(sg, sm, sombras.length);
       sombras.forEach(function(s, i){ si.setMatrixAt(i, tmpM.compose(new THREE.Vector3(s.x, (s.y || 0) + 0.006, s.z), new THREE.Quaternion(), new THREE.Vector3(s.w, 1, s.d))); });
       si.renderOrder = -1; si.frustumCulled = false; grupo.add(si);
@@ -613,7 +637,7 @@
     var fis = null;
     if (dinamicos.length) {
       var dsg = guarda(new THREE.PlaneGeometry(1, 1)); dsg.rotateX(-Math.PI / 2);
-      var dsm = guarda(new THREE.MeshBasicMaterial({ map: guarda(F.sombra()), transparent: true, depthWrite: false, opacity: 0.85 }));
+      var dsm = guarda(new THREE.MeshBasicMaterial({ map: guarda(F.sombra()), transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
       var corposD = dinamicos.map(function(it){
         var TP = MV.TIPOS[it.tipo], g = new THREE.Group(), porPal = {};
         TP.partes().forEach(function(pt){ var k = pt.pal + '|' + (pt.esp || 0); (porPal[k] = porPal[k] || { pal: pt.pal, esp: pt.esp, geos: [] }); pt.ms.forEach(function(ml){ porPal[k].geos.push(pt.geo.clone().applyMatrix4(ml)); }); guarda(pt.geo); });

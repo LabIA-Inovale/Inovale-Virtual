@@ -46,6 +46,7 @@ var ARQUIVOS = [
   'logos/parceiros/sindimec.webp',
   'logos/parceiros/unoesc.webp',
   'logos/parceiros/valle-innovation.webp',
+  'logos/polo-inovale.webp', 'logos/empresas/sicredi.webp', 'logos/empresas/unimed-meio-oeste.webp',
   'logos/empresas/13-viagens-turismo-cientifico.webp',
   'logos/empresas/adaptare-software.webp',
   'logos/empresas/athostec.webp',

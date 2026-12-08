@@ -36,7 +36,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(55, 1, 0.05, 240);
+    camera = new THREE.PerspectiveCamera(55, 1, 0.12, 240);
     scene.environment = O.estudio(renderer, { quente: true });
     var key = new THREE.DirectionalLight(0xffffff, 0.35); key.position.set(-2, 3.5, 4); scene.add(key);
     clock = new THREE.Clock();
