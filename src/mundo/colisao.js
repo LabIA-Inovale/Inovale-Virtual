@@ -2,11 +2,7 @@
    O boneco é um círculo do tamanho do tronco; os braços passam por baixo do tampo das mesas e encolhem quando aperta.
    Níveis: cada colisor vale numa faixa de altura do piso do boneco (y0..y1). Sem faixa, vale em todas (o Lab é todo assim).
    O térreo do hall usa [-1, 2] e o 1º andar [3, 99]: um móvel do térreo não barra quem anda no mezanino.
-   Canais (a câmera não é o personagem):
-   - personagem: tudo o que está ligado barra o personagem;
-   - câmera (raio()): paredes, vidros, portas e pilares altos. Ficam de fora os limites de navegação invisíveis
-     (segmento com { cam: false } e as caixas comuns, que são móveis baixos e "obstaculos" da planta) e, acima do
-     próprio topo, as peças baixas (segmento ou caixa com { topo: y }, como a mureta do mezanino): a câmera passa por cima. */
+   raio() consulta a visibilidade no plano de circulação, também usada pelos NPCs. A câmera tem volumes próprios em 3D. */
 (function(O){
   O.criarColisao = function(){
     var caixas = [], circulos = [], segs = [], nivelAtual = null;
@@ -79,9 +75,9 @@
         return best;
       },
 
-      /* marca círculos que também barram a câmera (pilares altos; cadeira e mesa ficam abaixo da câmera) */
+      /* Pilares participam também da consulta plana de visibilidade. */
       bloqueiaCamera: function(x, z, r){ circulos.push({ x: x, z: z, r: r, cam: true }); },
-      /* raio no chão contra as paredes e os pilares: até onde a câmera pode recuar (Infinity se não bate).
+      /* Raio de visibilidade no chão contra paredes e pilares (Infinity se não bate).
          h0/dh (opcionais): altura absoluta do raio na origem e quanto sobe por metro; peças com "topo" abaixo dela não barram */
       raio: function(ox, oz, dx, dz, y, h0, dh){
         var best = Infinity, comAltura = h0 != null;
@@ -110,6 +106,73 @@
         return best;
       },
       contagem: function(){ return { caixas: caixas.length, circulos: circulos.length, paredes: segs.length }; }
+    };
+  };
+
+  /* Volumes visíveis, independentes da navegação. A varredura expande caixas e cilindros pelo raio da câmera
+     e devolve a fração livre do percurso, inclusive na vertical. */
+  O.criarColisaoCamera = function(){
+    var volumes = [];
+
+    function caixa(x, y, z, w, h, d, ang){
+      var v = { y: y, hy: h / 2, hx: w / 2, hz: d / 2, posicionar: function(px, pz, a){
+        this.x = px; this.z = pz; this.c = Math.cos(a || 0); this.s = Math.sin(a || 0);
+        this.mx = Math.abs(this.c) * this.hx + Math.abs(this.s) * this.hz;
+        this.mz = Math.abs(this.s) * this.hx + Math.abs(this.c) * this.hz;
+      } };
+      v.posicionar(x, z, ang); volumes.push(v); return v;
+    }
+
+    return {
+      caixa: caixa,
+      pilar: function(x, y, z, r, h){ volumes.push({ x: x, y: y, z: z, r: r, mx: r, mz: r, hy: h / 2 }); },
+      parede: function(ax, az, bx, bz, y0, y1, esp){
+        var dx = bx - ax, dz = bz - az, w = Math.hypot(dx, dz);
+        if (w > 0.001 && y1 > y0) caixa((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2, w, y1 - y0, esp || 0.025, Math.atan2(-dz, dx));
+      },
+      varrer: function(origem, destino, r){
+        var dx = destino.x - origem.x, dy = destino.y - origem.y, dz = destino.z - origem.z, livre = 1;
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 1e-7) return livre;
+        var minX = Math.min(origem.x, destino.x) - r, maxX = Math.max(origem.x, destino.x) + r;
+        var minY = Math.min(origem.y, destino.y) - r, maxY = Math.max(origem.y, destino.y) + r;
+        var minZ = Math.min(origem.z, destino.z) - r, maxZ = Math.max(origem.z, destino.z) + r;
+        var velocidadeXZ = dx * dx + dz * dz;
+        var entra, sai;
+        function faixa(o, d, h){
+          if (Math.abs(d) < 1e-8) return Math.abs(o) <= h;
+          var a = (-h - o) / d, b = (h - o) / d;
+          entra = Math.max(entra, Math.min(a, b)); sai = Math.min(sai, Math.max(a, b));
+          return entra <= sai;
+        }
+        for (var i = 0; i < volumes.length && livre > 0; i++) {
+          var v = volumes[i];
+          if (minX > v.x + v.mx || maxX < v.x - v.mx || minZ > v.z + v.mz || maxZ < v.z - v.mz ||
+              minY > v.y + v.hy || maxY < v.y - v.hy) continue;
+          var x = origem.x - v.x, z = origem.z - v.z, oy = origem.y - v.y;
+          entra = 0; sai = livre;
+          if (v.r) {
+            var d2 = x * x + z * z, b = x * dx + z * dz, c = d2 - (v.r + r) * (v.r + r);
+            if (c <= 0 && Math.abs(oy) <= v.hy + r && d2 >= v.r * v.r && b >= 0) continue;
+            if (!faixa(oy, dy, v.hy + r)) continue;
+            if (velocidadeXZ < 1e-8) { if (c <= 0) livre = entra; continue; }
+            var delta = b * b - velocidadeXZ * c;
+            if (delta < 0) continue;
+            var raiz = Math.sqrt(delta);
+            entra = Math.max(entra, (-b - raiz) / velocidadeXZ);
+            sai = Math.min(sai, (-b + raiz) / velocidadeXZ);
+            if (entra <= sai) livre = entra;
+            continue;
+          }
+          var ox = v.c * x - v.s * z, oz = v.s * x + v.c * z;
+          var vx = v.c * dx - v.s * dz, vz = v.s * dx + v.c * dz;
+          /* Se o pivô estiver na margem externa, pode recuar dela sem o braço colar na superfície. */
+          var naMargem = Math.abs(ox) <= v.hx + r && Math.abs(oy) <= v.hy + r && Math.abs(oz) <= v.hz + r;
+          if (naMargem && ((Math.abs(ox) >= v.hx && ox * vx >= 0) || (Math.abs(oy) >= v.hy && oy * dy >= 0) ||
+              (Math.abs(oz) >= v.hz && oz * vz >= 0))) continue;
+          if (faixa(ox, vx, v.hx + r) && faixa(oy, dy, v.hy + r) && faixa(oz, vz, v.hz + r)) livre = entra;
+        }
+        return livre;
+      }
     };
   };
 })(window.Orvalho);
