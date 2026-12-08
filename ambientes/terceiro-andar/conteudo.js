@@ -6,6 +6,8 @@ Orvalho.conteudo['terceiro-andar'] = Object.assign({}, Orvalho.conteudo['lab-ia'
   'salus': { empresa: 'salus-dermatoglifia', local: '3º andar · corredor da fachada' },
   'athostec': { empresa: 'athostec', local: '3º andar · corredor da fachada' },
   'unimed': { ficha: 'unimed', local: '3º andar · junto à escada de emergência' },
+  'imovago': { empresa: 'imovago', local: '3º andar · corredor da fachada, à esquerda do Laboratório de IA' },
+  'aurum': { empresa: 'aurum-engenharia', local: '3º andar · corredor da fachada, à direita do Laboratório de IA' },
   'sicredi': { ficha: 'sicredi', local: '3º andar · sala de reuniões junto à escada de emergência' },
   'salao': { ficha: 'unoesc', local: '3º andar · sala de treinamento atrás da porta dupla de vidro' }
 });
