@@ -189,3 +189,13 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
 - O vão de uma porta só contém a folha: montantes, trilhos e vidros fixos são cortados nele.
 - A largura do estúdio de podcast foi reduzida para 3,8 m, conforme o usuário; o espaço liberado ficou com a sala de reuniões com servidor.
 
+
+## 08/12/2026 · Modo VR (WebXR)
+
+- **Porte seletivo, não merge:** os módulos do Orvalho-VR (Kalil Massignani da Rosa) foram copiados para `src/xr/` e adaptados; nenhum arquivo do Orvalho atual foi trocado pela versão antiga. O Orvalho-VR não foi alterado. Créditos no cabeçalho de cada arquivo portado e em `docs/vr/`.
+- **Personagem em VR:** o Benben, em primeira pessoa; só os braços aparecem, nas mãos (clonados do próprio modelo). Altura dos olhos rastreada (1:1), nunca a do Benben.
+- **Cards em VR:** painel em canvas preso ao mundo, com o mesmo conteúdo do painel da tela (`O.cards`), sem texto duplicado. Links externos aparecem como texto.
+- **Elevador em VR:** quatro pavimentos, troca de ambiente dentro da sessão; sem destino "Lab" (o Lab IA é do 3º andar).
+- **Celular e tablet:** o botão de VR não aparece (o fluxo continua o do PWA). Headsets não exigem o PWA.
+- **Medidor de desempenho:** desligado por padrão no site público (`?vr-medidor=1` liga).
+- **Não portados:** `teste.js`, `pontos.js` e as zonas de visibilidade do Hall (planta antiga); ficam no Orvalho-VR.

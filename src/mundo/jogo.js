@@ -16,7 +16,10 @@
   var canvas = document.getElementById('jogo-canvas');
   var dica = document.getElementById('hud-dica'), hudSala = document.getElementById('hud-sala');
   var renderer = null, scene, camera, cam3, amb, player, inter, clock;
-  var running = false, ativo = false, raf = 0, t = 0;
+  var running = false, ativo = false, t = 0;
+  /* modo VR (src/xr/, porte do Orvalho-VR de Kalil Massignani da Rosa): ligado, a cabeça rastreada move o jogador, a câmera em
+     3ª pessoa fica parada e o Benben some (a vista é a de primeira pessoa). O resto (piso, colisão, portas, NPCs, save) é o mesmo. */
+  var vr = null, vrOlho = new THREE.Vector3(), vrAntes = { x: 0, z: 0 }, NEAR = 0.12, NEAR_VR = 0.05;
   /* y é a altura do piso atual (0 no térreo, 4,2 m no 1º andar e valores intermediários na escada). */
   var st = { x: 0, y: 0, z: 0, rumo: 0, vx: 0, vz: 0, jy: 0, vy: 0, raio: RAIO };
   /* pulo: jy = altura acima do piso (o piso continua vindo de alturaPiso), vy = velocidade vertical.
@@ -35,8 +38,9 @@
     catch (e) { console.error('[Orvalho] WebGL indisponível', e); return false; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
+    renderer.xr.enabled = true;                   // só age com uma sessão WebXR ativa (src/xr/sessao.js); fora dela nada muda
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(55, 1, 0.12, 240);
+    camera = new THREE.PerspectiveCamera(55, 1, NEAR, 240);
     scene.environment = O.estudio(renderer, { quente: true });
     var key = new THREE.DirectionalLight(0xffffff, 0.35); key.position.set(-2, 3.5, 4); scene.add(key);
     clock = new THREE.Clock();
@@ -68,6 +72,9 @@
     if (!player.root.parent) scene.add(player.root);
   }
   function size(){
+    /* em VR o tamanho é o do headset: a página muda de layout ao entrar (body.em-vr) e o ResizeObserver chamaria setSize, que a
+       r149 recusa ("Can't change size while VR device is presenting"). Ao sair, vr.desligar() chama size() de novo. */
+    if (renderer.xr && renderer.xr.isPresenting) return;
     var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
@@ -76,7 +83,7 @@
   var KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 't', ArrowDown: 't', KeyA: 'e', ArrowLeft: 'e', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'r', ShiftRight: 'r' };
   function ligarControles(){
     window.addEventListener('keydown', function(e){
-      if (!ativo || !running) return;
+      if (!ativo || !running || vr) return;
       if (travado) { if (KEYMAP[e.code]) e.preventDefault(); return; }
       if (inter && inter.aberto()) { if (e.key === 'Escape') { e.preventDefault(); inter.fechar(); } return; }
       if (sentado) { // sentado: E, Enter, Espaço, Esc ou qualquer tecla de andar levanta
@@ -92,17 +99,17 @@
     window.addEventListener('blur', soltarEntrada);
     var drag = null;
     function dedoDoToque(e){ return e.pointerType === 'touch' && O.plataforma && O.plataforma.modoToque(); }
-    canvas.addEventListener('pointerdown', function(e){ if (dedoDoToque(e)) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('girando'); canvas.focus(); });
+    canvas.addEventListener('pointerdown', function(e){ if (vr || dedoDoToque(e)) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('girando'); canvas.focus(); });
     canvas.addEventListener('pointermove', function(e){
       if (!drag || !running) return;
       cam3.girar(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; esconderDica();
     });
     function soltar(){ drag = null; canvas.classList.remove('girando'); }
     canvas.addEventListener('pointerup', soltar); canvas.addEventListener('pointercancel', soltar);
-    canvas.addEventListener('wheel', function(e){ if (!running) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
+    canvas.addEventListener('wheel', function(e){ if (!running || vr) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
     canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     document.addEventListener('visibilitychange', function(){
-      if (!ativo) return;
+      if (!ativo || vr) return;   // em VR quem manda é a sessão: parar o desenho congelaria a imagem no headset
       if (document.hidden) { if (running) { parar(); running = 'oculto'; } salvar(); }
       else if (running === 'oculto') { running = false; iniciar(); }
     });
@@ -153,7 +160,13 @@
   function loop(){
     if (!running) return;
     var dt = Math.min(clock.getDelta(), 0.05); t += dt;
-    if (sentado || travado) { player.andar(0, 0); st.vx = st.vz = 0; }
+    if (vr) {   // VR: a cabeça rastreada é o jogador (mesma colisão e mesmo piso do computador); o Benben fica oculto
+      vrAntes.x = st.x; vrAntes.z = st.z;
+      vr.passo(dt, amb, st, RAIO);
+      if (Math.hypot(st.x - vrAntes.x, st.z - vrAntes.z) > 0.01) mexeu = true;
+      player.root.position.set(st.x, st.y, st.z); player.root.rotation.y = st.rumo; player.andar(0, 0);
+    }
+    else if (sentado || travado) { player.andar(0, 0); st.vx = st.vz = 0; }
     else if (!(inter && inter.aberto())) passo(dt);
     else { player.andar(0, 0); st.vx = st.vz = 0; fisicaPulo(dt); player.root.position.y = st.y + st.jy; } // painel aberto no ar: termina a queda
     player.root.updateMatrixWorld(true);
@@ -163,11 +176,13 @@
     gelatinaPulo(dt);
     if (sentado) avisoLevantar();
     player.update(t, dt);
-    /* a câmera sobe só metade do pulo (e com a suavização dela): acompanha sem solavanco */
-    amb.atualizar(t, camera.position, st, posicionarCamera, dt);
+    /* a câmera sobe só metade do pulo (e com a suavização dela): acompanha sem solavanco. Em VR quem posiciona a câmera é a
+       sessão (rig): o ambiente recebe a posição da cabeça no mundo. */
+    if (vr) { vr.olho(vrOlho); amb.atualizar(t, vrOlho, st, null, dt); if (vr.antesDeDesenhar) vr.antesDeDesenhar(dt); }
+    else amb.atualizar(t, camera.position, st, posicionarCamera, dt);
     renderer.render(scene, camera);
+    if (vr && vr.depoisDeDesenhar) vr.depoisDeDesenhar(dt);
     if (mexeu && t - salvoEm > 1.5) salvar();
-    raf = requestAnimationFrame(loop);
   }
   /* ---------- pulo ---------- */
   var camAlvo = { x: 0, y: 0, z: 0 };
@@ -205,8 +220,14 @@
   }
   function soltarPulo(){ st.jy = 0; st.vy = 0; pulo.fase = 0; sqY = 0; sqV = 0; player.root.scale.setScalar(ESCALA); }
 
-  function iniciar(){ if (running) return; running = true; clock.getDelta(); raf = requestAnimationFrame(loop); }
-  function parar(){ running = false; cancelAnimationFrame(raf); soltarEntrada(); }
+  /* um laço só, por setAnimationLoop: fora do VR é o mesmo requestAnimationFrame da janela; numa sessão WebXR o three passa a
+     usar o da sessão (o da janela não serve ao headset). Nunca há dois laços desenhando ao mesmo tempo. */
+  function iniciar(){ if (running) return; running = true; clock.getDelta(); renderer.setAnimationLoop(loop); }
+  function parar(){
+    soltarEntrada();
+    if (vr) return;   // em VR o desenho nunca para (imagem congelada no headset enjoa); quem trava o controle é o próprio fluxo
+    running = false; renderer.setAnimationLoop(null);
+  }
 
   /* colisor = tronco do Benben na escala do mundo (0,562 u × 0,565 × 0,96 ≈ 0,305 m) */
   function raioDoCorpo(){
@@ -354,8 +375,12 @@
     salvoEm = t; mexeu = false;
     var c = cam3.estado;
     if (sentado) { var sx = st.x, sz = st.z; st.x = sentado.saida.x; st.z = sentado.saida.z; }  // salva o lugar de pé, não o assento
+    /* em VR, dentro da cabine do elevador ou sentado (fora da colisão): salva o lugar seguro que a sessão indicar */
+    var seguro = vr && vr.pontoSeguro ? vr.pontoSeguro() : null, guardado = null;
+    if (seguro) { guardado = { x: st.x, y: st.y, z: st.z, rumo: st.rumo }; st.x = seguro.x; st.y = seguro.y; st.z = seguro.z; if (seguro.rumo != null) st.rumo = seguro.rumo; }
     try { localStorage.setItem(CHAVE, JSON.stringify({ amb: amb.def.id, x: +st.x.toFixed(3), y: +st.y.toFixed(3), z: +st.z.toFixed(3), rumo: +st.rumo.toFixed(3), yaw: +c.yaw.toFixed(3), pitch: +c.pitch.toFixed(3), dist: +c.dist.toFixed(2) })); } catch (e) {}
     if (sentado) { st.x = sx; st.z = sz; }
+    if (guardado) { st.x = guardado.x; st.y = guardado.y; st.z = guardado.z; st.rumo = guardado.rumo; }
   }
   /* saves de um ambiente que mudou de lugar (ex.: o Lab avulso, hoje dentro do 3º andar) passam pela migração dele */
   function lerSalvo(){
@@ -420,6 +445,57 @@
       if (!renderer) return null;
       if (dpr != null && MOVEL) { dpr = Math.max(1, Math.min(dpr, window.devicePixelRatio || 1, 2)); if (Math.abs(dpr - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(dpr); size(); } }
       return renderer.getPixelRatio();
+    },
+    /* ---------- modo VR (src/xr/sessao.js) ----------
+       h = { passo(dt, amb, st, raio), olho(v3), antesDeDesenhar(dt)?, depoisDeDesenhar(dt)?, pontoSeguro()? } */
+    vr: {
+      contexto: function(){ return renderer ? { renderer: renderer, scene: scene, camera: camera, st: st, amb: amb, player: player, raio: RAIO, altura: ALTURA } : null; },
+      ligar: function(h){
+        if (sentado) levantar();
+        if (inter) inter.fechar();
+        soltarPulo(); soltarEntrada(); st.vx = st.vz = 0; travado = false;
+        vr = h; player.root.visible = false;
+        camera.near = NEAR_VR; camera.updateProjectionMatrix();   // as mãos chegam perto dos olhos
+        document.getElementById('aviso').hidden = true;
+        if (!running) iniciar();
+      },
+      /* fim da sessão: o Benben volta onde a cabeça estava (num lugar válido), virado para onde a pessoa olhava, e a câmera em
+         3ª pessoa volta atrás dele, sem salto (a correção da câmera do PR #21 continua valendo) */
+      desligar: function(){
+        if (!vr) return;
+        vr = null; player.root.visible = true; soltarEntrada(); soltarPulo();
+        var p = { x: st.x, z: st.z }; amb.colisao.resolver(p, RAIO, st.y); st.x = p.x; st.z = p.z;
+        var piso = amb.alturaPiso ? amb.alturaPiso(st.x, st.z, st.y) : 0; if (piso != null) st.y = piso;
+        player.root.position.set(st.x, st.y, st.z); player.root.rotation.y = st.rumo;
+        camera.fov = 55; camera.zoom = 1; camera.near = NEAR; camera.updateProjectionMatrix(); size();   // a sessão troca a projeção
+        cam3.atras(st.rumo); player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
+        salvar(); canvas.focus();
+      },
+      ativo: function(){ return !!vr; },
+      /* troca de ambiente dentro da sessão (com a vista escura): sem parar() nem requestAnimationFrame duplo, que não rodam numa
+         sessão imersiva. Monta o ambiente novo, põe o jogador no ponto (ou na chegada) e compila os shaders de uma vez. */
+      irPara: function(id, ponto){
+        if (!vr || !O.ambientes.lista[id] || (amb && amb.def.id === id)) return false;
+        var de = amb ? amb.def.id : null;
+        if (inter) inter.fechar();
+        carregarAmbiente(id);
+        var def = amb.def, chegada = ponto || (def.chegadas && def.chegadas[de]) || def.entrada;
+        posicionar(chegada, null);
+        player.root.visible = false;
+        renderer.compile(scene, camera);
+        salvar();
+        console.info('[Orvalho VR] ambiente: ' + de + ' → ' + id);
+        return true;
+      },
+      /* elevador: as mesmas paradas que o painel do computador usa (def.elevador.paradas de cada ambiente) */
+      elevador: {
+        /* parada do pavimento piso (0–3): { id do ambiente, def, parada } ou null */
+        parada: function(piso){ var id = amb && paradaDe(amb.def, piso) ? amb.def.id : ambienteDoPiso(piso); if (!id) return null; var def = O.ambientes.lista[id]; return { id: id, def: def, parada: paradaDe(def, piso) }; },
+        /* onde o jogador fica ao sair da cabine naquele pavimento */
+        chegada: function(piso){ var r = this.parada(piso); return r ? chegadaElevador(r.def, r.parada) : null; },
+        /* pavimento da parada mais próxima do jogador no ambiente atual (ou null) */
+        atual: function(){ var p = pisoElevador(); return p ? p.piso : null; }
+      }
     },
     /* para testes e depuração */
     _debug: function(){ return { raio: RAIO, escala: ESCALA, st: st, cam: cam3 && cam3.estado, player: player, amb: amb, inter: inter, renderer: renderer, camera: camera, keys: keys, info: renderer && renderer.info, toque: toque }; }

@@ -23,18 +23,22 @@
 
   /* ---------- entrar e sair do mundo ---------- */
   function atualizarBotoes(){ btnCont.hidden = !O.jogo.temSalvo(); }
-  function entrar(continuar){
-    if (exigeInstalacao) return;
+  /* o.imediato: monta o jogo já, sem esperar o véu ser pintado. É a entrada pelo botão "Entrar em VR" (src/xr/sessao.js): a
+     sessão imersiva pode pausar o requestAnimationFrame da janela. Devolve false se o jogo não pode abrir aqui. */
+  function entrar(continuar, o){
+    if (exigeInstalacao) return false;
     veu.hidden = false; veu.classList.remove('some');
     if (avatar) avatar.stop();
-    /* espera o véu cobrir a tela antes de montar a sala (a montagem trava a página por um instante) */
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    function montar(){
       inicio.hidden = true; jogoEl.hidden = false; document.body.classList.add('em-jogo');
-      O.jogo.entrar({ continuar: continuar, aoPronto: function(){
-        veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; }, 520);
-      } });
-    }); });
+      O.jogo.entrar({ continuar: continuar, aoPronto: esconderVeu });
+    }
+    if (o && o.imediato) montar();
+    /* espera o véu cobrir a tela antes de montar a sala (a montagem trava a página por um instante) */
+    else requestAnimationFrame(function(){ requestAnimationFrame(montar); });
+    return true;
   }
+  function esconderVeu(){ veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; }, 520); }
   function voltarInicio(){
     O.jogo.sair();
     jogoEl.hidden = true; inicio.hidden = false; document.body.classList.remove('em-jogo');
@@ -46,5 +50,5 @@
   document.getElementById('hud-casa').addEventListener('click', voltarInicio);
 
   atualizarBotoes();
-  O.app = { entrar: entrar, voltarInicio: voltarInicio };
+  O.app = { entrar: entrar, voltarInicio: voltarInicio, esconderVeu: esconderVeu };
 })(window.Orvalho);

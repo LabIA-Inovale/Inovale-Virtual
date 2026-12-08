@@ -26,6 +26,9 @@ var ARQUIVOS = [
   'ambientes/segundo-andar/moveis-segundo.js', 'ambientes/segundo-andar/segundo-andar.js', 'ambientes/segundo-andar/conteudo.js',
   'src/mobile/toque.js', 'src/mobile/desempenho.js', 'src/mobile/instalacao.js',
   'src/app.js',
+  /* modo VR (WebXR): só age num navegador com immersive-vr; o log vem antes do three no index.html */
+  'src/xr/log.js', 'src/xr/opcoes.js', 'src/xr/rig.js', 'src/xr/desempenho.js', 'src/xr/botoes.js', 'src/xr/veu.js',
+  'src/xr/locomocao.js', 'src/xr/maos.js', 'src/xr/painel.js', 'src/xr/raio.js', 'src/xr/elevador.js', 'src/xr/sessao.js',
   /* logotipos oficiais (parede de parceiros e cards das empresas) */
   'logos/parceiros/acioc.webp',
   'logos/parceiros/ammoc.webp',

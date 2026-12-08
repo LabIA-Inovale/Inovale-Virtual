@@ -1,5 +1,10 @@
 # Handoff para o Claude
 
+> **Atualização de 08/12/2026 (Claude), modo VR:**
+> - o VR (WebXR) foi integrado a partir do Orvalho-VR, de Kalil Massignani da Rosa: `src/xr/` e `docs/vr/INTEGRACAO-WEBXR.md`;
+> - o motor só ganhou ganchos inertes fora da sessão (`O.jogo.vr`, `amb.modoVR/visibilidadeVR/fechadaEm/paradasEscada`, `O.cards`, `O.elevador.viajar`);
+> - mexeu no laço, na câmera, no elevador, nos cards ou na plataforma? Rode `npm run teste:vr` além dos testes de sempre.
+
 > **Atualização de 07/12/2026 (Claude), 2º andar:**
 > - o 2º andar é o ambiente `segundo-andar` (`ambientes/segundo-andar/`), **só recepção e circulação** por restrição de privacidade;
 > - o elevador liga os quatro pavimentos;

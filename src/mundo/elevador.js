@@ -80,18 +80,30 @@
       botoes.forEach(function(bt){
         bt.onclick = function(){
           if (bt.disabled || !aberto) return;
-          var destino = +bt.dataset.piso, sobe = destino > atual;
           botoes.forEach(function(b){ b.disabled = true; });
-          estado.textContent = 'Portas fechando…'; h.portas(atual, false);
-          timers.push(setTimeout(function(){ estado.textContent = 'Em viagem para o ' + andar(destino).nome.replace('Térreo', 'térreo') + '…'; mostrarVisor(atual, sobe ? 'sobe' : 'desce'); }, 650));
-          timers.push(setTimeout(function(){ mostrarVisor(destino, sobe ? 'sobe' : 'desce'); }, 1250));
-          timers.push(setTimeout(function(){ h.mover(destino); h.portas(destino, true); mostrarVisor(destino, ''); estado.textContent = 'Chegamos. Portas abrindo…'; }, 1650));
-          timers.push(setTimeout(sair, 2100));
+          timers = timers.concat(O.elevador.viajar(atual, +bt.dataset.piso, {
+            portas: h.portas, mover: h.mover, fim: sair,
+            texto: function(t){ estado.textContent = t; }, visor: mostrarVisor }));
         };
       });
     },
     aberto: function(){ return aberto; },
-    andares: ANDARES
+    andares: ANDARES,
+
+    /* a viagem, igual no painel do computador e no painel em mundo do VR (src/xr/elevador.js, de Kalil Massignani da Rosa):
+       portas fecham, visor e texto, mover, portas do destino abrem, fim. h = { portas(piso, aberta), mover(destino), fim(),
+       texto(t), visor(piso, sentido) }. Devolve os timers (para cancelar). */
+    viajar: function(atual, destino, h){
+      var ts = [], sentido = destino > atual ? 'sobe' : 'desce';
+      h.texto('Portas fechando…'); h.portas(atual, false);
+      ts.push(setTimeout(function(){ h.texto('Em viagem para o ' + O.elevador.nome(destino) + '…'); h.visor(atual, sentido); }, 650));
+      ts.push(setTimeout(function(){ h.visor(destino, sentido); }, 1250));
+      ts.push(setTimeout(function(){ h.mover(destino); h.portas(destino, true); h.visor(destino, ''); h.texto('Chegamos. Portas abrindo…'); }, 1650));
+      ts.push(setTimeout(function(){ h.fim(); }, 2100));
+      return ts;
+    },
+    nome: function(piso){ return andar(piso).nome.replace('Térreo', 'térreo'); },
+    sigla: function(piso){ return andar(piso).sigla; }
   };
 
   function limpar(){ timers.forEach(clearTimeout); timers = []; }
