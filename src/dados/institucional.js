@@ -4,8 +4,9 @@
 
    Fonte: site oficial do Polo Inovale (páginas "Quem Somos", "Atores", "Incubadoras de Empresas" e a página de cada
    empresa), revisado em 08/12/2026. Links complementares identificam dados de outras fontes.
-   Categorias como o site as publica: "Empresas Residentes" e "Incubadas". Parceiros como a página "Atores" os agrupa:
-   Mantenedores, Parceiros e Apoio. Campo vazio = o site não informa.
+   Categorias como o site as publica: "Empresas Residentes" e "Incubadas" (as incubadas de Joaçaba seguem o documento
+   institucional de dezembro de 2026). Parceiros como o slide institucional os agrupa: Mantenedores, Parceiros e
+   Apoiadores. Campo vazio = a fonte não informa.
    Logotipos: os mesmos publicados pelo Polo, recortados e reduzidos (logos/). São marcas de terceiros. */
 (function(O){
   var SITE = 'https://poloinovale.com.br', CONSULTA = '2026-12-08';
@@ -24,6 +25,9 @@
         'Listado entre as empresas residentes do Centro de Inovação do Polo Inovale.' }, o || {});
   }
   var R = 'Empresa residente', I = 'Empresa incubada';
+  function inc(id, nome, segmento, descricao, site){
+    return emp(id, nome, I, segmento, descricao, site, [], { fonte: FONTE_INCUBACAO, vinculo: 'Empresa incubada na Incubadora de Joaçaba, do Polo Inovale.' });
+  }
 
   var empresas = [
     /* ---------- Empresas Residentes ---------- */
@@ -54,6 +58,10 @@
     emp('athostec', 'Athostec', R, 'Tecnologia da comunicação',
       'Plataforma multicanal que reúne WhatsApp, Messenger, Telegram, chatbot e webchat numa única tela de atendimento; a Athostec Telecom é operadora de telefonia IP.',
       'https://athostec.com.br/', [], conclusaoIncubacao),
+    emp('aurum-engenharia', 'Aurum Engenharia', R, 'Infraestrutura viária e BIM',
+      'Engenharia de infraestrutura rodoviária: projetos de acessos viários, topografia e modelagem BIM. Fundada em 2016, em Joaçaba, venceu a categoria Infraestrutura da competição de projetos do 6º BIM CREA-SC (2024) com o acesso rodoviário a uma filial da Copercampos, em Rio do Campo.',
+      'https://aurum.eng.br/', [], { fonte: SITE + '/blog/empresa-residente-no-polo-inovale-recebe-premio-no-6o-bim-crea-sc-em-florianopolis',
+        fonteComplementar: 'https://aurum.eng.br/', vinculo: 'Apresentada pelo Polo Inovale como empresa residente do Centro de Inovação; sala no 3º andar, ao lado do Laboratório de IA.' }),
     emp('imovago', 'Imovago', R, 'Tecnologia imobiliária',
       'Portal de busca e divulgação de imóveis. Integra anúncios de imobiliárias e corretores a sistemas de CRM, e o interessado negocia diretamente com o anunciante.',
       'https://imovago.com.br/sobre', ['contato@imovago.com.br'], conclusaoIncubacao),
@@ -64,64 +72,52 @@
       'Soluções de apoio à decisão em saúde a partir de biomarcadores digitais e análises preditivas, com ferramentas para terapia intensiva e acompanhamento oncológico.',
       'https://nexohealthcare.org'),
 
-    /* ---------- Incubadas ---------- */
-    emp('julia-vidal', 'Julia Vidal', I, 'Apoio contábil',
-      'Apoio contábil operacional para escritórios de contabilidade: lançamentos, conciliações, fechamentos e obrigações acessórias, sem ampliar a equipe interna.',
-      '', ['(49) 99949-2366', 'contato@juliavidal.cnt.br']),
-    emp('peccin', 'Peccin', I, 'Indústria de alimentos',
-      'Indústria de guloseimas fundada em Erechim (RS), em 1956.',
-      'https://www.peccin.com.br/empresa/', [], { fonteComplementar: 'https://www.peccin.com.br/empresa/' }),
-    emp('diben', 'DiBem', I, 'Saúde mental no trabalho',
-      'Plataforma de diagnóstico, acompanhamento e promoção de um ambiente de trabalho saudável, alinhada à NR-1, com diagnóstico psicossocial e indicadores para a gestão.',
-      'https://dibem.com.br/', ['(49) 9 9193-6872']),
-    emp('prontai', 'ProntAI', I, 'Inteligência artificial em saúde',
-      'Inteligência artificial que escuta, transcreve e organiza a consulta médica e gera documentos clínicos como anamneses, receitas, pedidos de exames e atestados.',
-      '', ['(49) 9194-9451'], { fonteComplementar: FONTE_NASCER }),
-    emp('adaptare-software', 'Adaptare Software', I, 'Tecnologia para o agro',
-      'Criadora do Farol do Agro, programa que ensina profissionais do campo a automatizar processos com inteligência artificial e ferramentas no-code, mesmo sem programar.',
-      '', [], { fonteComplementar: FONTE_NASCER }),
+    /* ---------- Incubadas ----------
+       Incubadora de Joaçaba: as dez empresas do "Mapa do Perfil das Startups Incubadas" (documento institucional do Polo,
+       dezembro de 2026), com o setor e a solução como o documento os descreve. Setor "a confirmar" fica em branco.
+       Sites só os já confirmados. A 2iAD (Água Doce) é outra incubadora: fica fora do diretório de Joaçaba. */
+    inc('adaptare-software', 'Adaptare Software', 'Tecnologia e automação',
+      'Desenvolve um sistema de atendimento ao público por aplicativo, com uso de automação.'),
+    inc('b-side-social', 'B.Side Social', 'Marketing digital',
+      'Desenvolve um sistema de marketing digital com automação de processos por meio de inteligência artificial.'),
+    inc('busqme', 'BusqMe', 'Plataforma de serviços',
+      'Cria um aplicativo com os contatos de prestadores de serviço, como as antigas "páginas amarelas" das listas telefônicas.',
+      'https://app.busqme.com.br/'),
+    inc('diben', 'DiBem', 'Saúde e bem-estar corporativo',
+      'Desenvolve uma plataforma de gestão da saúde dos colaboradores.', 'https://dibem.com.br/'),
+    inc('mocaplus', 'MocaPlus', 'Gestão empresarial e tecnologia',
+      'Desenvolve um software de apoio à gestão de pequenas empresas, que dispensa a necessidade de um atendimento personalizado.'),
+    inc('nexus', 'Nexus', 'Automação residencial e comercial',
+      'Centraliza os sistemas de automação residencial em um único software de gerenciamento.'),
+    inc('prontai', 'ProntAI', 'Saúde e tecnologia',
+      'Desenvolve uma plataforma que automatiza a criação do registro médico durante a consulta, para manter o foco do médico no paciente.'),
+    inc('quatroin', 'QuatroIn', 'Engenharia e tecnologia',
+      'Desenvolve soluções para diferentes problemas com o uso de softwares e inteligência artificial.', 'https://www.quatroin.com.br'),
+    inc('so-faar-so-good', 'So faar so good', 'Tecnologia e controle de qualidade',
+      'Aprimora um software de controle de qualidade aplicável a diversas áreas, para melhorar o desenvolvimento de produtos; um dos objetivos é usá-lo também no treinamento de novos funcionários.'),
+    inc('rubens-acessoria-em-negocios', 'Rubens Acessoria Em Negócios', '',
+      'Desenvolve uma plataforma SaaS que centraliza toda a operação de uma imobiliária em um único ambiente digital, da entrada do imóvel na carteira à administração contínua do contrato, reduzindo retrabalho, aumentando a rastreabilidade das informações e diminuindo riscos operacionais.'),
     emp('pioneiro-ecometais', 'Pioneiro Ecometais', I, 'Sustentabilidade',
       'Busca uma solução para a escória ferrosa da reciclagem de baterias chumbo-ácido, que pode substituir parte do agregado miúdo em artefatos de concreto.',
       'https://www.bateriaspioneiro.com.br', ['(49) 99969-1047'], { incubadora: '2iad', vinculo: 'A Prefeitura de Água Doce identificou o projeto como incubado na 2iAD em 2025.', fonteComplementar: FONTE_2IAD }),
     emp('brm-grupo', 'BRM Grupo', I, 'Tecnologia contábil rural',
       'Plataforma para contadores que atendem produtores rurais: automatiza o preenchimento do livro caixa do imposto de renda.',
-      'https://ruraliz3.com', ['(49) 9969-7228'], { incubadora: '2iad', vinculo: 'A Prefeitura de Água Doce identificou o projeto Ruralize como incubado na 2iAD em 2025.', fonteComplementar: FONTE_2IAD }),
-    emp('prestto', 'Prestto', I, 'Mercado inteligente',
-      'Catalogada como startup no Mapa da Inovação do Polo. A ficha pública a apresenta como Prestto Mercado Inteligente, sem detalhar o produto.',
-      '', ['+55 49 9915-4936'], { fonteComplementar: SITE + '/mapa-da-inovacao' }),
-    emp('catavento', 'CataVento', I, 'Soluções de gestão',
-      'Desenvolve ferramentas de gestão para organizar processos internos e apoiar o trabalho de equipes e gestores.',
-      '', ['+55 49 9 9172-1153', 'contato@catavento.tec.br']),
-    emp('juridioque', 'JURIDIOQUE?', I, 'Conteúdo jurídico e contábil',
-      'Plataforma de conteúdo jurídico e contábil em linguagem simplificada para MEIs, MEs e EPPs, da abertura ao encerramento da empresa.',
-      ''),
-    emp('mocaplus', 'MocaPlus', I, 'Assessoria para MEIs',
-      'Assessoria que combina gestão financeira, contábil e marketing digital para MEIs e pequenas empresas, com atendimento humanizado.',
-      ''),
-    emp('busqme', 'BusQme', I, 'Aplicativo de serviços',
-      'Aplicativo que facilita a busca e a contratação de prestadores de serviço, de eletricistas a professores particulares e fotógrafos.',
-      'https://app.busqme.com.br/'),
-    emp('hous-expert', 'Hous Expert', I, 'Tecnologia imobiliária',
-      'Plataforma imobiliária com precificação de imóveis por inteligência artificial e parcerias entre corretores com segurança jurídica.',
-      ''),
-    emp('dom-99-marketing-de-coerencia', 'DOM/99 · Marketing de Coerência', I, 'Estratégia de marca',
-      'Consultoria estratégica em marketing e gestão de marca, criadora do Marketing de Coerência: propósito, identidade e comunicação antes de qualquer campanha.',
-      'https://www.dom99.com.br', ['tati@dom99.com.br']),
-    emp('quatroin', 'Quatroin', I, 'Software, inteligência artificial e sistemas embarcados',
-      'Desenvolve software sob medida, sistemas embarcados e aplicações de visão computacional. Um de seus produtos, o Q-Lúmen, permite monitorar luminárias públicas e programar o acendimento à distância.',
-      'https://www.quatroin.com.br', ['contato@quatroin.com.br'],
-      { vinculo: 'O Polo anunciou o ingresso da Quatroin na Incubadora Joaçaba em junho de 2024 e mantém a empresa no catálogo de incubadas.', fonteComplementar: FONTE_GRADUACAO })
+      'https://ruraliz3.com', ['(49) 9969-7228'], { incubadora: '2iad', vinculo: 'A Prefeitura de Água Doce identificou o projeto Ruralize como incubado na 2iAD em 2025.', fonteComplementar: FONTE_2IAD })
   ];
 
-  /* página "Atores" do site: mantenedores, parceiros e apoio (sem a palavra "patrocinadores": não é o termo do Polo) */
-  function ator(id, nome, grupo){ return { id: id, nome: nome, grupo: grupo, logo: 'logos/parceiros/' + id + '.webp', fonte: SITE + '/ator/' + id, consulta: CONSULTA }; }
+  /* parceiros do Polo como o slide institucional os apresenta (dezembro de 2026): 17 instituições em três grupos.
+     Nunca "patrocinadores": não é o termo do Polo. Fonte de cada uma: a página "Atores" do site (a SCTI, que não está lá,
+     aponta para o site da secretaria; a marca oficial vem da identidade visual do Governo do Estado, CIASC). */
+  function ator(id, nome, grupo, fonte){ return { id: id, nome: nome, grupo: grupo, logo: 'logos/parceiros/' + id + '.webp', fonte: fonte || SITE + '/ator/' + id, consulta: CONSULTA }; }
+  var M = 'Mantenedores', P = 'Parceiros', A = 'Apoiadores';
   var parceiros = [
-    ator('acioc', 'ACIOC', 'Mantenedores'), ator('ammoc', 'AMMOC', 'Mantenedores'), ator('joacaba', 'Prefeitura de Joaçaba', 'Mantenedores'),
-    ator('luzerna', 'Município de Luzerna', 'Mantenedores'), ator('sindimec', 'Sindimec', 'Mantenedores'), ator('unoesc', 'Unoesc', 'Mantenedores'),
-    ator('nsc-tv', 'NSC TV', 'Parceiros'), ator('valle-innovation', 'Valle Innovation', 'Parceiros'), ator('prefeitura-de-agua-doce', 'Prefeitura de Água Doce', 'Parceiros'),
-    ator('cdl-joacaba', 'CDL Joaçaba', 'Parceiros'), ator('epagri', 'Epagri', 'Parceiros'), ator('fiesc', 'FIESC', 'Parceiros'),
-    ator('ifc', 'IFC · Campus Luzerna', 'Parceiros'), ator('sebrae', 'Sebrae', 'Parceiros'), ator('senac', 'Senac', 'Parceiros'), ator('sesc', 'Sesc', 'Parceiros'),
-    ator('fapesc', 'FAPESC', 'Apoio'), ator('governo-santa-catarina', 'Governo de Santa Catarina', 'Apoio'), ator('rede-catarinense', 'Rede Catarinense de Centros de Inovação', 'Apoio')
+    ator('acioc', 'ACIOC', M), ator('ammoc', 'AMMOC', M), ator('joacaba', 'Prefeitura de Joaçaba', M),
+    ator('luzerna', 'Prefeitura de Luzerna', M), ator('sindimec', 'SINDIMEC', M), ator('unoesc', 'UNOESC', M),
+    ator('cdl-joacaba', 'CDL Joaçaba', P), ator('ifc', 'Instituto Federal Catarinense', P), ator('fiesc', 'FIESC', P),
+    ator('epagri', 'Epagri', P), ator('senac', 'Senac', P), ator('sesc', 'Sesc', P), ator('sebrae', 'Sebrae', P),
+    ator('fapesc', 'FAPESC', A), ator('rede-catarinense', 'Rede Catarinense de Centros de Inovação', A),
+    ator('scti', 'SCTI · Secretaria de Estado da Ciência, Tecnologia e Inovação', A, 'https://www.scti.sc.gov.br/'),
+    ator('governo-santa-catarina', 'Governo de Santa Catarina', A)
   ];
 
   var porId = {}; empresas.forEach(function(e){ porId[e.id] = e; });
@@ -172,7 +168,7 @@
       descricao: 'Nesta visita 3D, você explora os quatro pavimentos do Centro de Inovação com o Benben. Os pontos de interação ajudam a localizar os espaços e conhecer as instituições e empresas do Polo.',
       fonte: 'https://github.com/millerinds/Orvalho' }
   };
-  O.institucional = {
+  O.institucional = { grupos: [M, P, A],
     consulta: CONSULTA,
     polo: polo, fichas: fichas,
     incubadoras: [

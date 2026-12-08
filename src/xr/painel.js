@@ -198,7 +198,7 @@
         y += Math.ceil(itens.length / cols) * (h + gap) + 10;
       }
       if (c.diretorio) grade(O.institucional.diretorio(c.diretorio), true);
-      if (c.parceiros) ['Mantenedores', 'Parceiros', 'Apoio'].forEach(function(gr){
+      if (c.parceiros) O.institucional.grupos.forEach(function(gr){
         var ps = O.institucional.parceiros.filter(function(p){ return p.grupo === gr; }); if (!ps.length) return;
         par(gr, 32, 900, COR.ink, F.titulo, 12); grade(ps, false);
       });
