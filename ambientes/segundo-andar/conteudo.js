@@ -1,30 +1,17 @@
-/* Conteúdo dos painéis do 2º andar. Só o que a sinalização visível da recepção mostra (fotos S01–S14): nenhum dado das
-   empresas foi inventado e nada do interior das salas é descrito. Trocar pelo texto oficial (e tirar o demo) quando o
-   Polo Inovale e as empresas fornecerem. */
+/* Conteúdo dos painéis do 2º andar. As duas empresas (Sancon e Pronnus Tecnologia) vêm da base institucional
+   (src/dados/institucional.js, fonte: site oficial do Polo Inovale); aqui só fica onde cada uma está no andar.
+   Nada do interior das salas é descrito: a visita é só a recepção e a circulação. */
 Orvalho.conteudo['segundo-andar'] = {
   'elevador': {
     demo: false, kicker: 'Elevador', titulo: 'Térreo, 1º, 2º e 3º andar',
     texto: 'Chame a cabine, entre e escolha o pavimento. O térreo e o 1º andar levam ao Hall do Polo Inovale; o 3º andar, ao corredor do Laboratório de Inteligência Artificial.',
-    itens: [['Neste andar', 'recepção da SANCON, sala 204 (Pronnus Tecnologia), sala Safira, banheiros e copa'], ['Visita', 'só a recepção e a circulação']]
+    itens: [['Neste andar', 'recepção da Sancon, sala 204 (Pronnus Tecnologia), banheiros e copa'], ['Visita', 'só a recepção e a circulação']]
   },
-  'sancon': {
-    demo: true, kicker: 'Empresa do 2º andar', titulo: 'SANCON',
-    texto: 'Recepção envidraçada de frente para o elevador, com a marca iluminada na parede e o balcão de atendimento logo abaixo. No tapete da porta: "Juntos, transformamos o tempo em resultados". A sala é privada: a porta fica fechada.',
-    itens: [['Sobre a empresa', 'texto oficial pendente']]
-  },
-  'pronnus': {
-    demo: true, kicker: 'Empresa do 2º andar', titulo: 'Sala 204 · Pronnus Tecnologia',
-    texto: 'Porta de vidro na quina da recepção, com a placa 204. Pelo vidro se vê a parede com a marca da Pronnus Tecnologia. A sala é privada: a porta fica fechada.',
-    itens: [['Sobre a empresa', 'texto oficial pendente']]
-  },
-  'safira': {
-    demo: true, kicker: 'Sala do 2º andar', titulo: 'Safira',
-    texto: 'Porta branca ao lado do painel de vidro jateado com o nome da sala. Sala privada: a porta fica fechada.',
-    itens: [['Sobre a sala', 'uso não informado']]
-  },
+  'sancon': { empresa: 'sancon', local: '2º andar · recepção diante do elevador' },
+  'pronnus': { empresa: 'pronnus-tecnologia', local: '2º andar · sala 204' },
   'banheiros': {
     demo: false, kicker: 'Serviços', titulo: 'Banheiros e copa',
-    texto: 'No nicho do corredor, ao lado do hidrante. A placa indica: Masculino, Feminino, Cadeirante e Copa.',
+    texto: 'No nicho do corredor, ao lado do hidrante: Masculino, Feminino e PCD. A placa-bandeira também indica a copa.',
     itens: [['Onde', 'corredor à direita de quem sai do elevador']]
   }
 };

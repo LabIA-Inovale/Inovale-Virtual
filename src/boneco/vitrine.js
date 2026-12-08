@@ -20,7 +20,8 @@
     var key = new THREE.DirectionalLight(0xffffff, 0.5); key.position.set(-2, 3.5, 4); scene.add(key);
 
     var still = O.still;
-    var doll = O.criarBoneco({ sombra: !!o.floor, swayK: o.drag ? 0.5 : 1 });
+    /* modelo: 'benben' (tela inicial) usa o robô; sem modelo, o boneco de gelatina (mesma API) */
+    var doll = (o.modelo === 'benben' && O.criarBenBen ? O.criarBenBen : O.criarBoneco)({ sombra: !!o.floor, swayK: o.drag ? 0.5 : 1 });
     scene.add(doll.root);
     var clock = new THREE.Clock(), running = false, raf = 0;
 
@@ -44,7 +45,7 @@
     }
     if (window.ResizeObserver) new ResizeObserver(size).observe(canvas);
 
-    /* olhar e braços seguem o mouse (em pixels até a cabeça, como no kit) */
+    /* olhar segue o mouse (em pixels até a cabeça, como no kit); o boneco antigo também ergue os braços */
     var tmp = new THREE.Vector3();
     function toScreen(obj, r){
       obj.getWorldPosition(tmp).project(camera);
@@ -54,7 +55,7 @@
       if (!running || (e.pointerType && e.pointerType !== 'mouse')) return;
       var r = canvas.getBoundingClientRect(), hp = toScreen(doll.head, r), reach = o.reach || 260;
       doll.olhar((e.clientX - hp.x) / reach, -(e.clientY - hp.y) / reach);
-      if (o.raiseBox && e.clientY < o.raiseBox.getBoundingClientRect().top) {
+      if (o.raiseBox && !doll.modelo && e.clientY < o.raiseBox.getBoundingClientRect().top) {
         var br = o.raiseBox.getBoundingClientRect(), cx = br.left + br.width / 2, dx = e.clientX - cx, both = Math.abs(dx) < br.width * 0.5;
         var sR = toScreen(doll.armR, r), sL = toScreen(doll.armL, r);
         var aR = Math.atan2(e.clientX - sR.x, -(sR.y - e.clientY)), aL = Math.atan2(e.clientX - sL.x, -(sL.y - e.clientY));

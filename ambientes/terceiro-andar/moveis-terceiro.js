@@ -105,27 +105,46 @@
   };
   A['persiana-rolo'] = function(){ var c = cv(64, 128), x = c.getContext('2d'); x.fillStyle = 'rgba(214,218,214,.9)'; x.fillRect(0, 0, 64, 128); x.fillStyle = 'rgba(160,166,160,.9)'; x.fillRect(0, 120, 64, 8); return tx(c); };
   A['engenharia'] = function(){ var c = cv(400, 60), x = c.getContext('2d'); x.clearRect(0, 0, 400, 60); txt(x, 'ENGENHARIA', 200, 32, '700 34px Figtree, Arial', '#33363b', 'center'); return tx(c); };
+  /* logotipo oficial (logos/empresas, site do Polo) aplicado sobre a arte da porta quando a imagem chega.
+     modo "branco": fundo branco some e as partes escuras viram branco (marca vazada sobre a porta escura); a cor viva fica. */
+  function logoOficial(c, t, src, bx, by, bw, bh, modo, corte){
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function(){
+      var k = corte || 0, iw = im.width - 2 * k, ih = im.height - 2 * k, e = Math.min(bw / iw, bh / ih), w = Math.round(iw * e), h = Math.round(ih * e);
+      var o = document.createElement('canvas'); o.width = w; o.height = h; var ox = o.getContext('2d'); ox.drawImage(im, k, k, iw, ih, 0, 0, w, h);
+      if (modo === 'branco') {
+        var d = ox.getImageData(0, 0, w, h), p = d.data;
+        for (var i = 0; i < p.length; i += 4) {
+          var r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+          if (mn > 225) p[i + 3] = 0;                                   // fundo branco
+          else if (sat < 0.45 || b > r) { var a = 255 - mn; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = Math.min(255, a * 1.4); }   // azul-marinho → branco
+        }
+        ox.putImageData(d, 0, 0);
+      }
+      c.getContext('2d').drawImage(o, bx + (bw - w) / 2, by + (bh - h) / 2); t.needsUpdate = true;
+    };
+    im.src = src;
+  }
   A['porta-salus'] = function(){   // T12, T24–T29: azul-marinho, triângulo laranja, "SALUS · MÉTODO SALUS"
     var c = cv(256, 580), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 580);
     g.addColorStop(0, '#0f1730'); g.addColorStop(0.7, '#14224a'); g.addColorStop(1, '#1d4fa8'); x.fillStyle = g; x.fillRect(0, 0, 256, 580);
-    x.fillStyle = '#f39a1e'; x.beginPath(); x.moveTo(128, 70); x.lineTo(160, 128); x.lineTo(96, 128); x.closePath(); x.fill();
-    txt(x, 'SALUS', 128, 156, '800 34px Figtree, Arial', '#ffffff', 'center');
+    var t = tx(c);   // marca oficial (Salus Dermatoglifia) aplicada em branco e laranja, como o adesivo da porta
     for (var i = 0; i < 6; i++) { x.fillStyle = 'rgba(160,190,255,.45)'; rr(x, 50 + (i % 2) * 12, 196 + i * 18, 156 - (i % 2) * 24, 6, 3); x.fill(); }
     txt(x, 'MÉTODO SALUS', 128, 330, '800 22px Figtree, Arial', '#ffffff', 'center'); txt(x, 'Individualidade Biológica', 128, 354, '700 14px Figtree, Arial', '#f39a1e', 'center');
     for (i = 0; i < 4; i++) { x.fillStyle = 'rgba(160,190,255,.4)'; rr(x, 44, 380 + i * 16, 168, 5, 2); x.fill(); }
     x.strokeStyle = 'rgba(120,190,255,.5)'; x.lineWidth = 2; for (i = 0; i < 4; i++) { x.beginPath(); x.arc(128, 520, 18 + i * 14, 0, Math.PI * 2); x.stroke(); }
-    return tx(c);
+    logoOficial(c, t, 'logos/empresas/salus-dermatoglifia.webp', 18, 66, 220, 100, 'branco');
+    return t;
   };
   A['porta-athostec'] = function(){   // T30, T45: violeta-azulado, marca em "A" (simplificada) e o lema legível na porta
     var c = cv(256, 580), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 580);
     g.addColorStop(0, '#3b2a8f'); g.addColorStop(1, '#1f2d7a'); x.fillStyle = g; x.fillRect(0, 0, 256, 580);
     x.strokeStyle = 'rgba(140,170,255,.25)'; x.lineWidth = 1.5; for (var i = 0; i < 14; i++) { x.beginPath(); x.moveTo(0, 300 + i * 22); x.lineTo(256, 250 + i * 26); x.stroke(); }
-    x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(70, 210); x.lineTo(118, 90); x.lineTo(140, 90); x.lineTo(112, 160); x.lineTo(150, 160); x.lineTo(140, 186); x.lineTo(102, 186); x.lineTo(92, 210); x.closePath(); x.fill();
-    x.beginPath(); x.moveTo(146, 200); x.lineTo(200, 96); x.lineTo(206, 102); x.lineTo(160, 208); x.closePath(); x.fill();
-    txt(x, 'ATHOSTEC', 128, 252, '800 30px Figtree, Arial', '#ffffff', 'center');
+    var t = tx(c);   // marca oficial da Athostec (logos/empresas) no lugar da versão simplificada
     x.fillStyle = '#ffffff'; x.fillRect(100, 300, 56, 56); x.fillStyle = '#2a2f7f'; for (i = 0; i < 9; i++) x.fillRect(104 + (i % 3) * 17, 304 + Math.floor(i / 3) * 17, 12, 12);   // quadrado genérico (sem QR real)
     ['Evolução,', 'Desenvolvimento e', 'Gestão de Alta Qualidade'].forEach(function(l, k){ txt(x, l, 128, 410 + k * 22, '600 15px Figtree, Arial', '#e8ecff', 'center'); });
-    return tx(c);
+    logoOficial(c, t, 'logos/empresas/athostec.webp', 20, 70, 216, 200, null, 7);
+    return t;
   };
   A['porta-unimed'] = function(){     // porta branca com a placa verde e o aviso escuro (T37, T46)
     var c = cv(256, 580), x = c.getContext('2d'); x.fillStyle = '#eef0f1'; x.fillRect(0, 0, 256, 580);

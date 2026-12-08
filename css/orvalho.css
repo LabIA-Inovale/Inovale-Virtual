@@ -409,6 +409,49 @@ body.em-jogo{overflow:hidden}
 .painel-back.conversa .painel h2{font-size:1.35rem}
 .painel-back.conversa .painel ul{margin-bottom:4px}
 
+/* cards institucionais (empresa, diretório, parceiros): mesma moldura Aero, leitura mais calma.
+   Tipografia: título Nunito, corpo Figtree, metadados em versalete; sombras curtas; a marca nunca distorce (contain). */
+.painel-back.tipo-empresa .painel{width:min(520px,100%)}
+.painel-back.tipo-diretorio .painel{width:min(760px,100%)}
+.painel{overscroll-behavior:contain}
+.painel h2{text-wrap:balance}
+.card-cab{display:flex; flex-direction:column; align-items:flex-start; margin:0 0 16px; padding-right:44px}
+.card-logo{width:100%; height:112px; display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); padding:16px 22px; border-radius:18px; background:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(12,44,74,.08),0 6px 18px -8px rgba(12,44,74,.28)}
+.card-logo img{width:100%; height:100%; min-height:0; object-fit:contain; display:block}
+.card-logo.sem-logo,.card-marca-logo.sem-logo{font:800 1.05rem/1.2 var(--f-display); color:var(--ink); text-align:center}
+.painel-back.tipo-empresa .kicker{font:700 .7rem/1.2 var(--f-body); text-transform:uppercase; letter-spacing:.09em; margin-bottom:6px}
+.painel-back.tipo-empresa h2{font-size:1.6rem; letter-spacing:-.01em; margin-bottom:2px}
+.card-seg{font:600 .9rem/1.3 var(--f-body); color:var(--aqua-deep)!important; margin:0 0 14px!important}
+.card-desc{font-size:.98rem; line-height:1.6; color:var(--ink)!important; margin-bottom:14px!important}
+.card-local{display:flex; align-items:center; gap:8px; font-size:.84rem; color:var(--ink-soft)!important}
+.card-local::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--aqua); box-shadow:0 0 0 3px rgba(22,188,196,.2); flex:none}
+.painel .card-contatos{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px}
+.painel .card-contatos li{padding:5px 11px; border-radius:999px; border:1px solid rgba(12,44,74,.12); background:rgba(255,255,255,.85);
+  font:600 .8rem/1.3 var(--f-body); color:var(--ink); user-select:text; -webkit-user-select:text}
+.card-acoes{display:flex; flex-wrap:wrap; gap:10px; margin:2px 0 4px}
+.card-site{text-decoration:none; flex-direction:column; align-items:flex-start; gap:1px; height:auto; min-height:48px; padding:9px 22px 10px}
+.card-site small{font:600 .7rem/1.2 var(--f-body); opacity:.85}
+.card-voltar{display:inline-flex; align-items:center; gap:6px; margin:0 0 12px; padding:6px 12px 6px 10px; border-radius:999px; border:1px solid rgba(12,44,74,.14);
+  background:rgba(255,255,255,.8); color:var(--ink); font:700 .8rem/1.2 var(--f-body); cursor:pointer; transition:background .15s, transform .15s}
+.card-voltar:hover{background:#fff; transform:translateX(-2px)}
+.card-grupo{font:700 .72rem/1.2 var(--f-body); text-transform:uppercase; letter-spacing:.09em; color:var(--ink-soft); margin:16px 0 8px; display:flex; align-items:center; gap:10px}
+.card-grupo::after{content:""; flex:1; height:1px; background:rgba(12,44,74,.12)}
+.painel .card-grade{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; margin:6px 0 10px; padding:0; list-style:none}
+.painel .card-marca{display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:8px; border-radius:16px; border:1px solid rgba(12,44,74,.08);
+  background:rgba(255,255,255,.72); color:var(--ink); font:700 .76rem/1.25 var(--f-body); text-align:center; min-width:0}
+button.card-marca{cursor:pointer; transition:transform .18s cubic-bezier(.2,.9,.3,1.2), box-shadow .18s, background .18s}
+button.card-marca:hover{transform:translateY(-2px); background:#fff; box-shadow:0 8px 18px -10px rgba(12,44,74,.45)}
+button.card-marca:focus-visible,.card-voltar:focus-visible,.card-site:focus-visible{outline:3px solid var(--aqua); outline-offset:2px}
+.card-marca span{overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+.card-marca-logo{height:70px; display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); padding:8px 10px; border-radius:11px; background:#fff; box-shadow:0 0 0 1px rgba(12,44,74,.06)}
+.card-marca-logo img{width:100%; height:100%; min-height:0; object-fit:contain; display:block}
+#painel-c > *{animation:card-in .32s cubic-bezier(.2,.8,.3,1) both}
+#painel-c > *:nth-child(2){animation-delay:.03s} #painel-c > *:nth-child(3){animation-delay:.06s} #painel-c > *:nth-child(n+4){animation-delay:.09s}
+@keyframes card-in{from{opacity:0; transform:translateY(6px)}}
+@media (max-height:500px){ .card-logo{height:78px; padding:10px 18px} .card-cab{margin-bottom:10px} .card-marca-logo{height:56px} }
+@media (prefers-reduced-motion:reduce){ #painel-c > *,.painel,.painel-back{animation:none!important} button.card-marca,.card-voltar{transition:none} }
+
 /* cabine do elevador: transição controlada sem descarregar o ambiente ou o avatar */
 /* painel da cabine à direita: as portas abrindo e fechando continuam visíveis na cena */
 .elevador-ui{position:absolute;inset:0;z-index:9;display:grid;place-items:center end;padding:20px 4vw;background:linear-gradient(to left,rgba(8,17,28,.5),rgba(8,17,28,0) 62%)}

@@ -153,17 +153,15 @@
   /* ---------- textos que dependem do modo (rótulos acessíveis; os textos visíveis usam .so-mesa/.so-toque no HTML) ---------- */
   var ROTULOS = [
     [canvas, 'aria-label', 'Cena 3D. Use W, A, S, D para andar e arraste para girar a câmera.', 'Cena 3D. Use o joystick para andar e arraste o dedo para girar a câmera.'],
-    [document.getElementById('hud-prov'), 'aria-label', 'Abrir o provador (P)', 'Abrir o provador'],
-    [document.getElementById('hud-prov'), 'title', 'Provador (P)', 'Provador'],
     [document.getElementById('painel-x'), 'title', 'Fechar (Esc)', 'Fechar'],
-    [document.getElementById('avatar-btn'), 'aria-label', 'Seu perfil. Abrir o provador do boneco', 'Seu perfil. Toque para abrir o provador do boneco']
+    [document.getElementById('avatar-btn'), 'aria-label', 'Benben, o robô do Polo Inovale. Clique para ele acenar', 'Benben, o robô do Polo Inovale. Toque para ele acenar']
   ];
   function textos(){ var t = P.modoToque(); ROTULOS.forEach(function(r){ if (r[0]) r[0].setAttribute(r[1], t ? r[3] : r[2]); }); }
   textos();
 
   function esconderDica(){ if (dicaToque && !dicaToque.classList.contains('some')) { clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dicaToque.classList.add('some'); }, 1800); } }
 
-  /* ---------- estado a cada quadro: some com painéis, elevador, provador e véu; botão de interação; girar o aparelho ---------- */
+  /* ---------- estado a cada quadro: some com painéis, elevador e véu; botão de interação; girar o aparelho ---------- */
   var mqRetrato = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
   function veuAberto(){ var v = document.getElementById('veu'); return v && !v.hidden && !v.classList.contains('some'); }
   function quadro(){
@@ -174,7 +172,7 @@
     if (!P.modoToque()) { if (!bloqueado) { bloqueado = true; soltarTudo(); } if (!girarEl.hidden) girarEl.hidden = true; return; }
     var retrato = ativo && !!(mqRetrato && mqRetrato.matches);
     if (girarEl.hidden === retrato) girarEl.hidden = !retrato;
-    var livre = ativo && !retrato && O.jogo.livre() && !(O.provador && O.provador.aberto()) && !(O.elevador && O.elevador.aberto()) && !veuAberto();
+    var livre = ativo && !retrato && O.jogo.livre() && !(O.elevador && O.elevador.aberto()) && !veuAberto();
     if (livre === bloqueado) { bloqueado = !livre; camada.classList.toggle('bloqueado', bloqueado); if (bloqueado) soltarTudo(); }
     var it = livre ? O.jogo.interacao() : null;
     if (it) { if (btInterTxt.textContent !== it.rotulo) btInterTxt.textContent = it.rotulo; btInter.classList.toggle('levantar', it.levantar); }

@@ -160,6 +160,27 @@
   [[10.2, 0.09, -2.0], [19.4, 0.09, -2.0], [33.2, -0.03, -7.7], [3, -0.03, -20]].forEach(function(p){
     add('arvore', p[0], p[2], { y: p[1] });
   });
+  /* entorno (07/12/2026): só cenário, sem colisão (o Benben não sai da calçada coberta). Segunda fileira de vagas,
+     meio-fio, postes, gramados com arbustos, grade verde e lixeiras de coleta seletiva vistas na H02, árvores ao fundo */
+  [0.9, 17.4].forEach(function(inicio){
+    for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -15.4, { y: -0.012 });
+  });
+  add('carro-branco', 2.3, -15.4, { y: -0.016 });
+  add('carro-grafite', 7.9, -15.4, { y: -0.016, rot: PI });
+  add('carro-vermelho', 21.6, -15.4, { y: -0.016 });
+  add('carro-branco', 27.2, -15.4, { y: -0.016, rot: PI });
+  add('carro-grafite', 2.3, -7.2, { y: -0.016 });
+  for (var mx = -0.9; mx < 12.95; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
+  for (mx = 16.55; mx < 31; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
+  for (var mz = -9.65; mz < -4.6; mz += 1.0) { add('meio-fio', 12.88, mz + 0.5, { rot: PI / 2 }); add('meio-fio', 16.62, mz + 0.5, { rot: PI / 2 }); }
+  for (mx = 12.95; mx < 16.55; mx += 1.0) add('meio-fio', Math.min(mx + 0.5, 16.05), -9.72);
+  for (mx = -1.4; mx < 55; mx += 1.0) add('meio-fio', mx + 0.5, -18.07);
+  [[-1.2, -11.3, PI / 2], [12.7, -11.3, -PI / 2], [16.8, -11.3, PI / 2], [30.8, -11.3, -PI / 2], [43, -11.3, -PI / 2]].forEach(function(p){ add('poste-luz', p[0], p[1], { rot: p[2] }); });
+  for (mx = -1; mx < 55; mx += 1.7) add('arbusto', mx, -19.1 + (Math.round(mx * 7) % 3) * 0.12, { rot: mx });
+  [[9.4, -1.1], [11.0, -2.9], [18.6, -2.9], [20.2, -1.1]].forEach(function(p){ add('arbusto', p[0], p[1], { y: 0.09, rot: p[0] }); });
+  for (mx = -10; mx < 62; mx += 2.5) add('grade-verde', mx + 1.25, -24);
+  add('lixeiras-seletiva', 8.2, -23.3);
+  [[-6, -6], [-8.5, -14], [-5, -22], [37, -6.8], [42.5, -7.6], [49, -6.5], [53, -9], [22, -21.5], [33, -21], [46, -21.8], [58, -21], [15, -27], [30, -28], [-2, -28]].forEach(function(p){ add('arvore', p[0], p[1], { y: -0.03 }); });
 
   Orvalho.ambientes.registrar({
     id: 'hall-inovale',
@@ -174,7 +195,9 @@
       pisoCores: { a: '#cbc5bb', b: '#bfb8ad', brilho: 'rgba(255,255,255,.10)', rejunte: '#9b9489', rejunteLargura: 3, manchas: true } },
     cores: { branca: '#cfccc6', preta: '#1d1e21', madeira: '#ffffff', laje: '#b9ad98', pilar: '#b8ad9b', rodape: '#8f8070' },
     luz: { hemi: 0.55, solForca: 0.45, solPos: [22, 16, -14], ceu: '#dbe8f2', chao: '#cdbfa8' },
-    camera: { pitchMin: -0.45, olharCima: 4, dist: 3.6, distMax: 6.5 },
+    /* area: a câmera também pode recuar sobre a calçada e o estacionamento diante da fachada (os limites invisíveis da
+       calçada barram só o Benben, não a câmera) */
+    camera: { pitchMin: -0.45, olharCima: 4, dist: 3.6, distMax: 6.5, area: [[-2, -17, 33, 0]] },
     bolhas: 12,
 
     paredes: [
@@ -223,6 +246,10 @@
       { r: [12.4, -4.6, 17.1, 0], y0: 3.31, y1: 3.72, cor: '#c2b6a2', rugosidade: 0.85 },                  // laje sobre o forro existente
       { r: [-1.4, -18, 31, -4.6], y0: -0.03, y1: -0.016, cor: '#515c67', rugosidade: 0.95 },               // vagas e corredor
       { r: [31, -18, 55, -11.4], y0: -0.03, y1: -0.016, cor: '#515c67', rugosidade: 0.95 },                  // acesso lateral
+      { r: [-14, -23.4, 64, -18.14], y0: -0.03, y1: -0.02, cor: '#8fb46e', rugosidade: 0.95 },              // gramado ao fundo do estacionamento
+      { r: [31, -11.4, 64, -4.6], y0: -0.03, y1: -0.02, cor: '#8fb46e', rugosidade: 0.95 },                 // gramado a leste
+      { r: [-14, -18, -1.4, -4.6], y0: -0.03, y1: -0.02, cor: '#8fb46e', rugosidade: 0.95 },                // gramado a oeste
+      { r: [-14, -30, 64, -23.4], y0: -0.03, y1: -0.022, cor: '#6f7780', rugosidade: 0.95 },                // rua ao fundo, além da grade
       { r: [12.95, -9.65, 16.55, -4.6], y0: -0.016, y1: -0.004, cor: '#dfe3e6', rugosidade: 0.9 },          // calçada entre as vagas
       { r: [8.7, -3.6, 11.7, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },               // canteiro junto à fachada
       { r: [17.9, -3.6, 20.9, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },
@@ -350,9 +377,11 @@
         portas: [{ lado:'fundo', de:12.3, ate:13.2, arte:'porta-lisa', placa:{ arte:'escada-emergencia', w:0.62, h:0.16 } }] },
       { r: [30.3, 14.6, 31.8, 16.0], y: 4.2, pe: 2.6, cor: '#e7e6e2',
         portas: [{ lado:'fundo', de:30.6, ate:31.5, arte:'porta-lisa', placa:{ arte:'escada-emergencia', w:0.62, h:0.16 } }] },
-      /* 1º andar: entradas dos banheiros (E10, E18) — nichos de 1,2 m no revestimento madeira, com porta no fundo e na lateral */
+      /* 1º andar: entradas dos banheiros (E10, E18) — nichos de 1,2 m no revestimento madeira, com porta no fundo e na lateral.
+         Padrão de 07/12/2026 (três banheiros por andar): o Masculino entra na lateral oeste do primeiro nicho, espelhando a
+         veneziana lateral do segundo; o interior continua sem modelo */
       { r: [23.1, 14.6, 24.9, 15.8], y: 4.2, pe: 2.4, textura: 'madeira',
-        portas: [{ lado:'fundo',de:23.2,ate:23.95,arte:'banheiro-feminino' },{ lado:'fundo',de:24.05,ate:24.8,arte:'veneziana' }] },
+        portas: [{ lado:'fundo',de:23.2,ate:23.95,arte:'banheiro-feminino' },{ lado:'fundo',de:24.05,ate:24.8,arte:'veneziana' },{ lado:'x0',de:14.85,ate:15.6,arte:'banheiro-masculino' }] },
       { r: [25.7, 14.6, 27.3, 15.8], y: 4.2, pe: 2.4, textura: 'madeira',
         portas: [{ lado:'fundo',de:25.8,ate:26.7,arte:'banheiro-pcd' },{ lado:'x1',de:14.85,ate:15.6,arte:'veneziana' }] }
     ],
@@ -416,6 +445,9 @@
       { arte: 'saida', x: 14.75, y: 2.62, z: 0.08, w: 0.36, h: 0.14 },
       /* ===== 1º andar ===== */
       { arte: 'rede-centros', x: 13.6, y: 3.7, z: 11.69, w: 5.0, h: 0.62, rot: PI, transparente: true },        // faixa na laje (X46)
+      /* parede de parceiros: face da laje e da mureta junto à chegada da escada (onde ficava a faixa das fotos H06 e H13),
+         voltada para o térreo. Só os mantenedores, parceiros e apoio oficiais da página "Atores" (src/dados/institucional.js) */
+      { arte: 'parceiros-polo', x: 38.05, y: 4.17, z: 11.68, w: 7.1, h: 1.94, rot: PI },
       { arte: 'acioc-parede', x: 10.47, y: 6.0, z: 17.25, w: 4.4, h: 2.2, rot: -PI / 2 },                      // parede branca do ACIOC (E16)
       { arte: 'veneziana', x: 11.4, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI }, { arte: 'veneziana', x: 29.75, y: 5.25, z: 14.585, w: 0.8, h: 2.1, rot: PI },
       { arte: 'saida', x: 12.5, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI }, { arte: 'saida', x: 30.85, y: 6.62, z: 14.58, w: 0.36, h: 0.14, rot: PI },
@@ -515,6 +547,8 @@
       { id:'acioc', x:11.15, y:5.5, z:12.7, piso:4.2, raio:1.6, rotulo:'ACIOC Hub', conteudo:'acioc' },
       { id:'administrativo', x:42.5, y:5.5, z:13.95, piso:4.2, raio:1.5, rotulo:'Administrativo', conteudo:'administrativo' },
       { id:'incubadora', x:45.8, y:5.5, z:11.1, piso:4.2, raio:1.6, rotulo:'Incubadora Joaçaba', conteudo:'incubadora' },
+      { id:'incubadas', x:45.75, y:5.6, z:5.65, piso:4.2, raio:1.7, rotulo:'Empresas incubadas', conteudo:'incubadas', alvo:[46.47, 5.65, 5.65] },   // cartazes no vidro da Incubadora
+      { id:'parceiros', x:38.3, y:1.4, z:10.85, piso:0, raio:2.4, rotulo:'Parceiros do Polo', conteudo:'parceiros', alvo:[38.0, 4.2, 11.7] },    // parede de parceiros na borda da laje
       { id:'daglie', x:51.0, y:5.2, z:15.65, piso:4.2, raio:1.2, rotulo:'Conversar', conteudo:'daglie', npc:'Dagliê', alvo:[52.6, 5.5, 15.65] },
       { id:'danimara', x:51.45, y:5.2, z:18.75, piso:4.2, raio:1.2, rotulo:'Conversar', conteudo:'danimara', npc:'Danimara', alvo:[53.1, 5.5, 18.75] },
       { id:'salas-incubacao', x:51.4, y:5.6, z:8.8, piso:4.2, raio:1.6, rotulo:'Salas de incubação', conteudo:'salas-incubacao' },

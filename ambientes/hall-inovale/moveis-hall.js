@@ -76,6 +76,43 @@
   }
   T['carro-azul'] = carroEstacionado('puff');
   T['carro-prata'] = carroEstacionado('inox');
+  T['carro-branco'] = carroEstacionado('branco');
+  T['carro-grafite'] = carroEstacionado('cinza');
+  T['carro-vermelho'] = carroEstacionado('vermelho');
+
+  /* ---------- entorno (só cenário: o Benben não sai da calçada coberta) ---------- */
+  /* meio-fio de concreto: 1 m, repetido em fila */
+  T['meio-fio'] = { partes: function(){ return [parte(new THREE.BoxGeometry(1.0, 0.14, 0.14), 'branco', 0, [M(0, 0.07, 0)])]; } };
+  /* arbusto baixo de bolhas (sem contorno nas folhas, como o resto do paisagismo de fundo) */
+  T.arbusto = { partes: function(){
+    return [parte(new THREE.SphereGeometry(1, 18, 12), 'folha-clara', 0, [
+      new THREE.Matrix4().compose(new THREE.Vector3(0, 0.32, 0), new THREE.Quaternion(), new THREE.Vector3(0.55, 0.42, 0.5)),
+      new THREE.Matrix4().compose(new THREE.Vector3(0.42, 0.26, 0.08), new THREE.Quaternion(), new THREE.Vector3(0.4, 0.33, 0.38)),
+      new THREE.Matrix4().compose(new THREE.Vector3(-0.4, 0.25, -0.05), new THREE.Quaternion(), new THREE.Vector3(0.38, 0.31, 0.36))])];
+  } };
+  /* poste de iluminação do estacionamento: haste, braço e luminária */
+  T['poste-luz'] = { partes: function(){
+    return [
+      parte(F.cilindro(0.07, 6.0, 0.03, 12), 'cinza', 0.008, [M(0, 0, 0)]),
+      parte(Q(0.08, 0.08, 1.1, 0.03), 'cinza', 0, [M(0, 5.95, 0.5)]),
+      parte(Q(0.34, 0.12, 0.6, 0.05), 'branco', 0.008, [M(0, 5.88, 1.0)])
+    ];
+  } };
+  /* grade verde de tela (vista do outro lado da rua na H02): módulo de 2,5 m com montantes */
+  T['grade-verde'] = { partes: function(){
+    var fios = []; for (var i = 0; i < 9; i++) fios.push(M(-1.25 + i * 0.3125, 0.9, 0));
+    return [
+      parte(F.cilindro(0.04, 1.85, 0.015, 10), 'folha-escura', 0, [M(-1.25, 0, 0)]),
+      parte(new THREE.BoxGeometry(2.5, 0.04, 0.04), 'folha-escura', 0, [M(0, 1.8, 0), M(0, 0.1, 0)]),
+      parte(new THREE.BoxGeometry(0.02, 1.7, 0.02), 'folha-escura', 0, fios)
+    ];
+  } };
+  /* lixeiras de coleta seletiva (H02, do lado de fora): quatro cores */
+  T['lixeiras-seletiva'] = { partes: function(){
+    var cores = ['vermelho', 'folha-clara', 'amarelo', 'puff'];
+    return cores.map(function(c, i){ return parte(Q(0.42, 0.62, 0.42, 0.05), c, 0.008, [M(-0.69 + i * 0.46, 0.31, 0)]); })
+      .concat([parte(Q(1.9, 0.05, 0.5, 0.02), 'cinza', 0, [M(0, 0.645, 0)])]);
+  } };
 
   /* ---------- área de convivência ---------- */
   /* mesa redonda branca Ø 0,90, pés de madeira, 4 cadeiras amarelas, suculenta num cubo de madeira e porta-guardanapos (H26, H31) */

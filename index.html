@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Orvalho · Lab de IA</title>
-<meta name="description" content="Explore o Laboratório de IA em 3D, com um bonequinho de vidro-gelatina no estilo Frutiger Aero.">
+<title>Orvalho · Polo Inovale em 3D</title>
+<meta name="description" content="Explore o Polo Inovale em 3D com o Benben, o robô do Inovale, no estilo Frutiger Aero.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 30%27%3E%3Cpath d=%27M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z%27 fill=%27%232f9be8%27 stroke=%27%230a4f9c%27/%3E%3Cellipse cx=%279%27 cy=%2715%27 rx=%273%27 ry=%275%27 fill=%27%23fff%27 opacity=%27.8%27 transform=%27rotate(20 9 15)%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#2f9be8">
 <meta name="application-name" content="Orvalho">
@@ -143,7 +143,7 @@
   <section class="home acrylic" aria-labelledby="home-t">
     <div class="home-av">
   <div class="avatar" id="avatar" data-shape="quadrado">
-   <button class="av-open" type="button" id="avatar-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="provador" aria-label="Seu perfil. Abrir o provador do boneco">
+   <button class="av-open" type="button" id="avatar-btn" aria-label="Benben, o robô do Polo Inovale. Clique para ele acenar">
     <span class="av-body">
       <span class="av-layer av-edge"></span>
       <span class="av-layer av-frame"></span>
@@ -151,31 +151,17 @@
       <span class="av-layer av-win"><canvas class="av-3d" hidden></canvas><img alt="" src="data:image/webp;base64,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"></span>
     </span>
    </button>
-    <button class="av-pen" type="button" id="shape-btn" aria-haspopup="true" aria-expanded="false" aria-controls="shape-pop" aria-label="Trocar formato da janela" title="Trocar formato da janela"><svg class="i"><use href="#i-pencil"/></svg></button>
   </div>
-  <div class="shape-pop glass" id="shape-pop" hidden>
-    <h2>Formato da janela</h2>
-    <p>Muda a moldura e a janela juntas.</p>
-    <div class="shape-grid" role="radiogroup" aria-label="Formato">
-      <button type="button" class="shape-opt" role="radio" aria-checked="true" data-shape="quadrado"><i></i>Quadrado</button>
-      <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="circulo"><i></i>Círculo</button>
-      <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="d"><i></i>Meia-lua</button>
-      <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="triangulo"><i></i>Triângulo</button>
-      <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="feijao"><i></i>Feijão</button>
-      <button type="button" class="shape-opt" role="radio" aria-checked="false" data-shape="pedra"><i></i>Pedra</button>
-    </div>
-  </div>
-      <span class="home-av-hint"><span class="so-mesa">clique</span><span class="so-toque">toque</span> para personalizar</span>
+      <span class="home-av-hint">Benben · robô do Polo Inovale</span>
     </div>
     <div class="home-txt">
       <img class="home-icone so-toque" src="icones/icone-512.png" alt="" width="64" height="64">
       <p class="kicker"><span class="dot"></span>Polo Inovale · protótipo</p>
       <h1 id="home-t">Orvalho</h1>
-      <p class="lede">Explore o Laboratório de Inteligência Artificial em 3D com o seu bonequinho de vidro-gelatina.</p>
+      <p class="lede">Explore o Polo Inovale em 3D com o Benben: o prédio, as empresas, a incubadora e o Lab de IA.</p>
       <div class="actions">
         <button type="button" class="btn leaf" id="btn-entrar"><svg class="i"><use href="#i-play"/></svg><span>Entrar no Orvalho</span></button>
         <button type="button" class="btn" id="btn-continuar" hidden><svg class="i"><use href="#i-chev"/></svg><span>Continuar exploração</span></button>
-        <button type="button" class="btn ghost" id="btn-personalizar"><svg class="i"><use href="#i-hanger"/></svg><span>Personalizar personagem</span></button>
       </div>
       <ul class="facts so-mesa">
         <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</li>
@@ -192,7 +178,7 @@
 </main>
 
 <!-- ====== Jogo ====== -->
-<section class="jogo" id="jogo" hidden aria-label="Laboratório de IA em 3D">
+<section class="jogo" id="jogo" hidden aria-label="Polo Inovale em 3D">
   <canvas id="jogo-canvas" tabindex="0" aria-label="Cena 3D. Use W, A, S, D para andar e arraste para girar a câmera."></canvas>
   <div class="controles-toque" id="toque">
     <div class="toque-camera" id="toque-camera" aria-hidden="true"></div>
@@ -211,7 +197,6 @@
       Orvalho <small id="hud-sala">Lab de IA</small>
     </div>
     <div class="hud-acts">
-      <button type="button" class="gbtn" id="hud-prov" aria-label="Abrir o provador (P)" title="Provador (P)"><svg class="i"><use href="#i-hanger"/></svg></button>
       <button type="button" class="gbtn" id="hud-casa" aria-label="Voltar para o início" title="Início"><svg class="i"><use href="#i-house"/></svg></button>
     </div>
   </div>
@@ -221,7 +206,6 @@
     <span><kbd>Espaço</kbd> pular</span>
     <span><svg class="i"><use href="#i-move"/></svg> arraste para girar · roda aproxima</span>
     <span><kbd>E</kbd> interagir</span>
-    <span><kbd>P</kbd> provador</span>
   </div>
   <div class="hud-dica hud-dica-toque glass so-toque" id="hud-dica-toque" aria-live="polite">
     <span><span class="fact-ico joy" aria-hidden="true"></span> joystick para andar</span>
@@ -258,51 +242,6 @@
   <p>Entrando no Orvalho…</p>
 </div>
 
-<!-- ====== Provador: abre ao clicar no avatar ====== -->
-<div class="prov-back" id="provador" hidden>
-  <div class="prov" role="dialog" aria-modal="true" aria-label="Provador">
-    <div class="prov-stage">
-      <div class="prov-win" id="prov-win">
-        <canvas aria-label="Prévia do boneco. Arraste para girar." role="img"></canvas>
-        <span class="prov-hint">arraste para girar</span>
-      </div>
-    </div>
-    <div class="prov-frame">
-      <div class="prov-tab" role="tablist" aria-label="Seções">
-        <button type="button" role="tab" id="tab-prov" data-mode="prov" aria-selected="true"><svg class="i"><use href="#i-hanger"/></svg>Provador</button>
-        <button type="button" role="tab" id="tab-ui" data-mode="ui" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-screen"/></svg>Interface</button>
-      </div>
-      <button type="button" class="gbtn prov-x" id="prov-close" aria-label="Salvar e fechar" title="Salvar e fechar"><svg class="i"><use href="#i-x"/></svg></button>
-      <div class="prov-screen">
-        <div class="prov-pane" id="prov-pane" role="tabpanel" aria-labelledby="cat-olhos" tabindex="0"></div>
-        <div class="prov-rail" id="rail-prov" data-mode="prov" role="tablist" aria-label="Categorias" aria-orientation="vertical">
-          <button type="button" class="cat" role="tab" id="cat-olhos" data-cat="olhos" aria-selected="true"><svg class="i"><use href="#i-eye"/></svg>Olhos</button>
-          <button type="button" class="cat" role="tab" id="cat-corpo" data-cat="corpo" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-body"/></svg>Corpo</button>
-          <button type="button" class="cat" role="tab" id="cat-cores" data-cat="cores" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-drop"/></svg>Cores</button>
-          <button type="button" class="cat" role="tab" id="cat-acess" data-cat="acess" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-hat"/></svg>Acessórios</button>
-        </div>
-        <div class="prov-rail" id="rail-ui" data-mode="ui" role="tablist" aria-label="Categorias" aria-orientation="vertical" hidden>
-          <button type="button" class="cat" role="tab" id="cat-fundo" data-cat="fundo" aria-selected="true"><svg class="i"><use href="#i-image"/></svg>Fundo</button>
-          <button type="button" class="cat" role="tab" id="cat-mouse" data-cat="mouse" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-cursor"/></svg>Mouse</button>
-        </div>
-      </div>
-      <div class="prov-bar">
-        <div class="ctrls">
-          <button type="button" class="gbtn big" id="prov-rand" aria-label="Combinação aleatória" title="Aleatório"><svg class="i"><use href="#i-dice"/></svg></button>
-          <button type="button" class="gbtn" id="prov-wave" aria-label="Acenar" title="Acenar"><svg class="i"><use href="#i-hand"/></svg></button>
-          <button type="button" class="gbtn" id="prov-reset" aria-label="Voltar de frente" title="De frente"><svg class="i"><use href="#i-reset"/></svg></button>
-        </div>
-        <label class="spin">Girar <input type="range" id="prov-spin" min="-180" max="180" step="1" value="0" aria-label="Girar boneco"></label>
-        <div class="acts">
-        <div class="acts">
-          <button type="button" class="btn sm ghost" id="prov-cancel"><span>Cancelar</span></button>
-          <button type="button" class="btn sm ghost" id="prov-save"><svg class="i"><use href="#i-check"/></svg><span>Salvar</span></button>
-          <button type="button" class="btn sm leaf" id="prov-enter"><svg class="i"><use href="#i-play"/></svg><span>Entrar no Orvalho</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- gradiente da gota (logo), usado no HUD e no véu -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="dg" cx="35%" cy="40%" r="70%"><stop offset="0" stop-color="#c9f3ff"/><stop offset=".5" stop-color="#2f9be8"/><stop offset="1" stop-color="#0a4f9c"/></radialGradient></defs></svg>
@@ -313,10 +252,11 @@
 <script src="src/boneco/gelatina.js"></script>
 <script src="src/boneco/estudio.js"></script>
 <script src="src/boneco/boneco.js"></script>
+<script src="src/boneco/benben.js"></script>
 <script src="src/boneco/vitrine.js"></script>
-<script src="src/ui/provador.js"></script>
 <script src="src/mundo/colisao.js"></script>
 <script src="src/mundo/fisica-moveis.js"></script>
+<script src="src/dados/institucional.js"></script>
 <script src="src/mundo/formas.js"></script>
 <script src="src/mundo/moveis.js"></script>
 <script src="src/mundo/npcs.js"></script>
@@ -329,6 +269,7 @@
 <script src="ambientes/lab-ia/conteudo.js"></script>
 <script src="ambientes/hall-inovale/moveis-hall.js"></script>
 <script src="ambientes/hall-inovale/hall-inovale.js"></script>
+<script src="ambientes/hall-inovale/volume-externo.js"></script>
 <script src="ambientes/hall-inovale/conteudo.js"></script>
 <script src="ambientes/terceiro-andar/moveis-terceiro.js"></script>
 <script src="ambientes/terceiro-andar/terceiro-andar.js"></script>

@@ -1,5 +1,5 @@
 # Publica o Orvalho no GitHub Pages a cada push na main (ou manualmente, pela aba Actions).
-# Sem build: copia só os arquivos que o jogo usa (index.html, css, src, ambientes, vendor e, do PWA, manifest, service worker
+# Sem build: copia só os arquivos que o jogo usa (index.html, css, src, ambientes, vendor, logos e, do PWA, manifest, service worker
 # e ícones) para o site. Documentação, testes, referências, backups e arquivos do VR não são publicados.
 name: Publicar no GitHub Pages
 
@@ -28,7 +28,7 @@ jobs:
       - name: Montar o site (só os arquivos do jogo)
         run: |
           mkdir -p _site
-          cp -R index.html css src ambientes vendor manifest.webmanifest sw.js icones _site/
+          cp -R index.html css src ambientes vendor manifest.webmanifest sw.js icones logos _site/
           # versão do service worker = commit publicado: cada publicação vira uma versão nova, com cache próprio
           sed -i "s/__VERSAO__/${GITHUB_SHA::12}/" _site/sw.js
           grep -q "${GITHUB_SHA::12}" _site/sw.js

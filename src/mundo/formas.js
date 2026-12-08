@@ -211,14 +211,13 @@
     x.fillStyle = '#ffffff'; x.font = '700 46px Figtree, Arial, sans-serif'; x.fillText('INSPIRE, CONECTE, INOVE.', 420, 332);
     return tex(c);
   }
-  /* painel de patrocinadores do arco A: só a marca INOVALE; os logos de terceiros viram placas genéricas */
+  /* painel do arco A: só a marca INOVALE; o resto são placas genéricas (os parceiros oficiais estão na parede da laje) */
   function patrocinadores(){
     var c = canvas(512, 640), x = c.getContext('2d');
     x.fillStyle = '#1f2329'; x.fillRect(0, 0, 512, 640); x.fillStyle = '#ffffff'; x.fillRect(18, 18, 476, 604);
     x.fillStyle = '#4b4f55'; x.font = '800 84px Nunito, Figtree, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('INOVALE', 70, 92);
     x.fillStyle = '#f26a21'; x.beginPath(); x.moveTo(60, 50); x.lineTo(90, 60); x.lineTo(60, 70); x.closePath(); x.fill();
     for (var r = 0; r < 6; r++) for (var k = 0; k < 3; k++) { x.fillStyle = r % 2 ? '#d7dbe0' : '#c8cdd3'; round(x, 50 + k * 140, 180 + r * 70, 118, 46, 10); x.fill(); }
-    x.fillStyle = '#8a9099'; x.font = '600 20px Figtree, Arial, sans-serif'; x.fillText('patrocinadores (genérico)', 140, 600);
     return tex(c);
   }
   /* telão de LED (desligado, azul-escuro Aero com uma vinheta suave) */
@@ -243,6 +242,36 @@
 
   /* ---------- artes das portas e placas do hall (fotos C03, C07, C10, C11, C12, C18, C20) ---------- */
   function txt(x, t, X, Y, font, cor, al){ x.font = font; x.fillStyle = cor; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.fillText(t, X, Y); }
+  /* pictogramas dos banheiros, desenhados num quadrado de lado L com canto (l, t) */
+  var COR_BANHEIRO = { m: '#f26a21', f: '#f26a21', pcd: '#1565c0' };
+  function pictograma(x, tipo, l, t, L){
+    var u = L / 100; x.fillStyle = '#ffffff'; x.strokeStyle = '#ffffff'; x.lineCap = 'round'; x.lineJoin = 'round';
+    if (tipo === 'pcd') { // símbolo internacional de acesso (ISO 7001), voltado para a direita
+      x.beginPath(); x.arc(l + 44 * u, t + 17 * u, 8 * u, 0, Math.PI * 2); x.fill();
+      x.lineWidth = 9 * u; x.beginPath(); x.moveTo(l + 42 * u, t + 30 * u); x.lineTo(l + 40 * u, t + 56 * u); x.lineTo(l + 62 * u, t + 56 * u); x.lineTo(l + 72 * u, t + 78 * u); x.lineTo(l + 80 * u, t + 75 * u); x.stroke();
+      x.lineWidth = 6 * u; x.beginPath(); x.moveTo(l + 41 * u, t + 42 * u); x.lineTo(l + 58 * u, t + 42 * u); x.stroke();
+      x.lineWidth = 7 * u; x.beginPath(); x.arc(l + 44 * u, t + 66 * u, 21 * u, -0.95 * Math.PI, 0.32 * Math.PI, false); x.stroke();
+      return;
+    }
+    x.beginPath(); x.arc(l + 50 * u, t + 16 * u, 9 * u, 0, Math.PI * 2); x.fill();
+    if (tipo === 'f') { x.beginPath(); x.moveTo(l + 41 * u, t + 30 * u); x.lineTo(l + 59 * u, t + 30 * u); x.lineTo(l + 70 * u, t + 66 * u); x.lineTo(l + 30 * u, t + 66 * u); x.closePath(); x.fill();
+      x.fillRect(l + 40 * u, t + 64 * u, 8 * u, 24 * u); x.fillRect(l + 52 * u, t + 64 * u, 8 * u, 24 * u); }
+    else { round(x, l + 37 * u, t + 29 * u, 26 * u, 36 * u, 6 * u); x.fill(); x.fillRect(l + 38 * u, t + 60 * u, 10 * u, 28 * u); x.fillRect(l + 52 * u, t + 60 * u, 10 * u, 28 * u); }
+    x.lineWidth = 7 * u; x.beginPath(); x.moveTo(l + 34 * u, t + 33 * u); x.lineTo(l + 28 * u, t + 58 * u); x.moveTo(l + 66 * u, t + 33 * u); x.lineTo(l + 72 * u, t + 58 * u); x.stroke();
+  }
+  function portaBanheiro(tipo){
+    var c = canvas(128, 256), x = c.getContext('2d'); x.fillStyle = '#f4f5f6'; x.fillRect(0, 0, 128, 256);
+    x.strokeStyle = 'rgba(0,0,0,.06)'; x.lineWidth = 2; x.strokeRect(10, 12, 108, 232);              // friso discreto da folha
+    x.fillStyle = COR_BANHEIRO[tipo]; round(x, 34, 50, 60, 60, 8); x.fill();                        // placa a ~1,55 m
+    pictograma(x, tipo, 38, 54, 52);
+    return tex(c);
+  }
+  function placaBanheiro(tipo, nome){
+    var c = canvas(512, 144), x = c.getContext('2d'); x.fillStyle = '#ffffff'; round(x, 0, 0, 512, 144, 18); x.fill();
+    x.fillStyle = COR_BANHEIRO[tipo]; round(x, 14, 14, 116, 116, 14); x.fill(); pictograma(x, tipo, 22, 22, 100);
+    txt(x, nome, 152, 74, '800 52px Figtree, Nunito, Arial', '#2b2f36');
+    return tex(c);
+  }
   function tri(x, X, Y, s, cor, dir){ x.fillStyle = cor; x.beginPath(); x.moveTo(X - s * dir * 0.6, Y - s * 0.6); x.lineTo(X + s * dir * 0.6, Y); x.lineTo(X - s * dir * 0.6, Y + s * 0.6); x.closePath(); x.fill(); }
   /* símbolo genérico de 4 folhas verdes (identidade do ACIOC sem reproduzir o logotipo) */
   function trevo(x, X, Y, r){ [['#2d5f2e', -1, -1], ['#7aa21a', 1, -1], ['#b7d335', -1, 1], ['#4f8a2a', 1, 1]].forEach(function(f){ x.fillStyle = f[0]; x.beginPath(); x.ellipse(X + f[1] * r * 0.48, Y + f[2] * r * 0.48, r * 0.5, r * 0.36, f[1] * f[2] * 0.7, 0, Math.PI * 2); x.fill(); }); }
@@ -290,22 +319,44 @@
       x.fillStyle = '#2a2a2a'; x.fillRect(196, 262, 28, 12);
       return tex(c);
     },
-    /* porta de banheiro com o boneco laranja (C10) */
-    banheiro: function(){
-      var c = canvas(128, 256), x = c.getContext('2d'); x.fillStyle = '#f4f5f6'; x.fillRect(0, 0, 128, 256);
-      x.fillStyle = '#f26a21'; x.beginPath(); x.arc(64, 56, 16, 0, Math.PI * 2); x.fill(); round(x, 46, 78, 36, 80, 14); x.fill(); x.fillRect(48, 150, 12, 70); x.fillRect(68, 150, 12, 70);
-      return tex(c);
-    },
-    'banheiro-masculino': function(){ return ARTES.banheiro(); },
-    'banheiro-feminino': function(){ return ARTES.banheiro(); },
-    /* banheiro acessível visto no fim do corredor ao lado da Nexo (D05) */
-    'banheiro-pcd': function(){
-      var c = canvas(128, 256), x = c.getContext('2d'); x.fillStyle = '#f4f5f6'; x.fillRect(0, 0, 128, 256);
-      x.fillStyle = '#f26a21'; x.beginPath(); x.arc(62, 48, 15, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = '#f26a21'; x.lineWidth = 13; x.lineCap = 'round'; x.beginPath(); x.moveTo(61, 70); x.lineTo(61, 126); x.lineTo(92, 126); x.stroke();
-      x.lineWidth = 9; x.beginPath(); x.arc(66, 157, 38, -1.25, Math.PI * 1.55); x.stroke();
-      x.beginPath(); x.moveTo(86, 127); x.lineTo(105, 178); x.stroke();
-      x.fillStyle = '#2b2b2b'; x.fillRect(102, 116, 18, 9); return tex(c);
+    /* Banheiros (padrão de 07/12/2026, igual em todos os andares): folha branca lisa com a placa quadrada do pictograma
+       à altura dos olhos, todas do mesmo tamanho e na mesma posição. Masculino e Feminino: boneco branco sobre o laranja
+       do Polo (o boneco laranja da C10); PCD: símbolo internacional de acesso, branco sobre azul. A maçaneta é peça 3D
+       (sala.js) e o nome vai na placa sobre o batente ("placa-banheiro-*"). Sinalização ilustrativa, não certificação. */
+    banheiro: function(){ return ARTES['banheiro-masculino'](); },
+    'banheiro-masculino': function(){ return portaBanheiro('m'); },
+    'banheiro-feminino': function(){ return portaBanheiro('f'); },
+    'banheiro-pcd': function(){ return portaBanheiro('pcd'); },
+    'placa-banheiro-masculino': function(){ return placaBanheiro('m', 'MASCULINO'); },
+    'placa-banheiro-feminino': function(){ return placaBanheiro('f', 'FEMININO'); },
+    'placa-banheiro-pcd': function(){ return placaBanheiro('pcd', 'PCD'); },
+    /* parede de parceiros (borda da laje junto à escada): os grupos da página "Atores" com os logotipos oficiais aplicados
+       direto na mureta (sem cartões), cada um inteiro numa célula do mesmo tamanho, sem distorção. Os logotipos chegam depois (a textura se atualiza). */
+    'parceiros-polo': function(){
+      var W = 2560, H = 700, c = canvas(W, H), x = c.getContext('2d'), t = tex(c); t.anisotropy = 8;
+      var lista = (O.institucional && O.institucional.parceiros) || [], grupos = ['Mantenedores', 'Parceiros', 'Apoio'];
+      x.fillStyle = '#f7f6f3'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#f26a21'; x.fillRect(0, 0, W, 10);
+      var M = 46, GAP = 70, G2 = 18, TOPO = 96, cols = grupos.map(function(g){ return Math.ceil(lista.filter(function(p){ return p.grupo === g; }).length / 2); });
+      var nc = cols.reduce(function(a, b){ return a + b; }, 0), tw = (W - 2 * M - GAP * (grupos.length - 1) - G2 * (nc - grupos.length)) / nc, th = (H - TOPO - M - G2) / 2;
+      var cx = M;
+      grupos.forEach(function(g, gi){
+        var ps = lista.filter(function(p){ return p.grupo === g; }), gw = cols[gi] * tw + (cols[gi] - 1) * G2;
+        tri(x, cx + 14, 58, 22, '#f26a21', 1); txt(x, g.toUpperCase(), cx + 36, 58, '800 34px Figtree, Nunito, Arial', '#3c3f44');
+        x.fillStyle = 'rgba(60,63,68,.18)'; x.fillRect(cx + 36 + x.measureText(g.toUpperCase()).width + 18, 57, Math.max(0, gw - x.measureText(g.toUpperCase()).width - 60), 3);
+        ps.forEach(function(p, i){
+          var col = Math.floor(i / 2), row = i % 2, l = cx + col * (tw + G2), tp = TOPO + row * (th + G2);
+          /* sem cartão: o logotipo vai direto na mureta; "multiply" faz o fundo branco do arquivo sumir na cor da parede */
+          var im = new Image(); im.decoding = 'async';
+          im.onload = function(){
+            var pw = tw - 30, ph = th - 34, k = Math.min(pw / im.width, ph / im.height), w = im.width * k, h = im.height * k;
+            x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(im, l + (tw - w) / 2, tp + (th - h) / 2, w, h); x.restore(); t.needsUpdate = true;
+          };
+          im.src = p.logo;
+        });
+        cx += gw + GAP;
+      });
+      return t;
     },
     /* totem "Recepção" com o texto exato da foto C18 */
     totem: function(){

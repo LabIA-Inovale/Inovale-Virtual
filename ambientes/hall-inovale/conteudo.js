@@ -8,11 +8,11 @@ Orvalho.conteudo['hall-inovale'] = {
     itens: [['Horário', 'a preencher'], ['Contato', 'a preencher'], ['Andares', 'térreo, 1º, 2º e 3º (ático), conforme o totem da recepção']],
     fonte: 'Edite em ambientes/hall-inovale/conteudo.js'
   },
+  /* painel institucional: o Polo e o diretório das empresas residentes (base em src/dados/institucional.js) */
   'painel': {
-    demo: true, kicker: 'Painel institucional', titulo: 'Apresentação do espaço',
-    texto: 'Aqui entra a apresentação oficial do Polo Inovale e dos seus parceiros. Os logotipos dos patrocinadores aparecem como placas genéricas até haver autorização.',
-    itens: [['Parceiros', 'a preencher'], ['Programas', 'a preencher']],
-    fonte: 'Edite em ambientes/hall-inovale/conteudo.js'
+    kicker: 'Polo Inovale', titulo: 'Centro de Inovação Vale do Rio do Peixe',
+    texto: 'Inaugurado em dezembro de 2020, o Centro de Inovação reúne empresas residentes, a Incubadora Joaçaba, o coworking ACIOC Hub, salas, estúdio de podcast e espaço de eventos. Conheça as empresas residentes:',
+    diretorio: 'Empresa residente', fonte: 'poloinovale.com.br/quem-somos'
   },
   'telao': {
     demo: true, kicker: 'Área de eventos', titulo: 'Telão · próximos eventos',
@@ -26,12 +26,7 @@ Orvalho.conteudo['hall-inovale'] = {
     itens: [['Projeto', '—'], ['Equipe', '—'], ['Status', '—']],
     fonte: 'Edite em ambientes/hall-inovale/conteudo.js'
   },
-  'cafeteria': {
-    demo: true, kicker: 'Cafeteria Pin · Café e Restaurante', titulo: 'Café do hall',
-    texto: 'Ponto de interação demonstrativo da área de alimentação. Cardápio e horários entram quando houver dados reais.',
-    itens: [['Horário', '—']],
-    fonte: 'Edite em ambientes/hall-inovale/conteudo.js'
-  },
+  'cafeteria': { empresa: 'pin-cafe-e-restaurante', local: 'Térreo · fundo do hall, à esquerda da entrada' },
   'totem': {
     demo: false, kicker: 'Totem de orientação (texto da foto C18)', titulo: 'Onde fica cada coisa',
     texto: 'Reprodução do totem que fica junto à recepção.',
@@ -64,8 +59,19 @@ Orvalho.conteudo['hall-inovale'] = {
     texto:'Coworking acima da cafeteria. A frente de vidro com o grafismo verde fica na borda da laje e é vista do térreo; a porta fica no fim do corredor, depois do elevador (fotos E11–E16 e 16.32.03).'
   },
   'incubadora': {
-    demo:false,kicker:'1º andar · ala leste',titulo:'Incubadora Joaçaba',
-    texto:'Salas 101 a 103 sobre o palco: coworking com mesa verde e TV, mesas azul e verde, mesa branca e canto de ripas de madeira, e salas de incubação envidraçadas junto às janelas (fotos E31–E45 e 16.32.04).'
+    kicker: '1º andar · ala leste', titulo: 'Incubadora Joaçaba',
+    texto: 'Dentro do Centro de Inovação, a Incubadora seleciona startups por editais e as acompanha com capacitações semanais. Estas são as empresas incubadas publicadas pelo Polo:',
+    diretorio: 'Empresa incubada', fonte: 'poloinovale.com.br/habitats-de-inovacao/incubadoras-de-empresas'
+  },
+  'incubadas': {
+    kicker: 'Incubadora Joaçaba', titulo: 'Empresas incubadas',
+    texto: 'As empresas do programa entram e saem a cada ciclo. Toque numa marca para conhecer a empresa.',
+    diretorio: 'Empresa incubada', fonte: 'poloinovale.com.br'
+  },
+  'parceiros': {
+    kicker: 'Polo Inovale', titulo: 'Quem faz o Polo acontecer',
+    texto: 'Mantenedores, parceiros e apoiadores do Polo Inovale, como publicados na página “Atores” do site oficial.',
+    parceiros: true, fonte: 'poloinovale.com.br/atores'
   },
   'administrativo': {
     demo:false,kicker:'1º andar',titulo:'Administrativo',

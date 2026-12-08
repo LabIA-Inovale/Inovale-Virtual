@@ -1,5 +1,14 @@
 # Estado atual do Orvalho
 
+> **Benben, câmera e conteúdo institucional (08/12/2026, branch `feat/bem-bem-v3`, ainda não publicado):**
+> - **personagem único:** o Benben (`src/boneco/benben.js`, portado de `benben-chibi (2).html`), 1,30 m, colisor 0,305 m; começa na calçada coberta da entrada principal. Não há mais escolha de corpo, cores, acessórios nem provador (`src/ui/provador.js` removido); saves antigos continuam valendo (posição, andar, câmera) e as chaves `orvalho-avatar-*` são ignoradas;
+> - **câmera:** spring arm com sphere cast aproximado (3 raios), recolhe na hora e volta com histerese, teto amostrado a cada 25 cm, vista alta em espaço curto e o Benben some se a câmera chegar perto demais. Canais em `colisao.js`: limites de navegação (`segmento(..., { cam: false })` e caixas comuns) não barram a câmera; peças com `topo` (mureta) só barram abaixo dele; `def.camera.area` libera o estacionamento;
+> - **base institucional:** `src/dados/institucional.js` (empresas residentes, incubadas, parceiros, fonte e data de consulta) e `logos/` (logotipos oficiais, recortados). Os andares só citam o id. Cards: `{ empresa: id }`, `{ diretorio: 'Empresa incubada' }`, `{ parceiros: true }` (`src/mundo/interacao.js`);
+> - **cenário:** porta principal sem montante no vão; estacionamento ampliado (só cenário); três banheiros por andar (Masculino, Feminino, PCD, sinalização ilustrativa); parede de parceiros na borda da laje junto à escada; 2º andar com cards só da Sancon e da Pronnus;
+> - **volume externo e entorno (08/12/2026):** `ambientes/hall-inovale/volume-externo.js` (Street View e satélite em `referencia/entorno`, fora do Git): casca dos pavimentos superiores sem interiores; entorno leve no jogo e ampliado com `?cinema` (vídeo). Portas da Athostec e da Salus com o logotipo oficial; mureta de parceiros sem cartões brancos;
+> - **VR:** não implementado no app; existe só a branch `recurso/vr-webxr` no bundle local `orvalho-vr.bundle`;
+> - **testes incompatíveis com o personagem único:** `teste:avatar` (provador), as matrizes de corpo de `teste:primeiro`, `teste:mobile` (seção do jogo por corpo) e as variantes `--corpo` de `teste:navegacao`. Precisam ser reescritos para o Benben.
+
 > **2º andar: recepção e circulação (07/12/2026, branch `segundo-andar/recepcao`):**
 > - leia `EXPANSAO-SEGUNDO-ANDAR.md` (implementação) e `docs/segundo-andar/ANALISE-2O-ANDAR.md` (fotos S01–S14, vídeo, planta v0);
 > - ambiente `segundo-andar`: recepção diante do elevador (SANCON, sala 204 · Pronnus, Safira, porta Marketing), corredor e nicho dos banheiros;
