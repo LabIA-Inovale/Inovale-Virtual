@@ -66,25 +66,6 @@
     x.drawImage(A['lab-cartaz']().image, 25, 0);
     return tx(c);
   };
-  /* Sicredi (sala de reuniões entre a escada de emergência e a Unimed, T37, T39, T46): porta de vidro escuro com a marca
-     no vidro. Composição simplificada: nome e cor da marca, sem reproduzir o desenho original do logotipo (DECISOES.md) */
-  A['porta-sicredi'] = function(){
-    var c = cv(256, 580), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 580);
-    g.addColorStop(0, '#2a3138'); g.addColorStop(1, '#1b2126'); x.fillStyle = g; x.fillRect(0, 0, 256, 580);
-    x.fillStyle = 'rgba(255,255,255,.06)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(150, 0); x.lineTo(40, 580); x.lineTo(0, 580); x.closePath(); x.fill();
-    x.fillStyle = 'rgba(220,232,236,.55)'; x.fillRect(0, 300, 256, 64);
-    x.strokeStyle = '#3fa535'; x.lineWidth = 7; x.beginPath(); x.arc(128, 170, 30, 0, Math.PI * 2); x.stroke();
-    x.fillStyle = '#3fa535'; x.beginPath(); x.arc(128, 170, 11, 0, Math.PI * 2); x.fill();
-    txt(x, 'Sicredi', 128, 236, '800 40px Figtree, Arial', '#5cc04a', 'center');
-    txt(x, 'SALA DE REUNIÕES', 128, 332, '700 16px Figtree, Arial', '#2c3a2a', 'center');
-    return tx(c);
-  };
-  A['sicredi-placa'] = function(){
-    var c = cv(560, 160), x = c.getContext('2d'); x.clearRect(0, 0, 560, 160);
-    x.strokeStyle = '#3fa535'; x.lineWidth = 12; x.beginPath(); x.arc(84, 80, 46, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#3fa535'; x.beginPath(); x.arc(84, 80, 17, 0, Math.PI * 2); x.fill();
-    txt(x, 'Sicredi', 160, 80, '800 96px Figtree, Arial', '#3fa535');
-    return tx(c);
-  };
   A['vidro-escuro'] = function(){   // folha de vidro escuro sem plotagem (sala Sicredi)
     var c = cv(128, 290), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 128, 290); g.addColorStop(0, '#2c343b'); g.addColorStop(1, '#1b2127');
     x.fillStyle = g; x.fillRect(0, 0, 128, 290); x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(80, 0); x.lineTo(20, 290); x.lineTo(0, 290); x.closePath(); x.fill(); return tx(c);
@@ -125,6 +106,38 @@
     };
     im.src = src;
   }
+  /* marca oficial (logos/) sobre fundo transparente ou numa placa clara de cantos redondos; mantém a proporção */
+  function placaLogo(src, W, H, o){
+    o = o || {}; var c = cv(W, H), x = c.getContext('2d'), m = o.margem != null ? o.margem : Math.round(H * 0.12);
+    if (o.fundo) { x.fillStyle = o.fundo; rr(x, 2, 2, W - 4, H - 4, Math.round(H * 0.14)); x.fill(); if (o.borda) { x.strokeStyle = o.borda; x.lineWidth = 3; x.stroke(); } }
+    var t = tx(c); logoOficial(c, t, src, m, m, W - 2 * m, H - 2 * m); return t;
+  }
+  /* Sicredi (3º andar, sala de reuniões na quina do núcleo, junto à Unimed): porta de vidro escuro com a marca oficial
+     numa placa fosca e a identificação da sala; letreiro claro com a marca sobre a porta; marca na parede do fundo */
+  A['porta-sicredi'] = function(){
+    var c = cv(256, 580), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 580);
+    g.addColorStop(0, '#2a3138'); g.addColorStop(1, '#1b2126'); x.fillStyle = g; x.fillRect(0, 0, 256, 580);
+    x.fillStyle = 'rgba(255,255,255,.06)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(150, 0); x.lineTo(40, 580); x.lineTo(0, 580); x.closePath(); x.fill();
+    /* acima do puxador (que vai até 1,5 m): placa fosca com a marca e a faixa com a identificação da sala */
+    x.fillStyle = 'rgba(236,242,240,.92)'; rr(x, 22, 54, 212, 88, 14); x.fill();
+    x.fillStyle = 'rgba(226,236,232,.85)'; x.fillRect(0, 152, 256, 34);
+    txt(x, 'SALA DE REUNIÕES', 128, 170, '700 17px Figtree, Arial', '#1e2a22', 'center');
+    var t = tx(c); logoOficial(c, t, 'logos/empresas/sicredi.webp', 34, 64, 188, 68); return t;
+  };
+  A['sicredi-placa'] = function(){ return placaLogo('logos/empresas/sicredi.webp', 580, 172, { margem: 4 }); };
+  A['sicredi-letreiro'] = function(){ return placaLogo('logos/empresas/sicredi.webp', 512, 150, { fundo: '#f6f8f6', borda: '#3fa535', margem: 22 }); };
+  /* Aurum Engenharia (sala à direita do Lab IA, vista do corredor): porta clara com a marca e faixa na cor da marca;
+     a mesma marca adesivada no vidro, ao lado da porta */
+  A['porta-aurum'] = function(){
+    var c = cv(256, 580), x = c.getContext('2d'); x.fillStyle = '#eef1f2'; x.fillRect(0, 0, 256, 580);
+    x.fillStyle = '#1d6b86'; x.fillRect(0, 470, 256, 10); x.fillStyle = 'rgba(29,107,134,.35)'; x.fillRect(0, 486, 256, 4);
+    var t = tx(c); logoOficial(c, t, 'logos/empresas/aurum-engenharia.webp', 48, 36, 160, 128); return t;   // acima do puxador
+  };
+  A['aurum-logo'] = function(){ return placaLogo('logos/empresas/aurum-engenharia.webp', 384, 252, { margem: 6 }); };
+  /* Imovago (sala à esquerda do Lab IA): marca oficial adesivada no vidro da frente */
+  A['imovago-logo'] = function(){ return placaLogo('logos/empresas/imovago.webp', 512, 194, { margem: 6 }); };
+  /* Unoesc: marca oficial na parede lateral da sala de treinamento (à esquerda de quem dá aula, de frente para a turma) */
+  A['unoesc-logo'] = function(){ return placaLogo('logos/parceiros/unoesc.webp', 594, 244, { margem: 6 }); };
   A['porta-salus'] = function(){   // T12, T24–T29: azul-marinho, triângulo laranja, "SALUS · MÉTODO SALUS"
     var c = cv(256, 580), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 580);
     g.addColorStop(0, '#0f1730'); g.addColorStop(0.7, '#14224a'); g.addColorStop(1, '#1d4fa8'); x.fillStyle = g; x.fillRect(0, 0, 256, 580);

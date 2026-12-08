@@ -96,7 +96,7 @@
     }
     function gradeParceiros(){
       var f = document.createDocumentFragment(), lista = O.institucional.parceiros;
-      ['Mantenedores', 'Parceiros', 'Apoio'].forEach(function(gr){
+      O.institucional.grupos.forEach(function(gr){
         var ps = lista.filter(function(p){ return p.grupo === gr; }); if (!ps.length) return;
         f.appendChild(el('h3', 'card-grupo', gr));
         var g = el('ul', 'card-grade parceiros');

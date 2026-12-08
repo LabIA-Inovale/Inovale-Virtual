@@ -3,7 +3,7 @@
   var I = O.institucional, polo = I.polo;
   var incubadas = {
     ficha: 'incubadora', titulo: 'Empresas incubadas em Joaçaba', diretorio: 'incubadora-joacaba',
-    texto: 'Selecione uma marca para conhecer a área de atuação da empresa e os contatos publicados. A relação segue o catálogo institucional do Polo Inovale.',
+    texto: 'As dez empresas incubadas na Incubadora de Joaçaba. Selecione uma marca para conhecer o setor e a solução que cada uma desenvolve.',
     local: '1º andar · Incubadora Joaçaba', fonte: polo.fonte + '#incubadora'
   };
   O.conteudo['hall-inovale'] = {
@@ -46,8 +46,8 @@
     'incubadas': incubadas,
     'salas-incubacao': incubadas,
     'parceiros': {
-      ficha: 'polo', titulo: 'Mantenedores, parceiros e apoio', parceiros: true,
-      texto: 'Entidades que sustentam, apoiam ou colaboram com o Polo Inovale, conforme os grupos da página oficial Atores.',
+      ficha: 'polo', titulo: 'Mantenedores, parceiros e apoiadores', parceiros: true,
+      texto: 'As 17 instituições que mantêm, apoiam ou colaboram com o Polo Inovale, nos três grupos da apresentação institucional.',
       site: polo.site + '/atores', fonte: polo.site + '/atores', rotuloSite: 'Conhecer os atores do Polo'
     },
     'administrativo': {

@@ -31,7 +31,9 @@
     mago:{ name:'Chapéu de mago', tall:0.75 }, monoculo:{ name:'Monóculo' },
     gravata:{ name:'Gravata', body:1 }, borboleta:{ name:'Gravata borboleta', body:1 }
   };
-  var FIXED = { branco:['#f7fbff','#7f98ab','#ffffff'], preto:['#14171f','#000000','#0a0c12'], amarelo:['#ffcf2a','#c46a00','#fff3b0'], rosa:['#ff9cbc','#c0406e','#fff0f5'] };
+  var FIXED = { branco:['#f7fbff','#7f98ab','#ffffff'], preto:['#14171f','#000000','#0a0c12'], amarelo:['#ffcf2a','#c46a00','#fff3b0'], rosa:['#ff9cbc','#c0406e','#fff0f5'],
+    /* cores só de NPC (não aparecem para o jogador): Juan e Nicolas, 08/12/2026 */
+    cinza:['#8d939c','#3b4049','#e4e8ee'], 'azul-claro':['#7cc3ff','#2a5f9e','#e6f5ff'] };
   var SHAPES = { quadrado:'Quadrado', circulo:'Círculo', d:'Meia-lua', triangulo:'Triângulo', feijao:'Feijão', pedra:'Pedra' };
 
   function load(){

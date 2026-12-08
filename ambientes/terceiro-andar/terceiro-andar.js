@@ -96,11 +96,17 @@
   porta('salus', 21.2, 9.0, 22.18, 9.0, { altura: 2.25, arte: 'porta-salus', trancada: true });
   placa('fapesc-aviso', 20.75, 1.55, 8.985, 0.3, 0.21, 0);           // folha colada por dentro do vidro
   parede(22.2, 3.0, 22.2, 9.0, null, 0.1);
-  /* sala B (banner imobiliário, empresa ilegível, T11–T14): porta branca e vidro sem película */
+  /* Imovago (antiga "sala B": banner imobiliário, T11–T14; à esquerda do Lab IA para quem olha do corredor): porta branca,
+     vidro sem película e a marca oficial adesivada no vidro, na altura dos olhos */
   vidroFrente(22.2, 9.0, 25.3, 9.0, { n: 3, portas: [[0.02, 0.92, 2.25, 'vao']] });
   porta('sala-b', 22.22, 9.0, 23.12, 9.0, { altura: 2.25, arte: 'porta-lisa', trancada: true });
-  /* sala A (película vermelha, sem identificação, T06, T15): 1,6 m mais estreita (adaptação do Lab); porta não fotografada */
-  vidroFrente(30.3, 9.0, 33.6, 9.0, { n: 3, pelicula: 'pelicula-vermelha' });
+  placa('imovago-logo', 23.76, 1.62, 9.014, 0.9, 0.34, 0, { transparente: true });
+  /* Aurum Engenharia (antiga "sala A": película vermelha, T06, T15; à direita do Lab IA para quem olha do corredor).
+     1,6 m mais estreita (adaptação do Lab). A porta não aparece nas fotos: folha clara com a marca, no módulo junto à
+     parede do fim do corredor, com o mesmo batente e o mesmo puxador das outras salas; marca também no vidro ao lado */
+  vidroFrente(30.3, 9.0, 33.6, 9.0, { n: 3, pelicula: 'pelicula-vermelha', portas: [[2.22, 3.2, 2.25, 'vao']] });
+  porta('aurum', 33.5, 9.0, 32.52, 9.0, { altura: 2.25, arte: 'porta-aurum', trancada: true });
+  placa('aurum-logo', 31.95, 1.96, 9.014, 0.82, 0.54, 0, { transparente: true });
 
   /* ================= SCL Automação (T01–T03, T07, T08, T17–T20, T23–T25) ================= */
   /* frente lida do corredor: vidro fechado, sem porta (a porta lateral de vidro criada em 26/11/2026 foi retirada a pedido
@@ -140,8 +146,9 @@
 
   /* ================= núcleo (PDF + T07, T17–T22, T32, T33, T37–T48) ================= */
   var nucleoVaos = [
-    { tipo: 'abertura', de: 8.95, ate: 9.8, base: 0, topo: 2.25, altura: 2.25, cor: 'metal' },     // sala Sicredi (porta de vidro escuro)
-    { tipo: 'porta', de: 10.15, ate: 10.86, base: 0, topo: 2.1, altura: 2.1, arte: 'veneziana' }, { tipo: 'porta', de: 10.89, ate: 11.6, base: 0, topo: 2.1, altura: 2.1, arte: 'veneziana' },
+    { tipo: 'abertura', de: 8.95, ate: 10.02, base: 0, topo: 2.25, altura: 2.25, cor: 'metal' },    // sala Sicredi (porta de 1,0 m, 08/12/2026)
+    /* armário de veneziana: mais estreito (era 1,45 m) para a porta da Sicredi ganhar largura normal; mesmas folhas */
+    { tipo: 'porta', de: 10.68, ate: 11.13, base: 0, topo: 2.1, altura: 2.1, arte: 'veneziana' }, { tipo: 'porta', de: 11.16, ate: 11.61, base: 0, topo: 2.1, altura: 2.1, arte: 'veneziana' },
     { tipo: 'abertura', de: 12.02, ate: 12.96, base: 0, topo: 2.1, altura: 2.1 },                   // escada de emergência (lado do café)
     { tipo: 'elevador', de: 13.75, ate: 14.85, base: 0, topo: 2.2, altura: 2.2, animado: true },   // "INOVAÇÃO ABRE PORTAS"
     { tipo: 'abertura', de: 19.4, ate: 21.2, base: 0, topo: 2.4, altura: 2.35 },                    // nicho do banheiro PCD
@@ -150,14 +157,16 @@
   ];
   /* no 3º andar só abrem as portas do Lab e da Unoesc (indicação do responsável, 26/11/2026): as demais ficam fechadas */
   porta('emergencia-cafe', 12.02, 14.5, 12.96, 14.5, { altura: 2.1, arte: 'emergencia', trancada: true });
-  porta('sicredi', 8.98, 14.5, 9.77, 14.5, { altura: 2.24, arte: 'vidro-escuro', trancada: true });  // vidro escuro, sem plotagem
+  porta('sicredi', 8.98, 14.5, 9.99, 14.5, { altura: 2.24, arte: 'porta-sicredi', trancada: true });  // vidro escuro com a marca
+  placa('sicredi-letreiro', 9.485, 2.6, 14.47, 0.86, 0.25, PI);                                     // letreiro sobre a porta
   porta('emergencia-palco', 24.7, 14.5, 25.7, 14.5, { altura: 2.1, arte: 'emergencia', trancada: true });
   /* sala de reuniões Sicredi (26/11/2026; T37, T39, T46 + indicação do responsável): entre a escada de emergência do lado do
      café e a Unimed. A porta de vidro escuro fica na quina do núcleo, ao lado da porta da Unimed; a sala ocupa o fundo atrás
      da Unimed (faixa nordeste do PDF, até então sem uso no jogo). As venezianas do núcleo existem nas fotos e foram mantidas.
-     Medidas internas estimadas: 4,25 × 3,0 m. */
+     Medidas internas estimadas: 4,6 × 3,0 m (08/12/2026: a porta passou a 1,0 m e a sala vai até x 10,2, atrás do
+     armário de veneziana, que ficou mais estreito). */
   var anexos = [
-    { r: [X(5.6), Z(14.5), X(9.85), Z(17.5)], pe: 2.7, cor: '#e9e7e2' },
+    { r: [X(5.6), Z(14.5), X(10.2), Z(17.5)], pe: 2.7, cor: '#e9e7e2' },
     { r: [X(11.95), Z(14.5), X(13.05), Z(15.9)], pe: 2.6, cor: '#e7e6e2',
       portas: [{ lado: 'fundo', de: X(12.07), ate: X(12.93), arte: 'porta-lisa', placa: { arte: 'escada-emergencia', w: 0.62, h: 0.16 } }] },
     { r: [X(24.6), Z(14.5), X(25.8), Z(15.9)], pe: 2.6, cor: '#e7e6e2',
@@ -170,7 +179,7 @@
   add('bancada-parede', 16.5, 14.075, { rot: PI, id: 'bancada-banquetas' });            // termina antes do pilar: passagem de 2,2 m
   add('vitrine', 18.6, 14.27, { rot: PI });
   add('lixeiras-pedal', 13.35, 14.28, { rot: PI });
-  add('hidrante', 22.2, 14.48, { y: 0.7, rot: PI }); add('extintor', 22.75, 14.48, { y: 0.85, rot: PI }); add('extintor', 10.0, 14.48, { y: 0.85, rot: PI });
+  add('hidrante', 22.2, 14.48, { y: 0.7, rot: PI }); add('extintor', 22.75, 14.48, { y: 0.85, rot: PI }); add('extintor', 10.35, 14.48, { y: 0.85, rot: PI });
   tubos.push({ pontos: [[X(21.92), 1.55, Z(14.45)], [X(21.92), PE, Z(14.45)]], raio: 0.025, pal: 'vermelho' }, { pontos: [[X(24.52), 1.0, Z(14.45)], [X(24.52), PE, Z(14.45)]], raio: 0.025, pal: 'vermelho' });
   placa('saida', 12.49, 2.38, 14.47, 0.36, 0.14, PI); placa('saida', 25.2, 2.38, 14.47, 0.36, 0.14, PI);
   placa('nao-use-elevador', 15.4, 1.55, 14.47, 0.3, 0.35, PI);
@@ -197,16 +206,17 @@
   add('mesa-reuniao-6', 7.25, 16.05);
   placa('sicredi-placa', 7.25, 1.85, 17.48, 1.3, 0.37, PI, { transparente: true });
   painel(5.6, 14.63, 8.93, 14.63, { tipo: 'parede', cor: '#e9e7e2', y1: 2.7 });                    // face interna da parede do núcleo
-  painel(8.93, 14.63, 9.85, 14.63, { tipo: 'parede', cor: '#e9e7e2', y0: 2.27, y1: 2.7 });
+  painel(8.93, 14.63, 10.04, 14.63, { tipo: 'parede', cor: '#e9e7e2', y0: 2.27, y1: 2.7 });
+  painel(10.04, 14.63, 10.2, 14.63, { tipo: 'parede', cor: '#e9e7e2', y1: 2.7 });
   /* Athostec (T44): painel escuro com a marca, mesas junto às janelas e de frente para o painel */
   add('painel-logo', 13.95, 5.6, { id: 'painel-athostec' });
   add('mesa-empresa', 12.35, 3.9); add('mesa-empresa', 15.45, 3.9); add('mesa-empresa', 12.35, 7.45, { rot: PI }); add('mesa-empresa', 15.45, 7.45, { rot: PI });
   /* Salus (T26–T29): salinha de vidro no canto da fachada e postos de trabalho */
   painel(16.9, 5.6, 19.4, 5.6, { modulo: 0.85, travessas: [2.25] }); painel(19.4, 5.6, 19.4, 3.0, { modulo: 0.87, travessas: [2.25] });
   add('mesa-empresa', 18.1, 3.9); add('mesa-empresa', 21.0, 3.9); add('mesa-empresa', 18.4, 7.45, { rot: PI }); add('armario-alto', 21.6, 8.65, { rot: PI });
-  /* sala B: uma mesa com monitor, banner de rolo e ar-condicionado (T12, T13) */
+  /* Imovago: uma mesa com monitor, banner de rolo e ar-condicionado (T12, T13) */
   add('mesa-empresa', 23.5, 5.6, { rot: PI }); add('banner-rollup', 24.75, 8.55); add('ar', 23.7, 3.11, { y: 2.55 });
-  /* sala A (genérica): dois postos virados para as janelas e um armário */
+  /* Aurum Engenharia (interior não fotografado): dois postos virados para as janelas e um armário */
   add('mesa-empresa', 31.2, 4.0); add('mesa-empresa', 32.75, 4.0); add('armario', 32.9, 8.6, { rot: PI });
   /* sala X (genérica, T44): quatro postos */
   add('mesa-empresa', 4.7, 4.0); add('mesa-empresa', 7.2, 4.0); add('mesa-empresa', 4.7, 6.95, { rot: PI }); add('mesa-empresa', 7.2, 6.95, { rot: PI }); add('armario', 4.2, 8.7, { rot: PI });
@@ -228,6 +238,9 @@
   add('extintor', 35.3, 11.84, { y: 0.85, rot: PI });                                              // na divisória, junto à porta (T04)
   placa('quadro-branco', 38.5, 1.5, 11.885, 4.4, 1.25, PI);                                        // quadro branco único da frente
   placa('tela-aula', 38.5, 1.52, 11.872, 1.6, 0.9, PI, { moldura: '#20262c' });                    // TV embutida no quadro
+  /* marca oficial da Unoesc na parede lateral (x 33,9): à esquerda de quem está sentado à mesa do instrutor, de frente
+     para a turma (08/12/2026) */
+  placa('unoesc-logo', 33.912, 1.78, 6.35, 1.46, 0.6, PI / 2, { transparente: true });
   /* persianas de rolo meio abaixadas nas janelas da Unoesc (fachada e lateral) */
   (function(){ var n = 6, w = (43.6 - 33.9) / n; for (var i = 0; i < n; i++) placa('persiana-rolo', 33.9 + (i + 0.5) * w, 2.0, 3.06, w - 0.14, 1.15 - (i % 3) * 0.15, 0, { transparente: true });
     w = (14.5 - 3.0) / 6; for (i = 0; i < 4; i++) placa('persiana-rolo', 43.54, 2.0, 3.0 + (i + 0.5) * w, w - 0.14, 1.1 - (i % 2) * 0.2, -PI / 2, { transparente: true }); })();
@@ -286,7 +299,7 @@
       .concat([{ x: X(2.02), z: Z(11.96), d: 0.6, cor: CONCRETO, fora: true }]),
     /* salas fechadas (portas trancadas; o interior é visto pelo vidro): fora da malha de navegação dos testes */
     fechadas: [['sala X', 3.0, 3.0, 9.5, 7.9], ['sala X', 3.0, 7.9, 6.6, 9.0], ['Unimed', 3.0, 9.0, 8.9, 14.5], ['Athostec', 11.1, 3.0, 16.8, 9.0], ['Salus', 16.8, 3.0, 22.2, 9.0],
-               ['sala B', 22.2, 3.0, 25.3, 9.0], ['sala A', 30.3, 3.0, 33.6, 9.0], ['SCL Automação', 26.17, 12.0, 33.6, 14.5], ['SCL · Engenharia', 33.9, 11.96, 43.6, 14.5], ['Sicredi', 5.6, 14.5, 9.85, 17.5]]
+               ['Imovago', 22.2, 3.0, 25.3, 9.0], ['Aurum Engenharia', 30.3, 3.0, 33.6, 9.0], ['SCL Automação', 26.17, 12.0, 33.6, 14.5], ['SCL · Engenharia', 33.9, 11.96, 43.6, 14.5], ['Sicredi', 5.6, 14.5, 10.2, 17.5]]
       .map(function(f){ return { nome: f[0], r: [X(f[1]), Z(f[2]), X(f[3]), Z(f[4])] }; }),
     blocos: blocos,
     obstaculos: obstaculos,
@@ -327,7 +340,9 @@
       { id: 'salus', x: X(21.7), y: 1.4, z: Z(9.05), raio: 1.5, rotulo: 'Salus', conteudo: 'salus' },
       { id: 'athostec', x: X(16.3), y: 1.4, z: Z(9.05), raio: 1.5, rotulo: 'Athostec', conteudo: 'athostec' },
       { id: 'unimed', x: X(8.95), y: 1.4, z: Z(13.7), raio: 1.5, rotulo: 'Sala de Reunião Unimed', conteudo: 'unimed' },
-      { id: 'sicredi', x: X(9.38), y: 1.25, z: Z(14.22), raio: 1.1, rotulo: 'Sala de Reunião Sicredi', conteudo: 'sicredi' },
+      { id: 'imovago', x: X(24.0), y: 1.4, z: Z(9.05), raio: 1.3, rotulo: 'Imovago', conteudo: 'imovago' },
+      { id: 'aurum', x: X(32.0), y: 1.4, z: Z(9.05), raio: 1.2, rotulo: 'Aurum Engenharia', conteudo: 'aurum' },
+      { id: 'sicredi', x: X(9.49), y: 1.25, z: Z(14.22), raio: 1.1, rotulo: 'Sala de Reunião Sicredi', conteudo: 'sicredi' },
       { id: 'salao', x: X(35.4), y: 1.4, z: Z(10.5), raio: 2.0, rotulo: 'Sala de Treinamento Unoesc', conteudo: 'salao' }
     ])
   });

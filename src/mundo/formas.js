@@ -335,7 +335,7 @@
     /* Adesivos transparentes. Cada grupo ocupa uma faixa horizontal do mesmo painel. */
     'parceiros-polo': function(){
       var W = 3072, H = 480, c = canvas(W, H), x = c.getContext('2d'), t = tex(c); t.anisotropy = 8;
-      var lista = (O.institucional && O.institucional.parceiros) || [], grupos = ['Mantenedores', 'Parceiros', 'Apoio'];
+      var lista = (O.institucional && O.institucional.parceiros) || [], grupos = (O.institucional && O.institucional.grupos) || [];
       var porGrupo = grupos.map(function(g){ return lista.filter(function(p){ return p.grupo === g; }); });
       var margem = 24, inicio = 398, altura = H / grupos.length;
       var celula = (W - inicio - margem) / Math.max(1, ...porGrupo.map(function(ps){ return ps.length; }));
@@ -343,12 +343,14 @@
         var y = (linha + 0.5) * altura;
         tri(x, margem + 13, y, 24, '#d15e23', 1);
         txt(x, grupos[linha].toUpperCase(), margem + 39, y, '800 32px Figtree, Arial', '#263040');
-        var passo = ps.length > 1 ? (W - inicio - margem - celula) / (ps.length - 1) : 0;
+        /* mesmo passo em todas as linhas, centrado na área das marcas; tamanho por área (marca larga e marca alta pesam igual) */
+        var area0 = inicio + (W - margem - inicio - celula * ps.length) / 2;
         ps.forEach(function(p, i){
-          var cx = ps.length === 1 ? (inicio + W - margem) / 2 : inicio + celula / 2 + i * passo;
+          var cx = area0 + celula * (i + 0.5);
           var im = new Image(); im.decoding = 'async';
           im.onload = function(){
-            var k = Math.min((celula - 24) / im.width, (altura - 30) / im.height), w = im.width * k, h = im.height * k;
+            var bw = celula - 44, bh = altura - 34, k = Math.min(bw / im.width, bh / im.height, Math.sqrt(bw * bh * 0.4 / (im.width * im.height)));
+            var w = im.width * k, h = im.height * k;
             x.drawImage(im, cx - w / 2, y - h / 2, w, h);
             t.needsUpdate = true;
           };

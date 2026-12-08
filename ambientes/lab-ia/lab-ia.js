@@ -88,9 +88,11 @@ Orvalho.ambientes.registrar({
   npcs: [
     /* revisão de 07/12/2026: Kalil na cadeira 1 (mesa da janela), Juan na cadeira 2, Calléu na 3; cada um com as mãos no
        próprio teclado. Ricardo Antonello em pé no canto da janela, fora da circulação e das estações. */
-    { nome: 'Kalil', x: 3.75, z: 1.09, rot: Math.PI, cor: 'fogo', olhos: 'feliz', extras: ['oculos-grau'], sentada: true, pose: 'digitando', teclado: [3.83, 0.57], alturaMesa: 0.77 },
-    { nome: 'Juan', x: 2.05, z: 3.54, rot: Math.PI, cor: 'onix', olhos: 'capsula', sentada: true, pose: 'digitando', teclado: [2.2, 3.0], alturaMesa: 0.77 },
-    { nome: 'Calléu', x: 3.67, z: 3.54, rot: Math.PI, cor: 'azul', olhos: 'feliz', sentada: true, pose: 'digitando', teclado: [3.72, 3.0], alturaMesa: 0.77 },
+    /* cabelos (08/12/2026, src/mundo/cabelos.js): Kalil social curto, Juan ondulado penteado para trás, Calléu loiro comprido
+       com laterais raspadas e rabo de cavalo */
+    { nome: 'Kalil', x: 3.75, z: 1.09, rot: Math.PI, cor: 'fogo', olhos: 'feliz', extras: ['oculos-grau', { tipo: 'cabelo', estilo: 'social', cor: '#121114', brilho: '#34303a' }], sentada: true, pose: 'digitando', teclado: [3.83, 0.57], alturaMesa: 0.77 },
+    { nome: 'Juan', x: 2.05, z: 3.54, rot: Math.PI, cor: 'cinza', olhos: 'capsula', extras: [{ tipo: 'cabelo', estilo: 'ondulado-tras', cor: '#121014', brilho: '#3a3440' }], sentada: true, pose: 'digitando', teclado: [2.2, 3.0], alturaMesa: 0.77 },
+    { nome: 'Calléu', x: 3.67, z: 3.54, rot: Math.PI, cor: 'azul', olhos: 'feliz', extras: [{ tipo: 'cabelo', estilo: 'rabo-raspado', cor: '#e4bf68', brilho: '#f7dfa0', contorno: '#3a2c12' }], sentada: true, pose: 'digitando', teclado: [3.72, 3.0], alturaMesa: 0.77 },
     { nome: 'Ricardo Antonello', x: 0.62, z: 0.66, rot: 0.93, cor: 'agua', olhos: 'feliz', pose: 'observando', olhar: [2.9, 1.25, 2.2], escala: 1.06,   // um pouco mais alto que o padrão
       extras: ['oculos-escuros', { tipo: 'cabelo', cor: '#1a1a20', brilho: '#44444f', grisalho: '#c3c6cc', grisalhoK: 0.8, topete: 1.6, volume: 0.04, frenteVol: 0.03 }, { tipo: 'mochila', cor: '#2c3640' }] }
   ],

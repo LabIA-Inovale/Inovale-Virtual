@@ -122,7 +122,7 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
 - **Início:** o jogo novo começa na entrada do Inovale (Hall, térreo): `Orvalho.ambientes.inicial = 'hall-inovale'`. O "Continuar" segue restaurando o último ambiente salvo.
 - **Personagens da equipe** (versão demonstrativa), no mesmo kit do avatar e sem pretensão de retrato:
   - Hall: Carise e Angelo no palco, Karen fotografando, Seu Deitos andando de planta em planta e Ricardo Antonello;
-  - 1º andar: Mircon no servidor, Jéssica no podcast, Escritório de Projetos (Nicolas, Taynara, Tânia P., Maurício, Tânia N., além de Dagliê e Danimara) e Incubadora (Charles, Maria O., Christhofer);
+  - 1º andar: Mircon no servidor, estúdio de podcast vazio, Sandra no Administrativo, Malena no Pin, Escritório de Projetos (Nicolas, Taynara, Tânia P., Maurício, Tânia N., além de Dagliê e Danimara) e Incubadora (Charles, Maria O., Christhofer);
   - Lab IA: Juan, Kalil e Calléu (`LAB.npcs`, importados girados pelo 3º andar).
 - **`src/mundo/npcs.js`:** o Avatar Kit não muda. Os complementos são peças presas ao boneco:
   - `extras`: `oculos-grau`, `cabelo` (com `topete`), `barba`, `blazer`, `mochila`, `camera`, `tatuagens`;
@@ -142,7 +142,7 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
     - Ângelo: cabelo preto penteado para trás, o mais alto.
     - Karen: rosto livre. Câmera segura com as duas mãos, que sobe até o rosto, com flash só no disparo.
   - **1º andar:**
-    - Mircon e Jéssica: blazer com gola, lapelas e mangas.
+    - Mircon e Sandra: blazer com gola, lapelas e mangas.
     - Nicolas: na mesa principal, de frente para ela, mais robusto, com tatuagens nos braços.
     - Taynara: na mesa da direita, laço água.
     - Tânia Patslaf: na mesa da esquerda.
@@ -199,3 +199,10 @@ Registro das escolhas feitas na primeira versão jogável (30/10/2026), com o mo
 - **Celular e tablet:** o botão de VR não aparece (o fluxo continua o do PWA). Headsets não exigem o PWA.
 - **Medidor de desempenho:** desligado por padrão no site público (`?vr-medidor=1` liga).
 - **Não portados:** `teste.js`, `pontos.js` e as zonas de visibilidade do Hall (planta antiga); ficam no Orvalho-VR.
+
+## Atualização institucional e personagens (dez/2026)
+
+- Incubadas de Joaçaba: as dez empresas do documento institucional; parede e card de parceiros com os 17 mantenedores, parceiros e apoiadores (nunca "patrocinadores"). Fonte única: `src/dados/institucional.js` (DOM e VR).
+- 3º andar: Aurum Engenharia (à direita do Lab IA, porta trancada), Imovago (à esquerda), logo da Unoesc na sala de aula, Sicredi com porta de largura normal e armário veneziana estreitado.
+- Cabelos: `src/mundo/cabelos.js` (`O.cabelos.criar`) gera cabelos modelados por estilo (liso, cacheado, ondulado, rabo com laterais raspadas) com risca e franja opcionais; o modelo clássico (topete, penteado para trás, social) segue disponível. Jéssica saiu; o estúdio de podcast ficou.
+
