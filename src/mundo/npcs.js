@@ -71,49 +71,9 @@
     n.needsUpdate = true; return g;
   }
 
-  /* ---------- cabelo: casca sobre a cabeça (esfera 0,5), com linha do cabelo alta na testa, mais baixa nos lados e na nuca,
-     espessura que morre na borda (sem degrau de "touca"), volume discreto no alto e sulcos de pente correndo para trás ---------- */
-  function cabeloGeo(o){
-    var NU = 128, NV = 48, R = 0.5;
-    var vol = o.volume != null ? o.volume : 0.05, frenteVol = o.frenteVol != null ? o.frenteVol : 0.05, top = o.topete ? (o.topete === true ? 1 : o.topete) : 0;
-    /* ângulo polar da linha do cabelo (0 = topo) por azimute (0 = testa, π = nuca): entradas nas têmporas, costeletas curtas
-       ao lado dos olhos e nuca mais baixa. A testa e os olhos ficam livres. */
-    var L = o.linha || [[0, 0.98], [0.2, 0.99], [0.42, 1.1], [0.62, 1.16], [0.86, 1.36], [1.15, 1.66], [1.4, 1.74], [1.9, 1.86], [2.5, 2.0], [PI, 2.06]];
-    function linha(th){ var a = Math.abs(th); for (var i = 1; i < L.length; i++) if (a <= L[i][0]) { var k = suave(L[i - 1][0], L[i][0], a); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * k; } return L[L.length - 1][1]; }
-    var cores = [], cBase = lin(o.cor || '#141419'), cBri = lin(o.brilho || '#3c3c4a'), cGris = lin(o.grisalho || '#a2a5ac'), kg = o.grisalhoK || 0;
-    var g = grade(NU, NV, function(u, v){
-      var th = -PI + 2 * PI * u, ph = linha(th) * v;
-      var d = V3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
-      var frente = Math.max(0, Math.cos(th)), f2 = frente * frente;
-      /* a borda da frente é firme (cabelo penteado para cima e para trás); nos lados e na nuca, afina até a pele */
-      var borda = 1 - Math.pow(v, 3 + 12 * f2);
-      var e = 0.012 + vol * (1 - suave(0.5, 1.45, ph));                                   // massa no alto, lados rentes
-      e += frenteVol * f2 * Math.exp(-Math.pow((ph - 0.78) / 0.34, 2));                     // volume que sobe da testa e assenta para trás
-      if (top) e += 0.085 * top * Math.pow(frente, 4) * Math.exp(-Math.pow((ph - 0.86) / 0.24, 2));   // topete
-      e *= borda; e += 0.004;
-      var al = Math.atan2(d.x, d.y + 0.5);   // fios correndo da testa para a nuca
-      var fio = Math.sin(al * 34), fio2 = Math.sin(al * 13 + 1.3);
-      e += 0.0025 * fio * borda;
-      var c = cBase.clone().lerp(cBri, Math.max(0, 0.55 * fio + 0.35 * fio2) * (0.4 + 0.6 * Math.cos(ph * 0.6)));
-      if (kg) c.lerp(cGris, kg * suave(0.45, 0.95, Math.abs(Math.sin(th))) * suave(1.0, 1.55, ph) * (0.7 + 0.3 * fio));   // fios brancos só nas têmporas
-      cores.push(c.r, c.g, c.b);
-      return [d.x * (R + e), d.y * (R + e), d.z * (R + e)];
-    });
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-    paraFora(g, 0, 0, 0); costurar(g, NU, NV);
-    var n = g.attributes.normal; for (var i = 0; i <= NU; i++) n.setXYZ(i, 0, 1, 0);   // polo
-    return g;
-  }
-
+  /* cabelo: src/mundo/cabelos.js (estilos reutilizáveis; o modelo clássico penteado para trás continua o mesmo) */
   var EXTRAS = {
-    cabelo: function(b, o){
-      var g = cabeloGeo(o), m = G.jelly({ top: 0.6, bot: 0.3 }); m.vertexColors = true;
-      var mesh = new THREE.Mesh(g, m), om = G.outline(mesh, 0.014);
-      var C = pal(['#ffffff', '#000000', '#1c1c24']); G.pintar(m, C, om); om.color.copy(lin('#040406'));
-      /* brilho de cabelo penteado, sem o reflexo de vidro do kit (que deixava o preto cinza) */
-      m.clearcoat = 0.55; m.clearcoatRoughness = 0.3; m.roughness = 0.55; m.envMapIntensity = 0.35;
-      b.head.add(mesh); return mesh;
-    },
+    cabelo: function(b, o){ return O.cabelos.criar(b, o); },
     /* boné para a FRENTE: copa, faixa, botão e aba curva sobre a testa, levemente inclinada para baixo (sem cobrir os olhos) */
     'bone-frente': function(b, o){
       var g = new THREE.Group(), cor = o.cor || 'azul';
@@ -152,7 +112,7 @@
     blazer: function(b, o){ return blazer(b, o); },
     mochila: function(b, o){ return mochila(b, o); },
     camera: function(b, o){ return camera(b, o); },
-    tatuagens: function(b, o){ return tatuagens(b, o.desenho || 'mangas', o.cor || '#1b2232', o.destaque || '#2a8c8c'); },
+    tatuagens: function(b, o){ return o.desenho === 'oldschool' ? oldschool(b) : tatuagens(b, o.desenho || 'mangas', o.cor || '#1b2232', o.destaque || '#2a8c8c'); },
     tatuagem: function(b, o){ return tatuagens(b, 'coracao', o.cor || '#7f4ca5'); }
   };
 
@@ -322,6 +282,77 @@
     return out[0];
   }
 
+  /* ---------- tatuagens old school (Nicolas, 08/12/2026): desenhos tradicionais de traço preto grosso e cores chapadas,
+     no mesmo decalque que acompanha o braço. Braço direito: tubarão no braço, halter no antebraço, andorinha na frente e
+     estrelas; esquerdo: âncora, rosa, anilha de academia e estrelas. O canvas é comprimido na altura (0,76) para os
+     desenhos ficarem proporcionais no braço (a volta do braço é mais larga que o comprimento). ---------- */
+  function oldschool(b){
+    var W = 512, H = 512, K = 0.76, PRETO = '#14161c', VERM = '#c9302c', VERDE = '#2f8f7a', AMAR = '#e9b23a', AZUL = '#2d4e8a', PELE0 = '#f3eee4';
+    function base(x, cx, cy, s, f){ x.save(); x.translate(cx, cy); x.scale(s, s * K); x.lineJoin = 'round'; x.lineCap = 'round'; f(x); x.restore(); }
+    function contorno(x, cor, lw){ x.fillStyle = cor; x.fill(); x.strokeStyle = PRETO; x.lineWidth = lw || 7; x.stroke(); }
+    function tubarao(x){
+      x.beginPath(); x.moveTo(-62, 4); x.bezierCurveTo(-30, -20, 30, -26, 64, -6); x.lineTo(70, 2); x.bezierCurveTo(40, 22, -20, 26, -62, 8); x.closePath(); contorno(x, '#6f93a6');
+      x.beginPath(); x.moveTo(-40, 12); x.bezierCurveTo(0, 22, 40, 16, 66, 2); x.bezierCurveTo(40, 12, 0, 14, -40, 12); x.fillStyle = PELE0; x.fill();
+      x.beginPath(); x.moveTo(-6, -18); x.lineTo(4, -46); x.lineTo(20, -20); x.closePath(); contorno(x, '#6f93a6');           // barbatana
+      x.beginPath(); x.moveTo(-60, 5); x.lineTo(-86, -24); x.lineTo(-76, 6); x.lineTo(-88, 30); x.closePath(); contorno(x, '#6f93a6'); // cauda
+      x.beginPath(); x.moveTo(10, 14); x.lineTo(0, 34); x.lineTo(26, 16); x.closePath(); contorno(x, '#6f93a6', 5);
+      x.fillStyle = PRETO; x.beginPath(); x.arc(46, -6, 4, 0, 7); x.fill();
+      x.lineWidth = 3.5; [20, 27, 34].forEach(function(gx){ x.beginPath(); x.moveTo(gx, -8); x.lineTo(gx - 3, 6); x.stroke(); });
+      x.strokeStyle = VERM; x.lineWidth = 4; x.beginPath(); x.moveTo(50, 8); x.lineTo(66, 3); x.stroke();
+    }
+    function halter(x){
+      x.beginPath(); x.rect(-46, -6, 92, 12); contorno(x, '#9aa3ad', 6);
+      [-1, 1].forEach(function(sx){ x.beginPath(); x.rect(sx * 30 - 7, -26, 14, 52); contorno(x, '#3a4049', 6); x.beginPath(); x.rect(sx * 44 - 6, -18, 12, 36); contorno(x, '#3a4049', 6); });
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(-26, -3, 52, 3);
+    }
+    function andorinha(x){
+      x.beginPath(); x.moveTo(-40, -6); x.bezierCurveTo(-20, -30, 10, -26, 30, -10); x.lineTo(46, -22); x.lineTo(38, -4); x.lineTo(50, 4); x.lineTo(30, 4);
+      x.bezierCurveTo(10, 20, -20, 18, -40, -6); x.closePath(); contorno(x, AZUL, 6);
+      x.beginPath(); x.moveTo(-34, 0); x.bezierCurveTo(-18, 14, 6, 14, 20, 4); x.bezierCurveTo(4, 6, -16, 6, -34, 0); x.fillStyle = VERM; x.fill();
+      x.beginPath(); x.moveTo(-10, -14); x.lineTo(14, -44); x.lineTo(16, -14); x.closePath(); contorno(x, AZUL, 5);
+      x.fillStyle = PRETO; x.beginPath(); x.arc(-28, -8, 3, 0, 7); x.fill();
+    }
+    function estrela(x, cor){ x.beginPath(); for (var k = 0; k < 10; k++) { var a = k * PI / 5 - PI / 2, r = k % 2 ? 9 : 22; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); contorno(x, cor, 5); }
+    function ancora(x){
+      x.strokeStyle = PRETO; x.lineWidth = 16; x.beginPath(); x.moveTo(0, -48); x.lineTo(0, 40); x.moveTo(-26, -26); x.lineTo(26, -26); x.moveTo(-44, 14); x.quadraticCurveTo(-36, 50, 0, 46); x.quadraticCurveTo(36, 50, 44, 14); x.stroke();
+      x.strokeStyle = AZUL; x.lineWidth = 8; x.stroke();
+      x.beginPath(); x.arc(0, -58, 11, 0, 7); x.lineWidth = 6; x.strokeStyle = PRETO; x.stroke();
+      [-1, 1].forEach(function(sx){ x.beginPath(); x.moveTo(sx * 44, 14); x.lineTo(sx * 54, 6); x.lineTo(sx * 48, 26); x.closePath(); contorno(x, AZUL, 5); });
+      x.strokeStyle = VERM; x.lineWidth = 5; x.beginPath(); x.moveTo(-6, -40); x.bezierCurveTo(30, -30, -30, -6, 10, 6); x.bezierCurveTo(30, 14, -20, 26, 4, 34); x.stroke();   // corda
+    }
+    function rosa(x){
+      [[-34, 12, -0.6], [34, 14, 0.7]].forEach(function(f){ x.save(); x.translate(f[0], f[1]); x.rotate(f[2]); x.beginPath(); x.ellipse(0, 0, 22, 10, 0, 0, PI * 2); contorno(x, VERDE, 5); x.restore(); });
+      x.beginPath(); x.arc(0, 0, 28, 0, PI * 2); contorno(x, VERM);
+      x.strokeStyle = PRETO; x.lineWidth = 4.5; x.beginPath(); x.arc(0, 0, 16, 0.4, 4.6); x.stroke(); x.beginPath(); x.arc(2, 2, 7, 3.2, 8); x.stroke();
+      x.beginPath(); x.moveTo(-22, -14); x.quadraticCurveTo(0, -30, 22, -14); x.stroke();
+    }
+    function anilha(x){
+      x.beginPath(); x.arc(0, 0, 30, 0, PI * 2); contorno(x, '#3a4049'); x.beginPath(); x.arc(0, 0, 10, 0, PI * 2); contorno(x, PELE0, 5);
+      x.strokeStyle = AMAR; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 21, -2.4, -0.7); x.stroke();
+    }
+    function textura(lado){
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+      /* u: 0 = frente (+z), 0,25 = +x, 0,75 = −x · v: 0 = mão, 1 = ombro; o lado de fora do braço é u 0,25 (dir.) ou 0,75 (esq.) */
+      var fora = lado > 0 ? 0.25 : 0.75, frente = lado > 0 ? 0.04 : 0.96;
+      function U(u){ return (((u % 1) + 1) % 1) * W; } function V(v){ return (1 - v) * H; }
+      if (lado > 0) {
+        base(x, U(fora), V(0.72), 1.15, tubarao); base(x, U(fora + 0.02), V(0.4), 1.05, halter); base(x, U(frente + 0.1), V(0.56), 0.95, andorinha);
+        base(x, U(fora + 0.17), V(0.62), 0.8, function(q){ estrela(q, AMAR); }); base(x, U(fora - 0.16), V(0.5), 0.6, function(q){ estrela(q, VERM); });
+      } else {
+        base(x, U(fora), V(0.72), 1.0, ancora); base(x, U(fora - 0.02), V(0.42), 1.05, rosa); base(x, U(frente - 0.1), V(0.58), 0.9, anilha);
+        base(x, U(fora - 0.17), V(0.6), 0.8, function(q){ estrela(q, AMAR); }); base(x, U(fora + 0.16), V(0.48), 0.6, function(q){ estrela(q, VERDE); });
+      }
+      var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; return tx;
+    }
+    var out = [];
+    [[b.armL, -1], [b.armR, 1]].forEach(function(par){
+      var geo = G.lathe(ARM_PTS.map(function(q){ return [q[0] * 1.012 + 0.002, q[1]]; }), 48);
+      var m = new THREE.MeshStandardMaterial({ map: textura(par[1]), transparent: true, roughness: 0.4, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      var mesh = new THREE.Mesh(geo, m); mesh.scale.z = 0.88; mesh.renderOrder = 2; par[0].add(mesh); out.push(mesh);
+    });
+    return out[0];
+  }
+
   /* ---------- mira: aponta um braço para um ponto e estica (gelatina) até "max" ---------- */
   var tA = V3(), tB = V3();
   function maoLocal(b, arm, alvo, max){   // alvo nas coordenadas do fig
@@ -395,12 +426,20 @@
       n.teclado = V3(tk[0], (d.y || 0) + (d.alturaMesa || 0.76), tk[1]);
       if (d.olhar) n.olhar = V3(d.olhar[0], d.olhar[1], d.olhar[2]);
       if (d.tatuagem) d.extras = (d.extras || []).concat(['tatuagem']);
+      var acc0 = b.head.children.filter(function(c){ return c.isGroup; })[0], cabelo = null;   // acessório do kit preso à cabeça
       (d.extras || []).forEach(function(e){
         var nome = typeof e === 'string' ? e : e.tipo, f = EXTRAS[nome]; if (!f) return;
-        var r = f(b, typeof e === 'string' ? {} : e);
+        var r = f(b, typeof e === 'string' ? {} : nome === 'cabelo' ? Object.assign({ acessorio: d.acessorio }, e) : e);
+        if (nome === 'cabelo') cabelo = r;
         if (r && r.userData && r.userData.anim) n.anims.push(r.userData.anim);
         if (r && r.userData && r.userData.pose) n.camera = r.userData.pose;
       });
+      /* acessórios do kit sobre o cabelo: o laço sobe e a flor se afasta o quanto o cabelo tem de volume; tiara e fone
+         assentam no sulco que o cabelo abre (cabelos.js), um pouco maiores para não encostar nas mechas */
+      if (cabelo && acc0 && cabelo.name === 'cabelo') {
+        var ajuste = { laco: [0, 0.06, 0.01, 1.0], flor: [0, 0, 0, 1.12], tiara: [0, 0.005, 0, 1.06], fone: [0, 0, 0, 1.06] }[d.acessorio];
+        if (ajuste) { acc0.position.set(ajuste[0], ajuste[1], ajuste[2]); acc0.scale.setScalar(ajuste[3]); }
+      }
       n.mira = !!(n.camera || d.pose === 'digitando' || d.pose === 'conversando-mesa' || d.cuida);
       grupo.add(b.root); lista.push(n);
     });

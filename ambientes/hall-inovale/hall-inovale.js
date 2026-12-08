@@ -492,31 +492,48 @@
        assim o rosto aparece acima do tampo para quem chega. Dagliê e Danimara ficam sentadas na sala interna do Administrativo,
        de frente para a porta dela: Dagliê logo na entrada, Danimara mais para dentro. */
     npcs: [
-      { nome:'Keila', x:17.3, y:0.45, z:9.2, rot:PI, cor:'violeta', olhos:'feliz', acessorio:'fone', corAcessorio:'lilas', acena:true },
-      { nome:'Dagliê', x:52.6, y:4.2, z:15.65, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', sentada:true, pose:'digitando', teclado:[51.98, 15.62] },
-      { nome:'Danimara', x:53.1, y:4.2, z:18.75, rot:-PI / 2, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'lilas', sentada:true, tatuagem:true },
+      /* cabelos (08/12/2026): estilos de src/mundo/cabelos.js; o fone, o laço, a tiara e a flor continuam e assentam no cabelo */
+      { nome:'Keila', x:17.3, y:0.45, z:9.2, rot:PI, cor:'violeta', olhos:'feliz', acessorio:'fone', corAcessorio:'lilas', acena:true,
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#3e2618', brilho:'#5e3c26', luzes:'#d9a95e', risca:0.08, franja:{ lado:-1, y:0.21, larg:0.75 } }] },
+      { nome:'Dagliê', x:52.6, y:4.2, z:15.65, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', sentada:true, pose:'digitando', teclado:[51.98, 15.62],
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#141217', brilho:'#34303c' }] },
+      /* Danimara: as tatuagens em mangas que eram do Nicolas, no braço dela */
+      { nome:'Danimara', x:53.1, y:4.2, z:18.75, rot:-PI / 2, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'lilas', sentada:true,
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#141217', brilho:'#34303c' }, { tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }] },
 
       /* ---- equipe (versão demonstrativa, revisão de 07/12/2026): personagens no estilo do kit, sem pretensão de retrato ---- */
       /* palco: Carise e Ângelo apresentando, de frente para a plateia; Karen fotografa os dois do corredor central */
-      { nome:'Carise', x:40.35, y:0.6, z:5.45, rot:-PI / 2 - 0.15, cor:'laranja', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', pose:'apresentando' },
+      { nome:'Carise', x:40.35, y:0.6, z:5.45, rot:-PI / 2 - 0.15, cor:'laranja', olhos:'feliz', acessorio:'flor', corAcessorio:'sol', pose:'apresentando',
+        extras:[{ tipo:'cabelo', estilo:'liso-comprido', cor:'#4a2a18', brilho:'#6e4428', risca:0.07 }] },
       { nome:'Ângelo', x:40.45, y:0.6, z:7.15, rot:-PI / 2 + 0.15, cor:'violeta', olhos:'capsula', corpo:'esguio', escala:1.14, extras:[{ tipo:'cabelo', cor:'#141419', volume:0.05, frenteVol:0.05 }], pose:'conversando' },
-      { nome:'Karen', x:37.55, y:0, z:6.3, rot:PI / 2, cor:'lilas', olhos:'feliz', extras:[{ tipo:'camera', fase:1.2 }], pose:'fotografando' },
+      { nome:'Karen', x:37.55, y:0, z:6.3, rot:PI / 2, cor:'lilas', olhos:'feliz', extras:[{ tipo:'cabelo', estilo:'liso-curto', cor:'#d36f45', brilho:'#f0965f', risca:-0.06, franja:{ lado:-1, y:0.23, larg:0.6 } }, { tipo:'camera', fase:1.2 }], pose:'fotografando' },
       /* Sr. Deitos: anda de planta em planta (floreiras da entrada, palmeira da fachada, palmeiras do palco) e, em cada parada, cuida dela */
       { nome:'Sr. Deitos', x:18.7, y:0, z:3.35, rot:-2.3, cor:'folha', olhos:'feliz', extras:[{ tipo:'bone-frente', cor:'azul' }, { tipo:'barba', cor:'#f6f6f2' }], velocidade:0.7, cuida:true,
         rota:[[18.7,3.35,7,-2.33],[20.9,3.0],[20.95,1.35,6,-2.5],[20.9,3.0],[21.0,4.7],[24.5,4.7],[28.6,1.45],[37.9,1.45],[42.5,1.6,7,2.35],[37.9,1.45],[37.9,11.2],[39.3,11.3,7,2.05],[37.9,11.2],[28.6,11.2],[24.0,6.5],[21.0,4.7]] },
-      /* 1º andar: Mircon no servidor e Jéssica no estúdio de podcast, de blazer */
-      { nome:'Mircon', x:33.35, y:4.2, z:18.75, rot:2.5, cor:'gelo', olhos:'capsula', acessorio:'gravata', corAcessorio:'fogo', extras:[{ tipo:'blazer', cor:'#232a3d', lapela:'#1a2030' }], pose:'apresentando' },     // apresenta o equipamento, de costas para o armário
-      { nome:'Jéssica', x:39.9, y:4.2, z:18.75, rot:PI, cor:'rosa-claro', olhos:'feliz', extras:[{ tipo:'blazer', cor:'#4a2340', lapela:'#3a1a32' }], pose:'apresentando' },   // em pé, na cabeceira da mesa, de frente para o vidro
+      /* Malena: atendente do Pin · Café e Restaurante, atrás do balcão (sobre um estrado escondido por ele, como a Keila) */
+      { nome:'Malena', x:5.0, y:0.3, z:14.45, rot:PI, cor:'agua', olhos:'feliz', extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#5a3a26', brilho:'#7a5236' }] },
+      /* 1º andar: Mircon no servidor, de blazer, com o cabelo penteado para trás do Ângelo em cinza (o estúdio de podcast fica sem pessoa) */
+      { nome:'Mircon', x:33.35, y:4.2, z:18.75, rot:2.5, cor:'gelo', olhos:'capsula', acessorio:'gravata', corAcessorio:'fogo',
+        extras:[{ tipo:'cabelo', estilo:'penteado-tras', cor:'#5d6169', brilho:'#9a9ea6', volume:0.05, frenteVol:0.05 }, { tipo:'blazer', cor:'#232a3d', lapela:'#1a2030' }], pose:'apresentando' },     // apresenta o equipamento, de costas para o armário
       /* Escritório de Projetos: Taynara à direita e Tânia P. à esquerda de quem entra.
          Na mesa compartilhada, Nicolas ocupa a cadeira ao lado de Maurício. */
-      { nome:'Taynara', x:42.85, y:4.2, z:17.6, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'laco', corAcessorio:'agua', sentada:true, pose:'digitando', teclado:[42.22, 17.57] },
-      { nome:'Tânia P.', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38] },
-      { nome:'Maurício', x:47.4, y:4.2, z:16.93, rot:0, cor:'folha', olhos:'bolinha', extras:['oculos-grau'], sentada:true, pose:'conversando-mesa', teclado:[47.42, 17.48], alturaMesa:0.78, olhar:[46.4, 5.5, 18.85] },
-      { nome:'Nicolas', x:48.4, y:4.2, z:16.93, rot:0, cor:'magenta', olhos:'brilho', robusto:true, extras:[{ tipo:'tatuagens', cor:'#151b2a', destaque:'#2f9c95' }], sentada:true, avanco:0.11, pose:'conversando-mesa', teclado:[48.4, 17.48], alturaMesa:0.78 },
-      { nome:'Tânia N.', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
+      { nome:'Taynara', x:42.85, y:4.2, z:17.6, rot:-PI / 2, cor:'rosa', olhos:'feliz', acessorio:'laco', corAcessorio:'agua', sentada:true, pose:'digitando', teclado:[42.22, 17.57],
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#3a2216', brilho:'#5c3a26', franja:{ lado:1, y:0.22, larg:0.6 } }] },
+      { nome:'Tânia P.', x:43.725, y:4.2, z:18.35, rot:PI / 2, cor:'rosa-claro', olhos:'feliz', sentada:true, pose:'digitando', teclado:[44.38, 18.38],
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#e2bd68', brilho:'#f6dc9c', contorno:'#3a2c14', risca:-0.07, franja:{ lado:1, y:0.22, larg:0.7 } }] },
+      { nome:'Maurício', x:47.4, y:4.2, z:16.93, rot:0, cor:'folha', olhos:'bolinha', extras:['oculos-grau', { tipo:'cabelo', estilo:'topete', topete:0.7, cor:'#1a1614', brilho:'#3e3530', volume:0.045, frenteVol:0.04 }], sentada:true, pose:'conversando-mesa', teclado:[47.42, 17.48], alturaMesa:0.78, olhar:[46.4, 5.5, 18.85] },
+      /* Nicolas: azul-claro, topete preto e tatuagens old school (tubarão, halteres, andorinha, estrelas, âncora, rosa) */
+      { nome:'Nicolas', x:48.4, y:4.2, z:16.93, rot:0, cor:'azul-claro', olhos:'brilho', robusto:true,
+        extras:[{ tipo:'cabelo', estilo:'topete', topete:1.45, cor:'#111115', brilho:'#36363f', volume:0.05, frenteVol:0.05 }, { tipo:'tatuagens', desenho:'oldschool' }], sentada:true, avanco:0.11, pose:'conversando-mesa', teclado:[48.4, 17.48], alturaMesa:0.78 },
+      { nome:'Tânia N.', x:46.4, y:4.2, z:18.87, rot:PI, cor:'lilas', olhos:'feliz', extras:[{ tipo:'oculos-grau', cor:'#5a2a4a' }, { tipo:'cabelo', estilo:'liso-medio', cor:'#141217', brilho:'#34303c', yLado:-0.42, yCostas:-0.58 }], sentada:true, pose:'digitando', teclado:[46.4, 18.3], alturaMesa:0.785 },
+      /* Sandra (Administrativo): na cadeira livre da mesa compartilhada, ao lado da Tânia N.; óculos, cabelo preto cacheado e blazer */
+      { nome:'Sandra', x:48.4, y:4.2, z:18.87, rot:PI, cor:'sol', olhos:'feliz', sentada:true, pose:'digitando', teclado:[48.4, 18.3], alturaMesa:0.785,
+        extras:[{ tipo:'oculos-grau', cor:'#2a2230' }, { tipo:'cabelo', estilo:'cacheado', cor:'#141217', brilho:'#2e2a34' }, { tipo:'blazer', cor:'#2f3448', lapela:'#252a3c' }] },
       /* Incubadora: Charles e Maria O. na ilha de trabalho, Christopher na mesa branca, cada um no seu equipamento */
-      { nome:'Charles', x:49.8, y:4.2, z:9.72, rot:PI, cor:'laranja', olhos:'capsula', sentada:true, pose:'digitando', teclado:[49.79, 9.15] },
-      { nome:'Maria O.', x:49.0, y:4.2, z:7.48, rot:0, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'violeta', sentada:true, pose:'digitando', teclado:[49.0, 8.02] },
+      { nome:'Charles', x:49.8, y:4.2, z:9.72, rot:PI, cor:'laranja', olhos:'capsula', sentada:true, pose:'digitando', teclado:[49.79, 9.15],
+        extras:[{ tipo:'cabelo', estilo:'social', cor:'#2a1d16', brilho:'#4a3428' }] },
+      { nome:'Maria O.', x:49.0, y:4.2, z:7.48, rot:0, cor:'rosa-claro', olhos:'feliz', acessorio:'tiara', corAcessorio:'violeta', sentada:true, pose:'digitando', teclado:[49.0, 8.02],
+        extras:[{ tipo:'cabelo', estilo:'liso-medio', cor:'#141217', brilho:'#34303c' }] },
       { nome:'Christopher', x:49.8, y:4.2, z:6.17, rot:PI, cor:'agua', olhos:'bolinha', extras:['oculos-grau', { tipo:'cabelo', cor:'#33251b', volume:0.05, frenteVol:0.055 }], sentada:true, pose:'digitando', teclado:[49.8, 5.66], alturaMesa:0.765 }
     ],
 
