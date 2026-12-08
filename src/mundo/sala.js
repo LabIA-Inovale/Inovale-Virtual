@@ -213,8 +213,16 @@
       }
       function barra(u, vv, bw, bh, ww){ var g = new THREE.BoxGeometry(bw, bh, 0.07), q = Ld.pos(u, vv, ww == null ? -0.03 : ww); g.rotateY(Ld.rot); g.translate(q.x, q.y, q.z); geos.push(g); }
       var n = Math.max(1, Math.round(w / mod)), step = w / n;
-      for (var i = 0; i <= n; i++) barra(v.u0 + i * step, cv, (i === 0 || i === n) ? 0.08 : 0.05, h);
-      barra(cu, b + 0.03, w, 0.06); barra(cu, v.topo - 0.03, w, 0.06);
+      /* montantes e peitoril não atravessam o vão das portas que abrem (H02: folhas de vidro temperado, sem barra no meio
+         da passagem nem soleira); sobre a porta, o montante segue só acima da verga */
+      function naPorta(u){ for (var k = 0; k < portasAn.length; k++) if (u > portasAn[k][0] - 0.06 && u < portasAn[k][1] + 0.06) return portasAn[k]; return null; }
+      for (var i = 0; i <= n; i++) {
+        var um = v.u0 + i * step, pv = naPorta(um), bw = (i === 0 || i === n) ? 0.08 : 0.05;
+        if (!pv) barra(um, cv, bw, h); else if (v.topo - (b + pv[2]) > 0.1) barra(um, (b + pv[2] + v.topo) / 2, bw, v.topo - b - pv[2]);
+      }
+      var u0p = v.u0; portasAn.forEach(function(pt){ if (pt[0] - u0p > 0.01) barra((u0p + pt[0]) / 2, b + 0.03, pt[0] - u0p, 0.06); u0p = pt[1]; });
+      if (v.u1 - u0p > 0.01) barra((u0p + v.u1) / 2, b + 0.03, v.u1 - u0p, 0.06);
+      barra(cu, v.topo - 0.03, w, 0.06);
       (v.travessas || []).forEach(function(y){ if (y > b + 0.1 && y < v.topo - 0.1) barra(cu, y, w, 0.05); });
       /* portas de vidro (coordenadas do mundo, como os vãos): marco e puxadores altos */
       var portas = (v.portas || []).map(function(pt){ var a = uDe(v._p, pt[0], Ld.L), c = uDe(v._p, pt[1], Ld.L); return [Math.min(a, c), Math.max(a, c), pt[2] || 2.4, pt[3]]; });
@@ -281,8 +289,9 @@
             var dIn = 0.075 + 0.05 + 0.16, ux = (bx - ax) / Lr, uz = (bz - az) / Lr;
             var p0x = ax + ux * rn.s0, p0z = az + uz * rn.s0, p1x = ax + ux * rn.s1, p1z = az + uz * rn.s1;
             col.nivel(NIVM ? [m.piso - 1.2, 99] : null);
-            col.segmento(p0x - nx * dIn, p0z - nz * dIn, p1x - nx * dIn, p1z - nz * dIn);
-            col.segmento(p0x, p0z, p0x - nx * dIn, p0z - nz * dIn); col.segmento(p1x, p1z, p1x - nx * dIn, p1z - nz * dIn);
+            var baixa = { topo: m.piso + 1.15 };   // a câmera passa por cima da mureta (o personagem, não)
+            col.segmento(p0x - nx * dIn, p0z - nz * dIn, p1x - nx * dIn, p1z - nz * dIn, baixa);
+            col.segmento(p0x, p0z, p0x - nx * dIn, p0z - nz * dIn, baixa); col.segmento(p1x, p1z, p1x - nx * dIn, p1z - nz * dIn, baixa);
             col.nivel(null);
             var t = new THREE.CylinderGeometry(0.025, 0.025, l, 10); if (aoLongoX) t.rotateZ(Math.PI / 2); else t.rotateX(Math.PI / 2); t.translate(cx, m.piso + 1.14, cz); tubosG.push(t);
             for (var k = 0; k <= Math.floor(l / 1.5); k++) { var u = rn.s0 + Math.min(l, k * 1.5), px = ax + (bx - ax) * u / Lr - nx * 0.075, pz = az + (bz - az) * u / Lr - nz * 0.075, pt = new THREE.CylinderGeometry(0.015, 0.015, 0.1, 6); pt.translate(px, m.piso + 1.09, pz); tubosG.push(pt); }
@@ -679,6 +688,9 @@
       [0.6, 2.4, 4.2].forEach(function(z){ var l = new THREE.Mesh(lumGeo, lumMat); l.rotation.x = Math.PI / 2; l.position.set(W + T + c.fundo / 2, H - 0.004, z); grupo.add(l); });
     }
 
+    /* ---------- volume externo do prédio e entorno (ambientes/<id>/volume-externo.js): só casca, sem interiores ---------- */
+    if (O.volumes && O.volumes[def.id]) O.volumes[def.id]({ grupo: grupo, std: std, guarda: guarda });
+
     /* ---------- bolhas subindo devagar dentro da sala (ambiente vivo do Aero) ---------- */
     var nb = O.still ? 0 : (def.bolhas || 0);
     if (nb) {
@@ -731,13 +743,25 @@
       (a.portas || []).forEach(function(pt){ // portas nas paredes laterais (x = r[0] ou r[2]) ou no fundo (z = r[3], de/ate em x), com arte
         var wl = pt.ate - pt.de, fl;
         if (pt.lado === 'fundo') { fl = new THREE.Mesh(guarda(new THREE.BoxGeometry(wl, 2.1, 0.04)), std('#ffffff', { map: artePor(pt.arte || 'veneziana'), roughness: 0.55 })); fl.position.set((pt.de + pt.ate) / 2, y0 + 1.05, r[3] - 0.03); }
-        else { fl = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.04, 2.1, wl)), std('#ffffff', { map: artePor(pt.arte || 'veneziana'), roughness: 0.55 })); fl.position.set(pt.lado === 'x1' ? r[2] - 0.03 : r[0] + 0.03, y0 + 1.05, (pt.de + pt.ate) / 2); }
+        else { var mapaL = artePor(pt.arte || 'veneziana');
+          if (pt.lado === 'x0') { mapaL = guarda(mapaL.clone()); mapaL.repeat.x = -1; mapaL.offset.x = 1; mapaL.needsUpdate = true; }   // a face +x da caixa espelha a arte
+          fl = new THREE.Mesh(guarda(new THREE.BoxGeometry(0.04, 2.1, wl)), std('#ffffff', { map: mapaL, roughness: 0.55 })); fl.position.set(pt.lado === 'x1' ? r[2] - 0.03 : r[0] + 0.03, y0 + 1.05, (pt.de + pt.ate) / 2); }
         grupo.add(fl);
         /* batente branco completo em volta da folha (verga + dois montantes), como nas portas do hall */
         var fundo = pt.lado === 'fundo', bt = gel(F.caixa(fundo ? wl + 0.12 : 0.06, 0.06, fundo ? 0.06 : wl + 0.12, 0.01), 'branco', 0.006);
         bt.position.set(fl.position.x, y0 + 2.133, fl.position.z - (fundo ? 0.004 : 0)); if (!fundo) bt.position.x += pt.lado === 'x1' ? -0.004 : 0.004; grupo.add(bt);
         [-1, 1].forEach(function(sg){ var mt = gel(F.caixa(fundo ? 0.06 : 0.06, 2.16, 0.06, 0.01), 'branco', 0.006), fo = wl / 2 + 0.033;   // 3 mm de folga da folha
           mt.position.set(fl.position.x + (fundo ? sg * fo : 0), y0 + 1.08, fl.position.z + (fundo ? 0 : sg * fo)); grupo.add(mt); });
+        /* banheiros: maçaneta de alavanca igual em todas as portas e placa com o nome sobre o batente */
+        if (/^banheiro-/.test(pt.arte || '')) {
+          var lado = pt.lado, dir = fundo ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(lado === 'x1' ? -1 : 1, 0, 0);
+          var mq = gel(F.caixa(fundo ? 0.13 : 0.022, 0.022, fundo ? 0.022 : 0.13, 0.008), 'inox', 0.004), ro = gel(F.cilindro(0.028, 0.012, 0.004, 14), 'inox', 0.004);
+          var px = fl.position.x + (fundo ? wl / 2 - 0.11 : 0) + dir.x * 0.055, pz = fl.position.z + (fundo ? 0 : wl / 2 - 0.11) + dir.z * 0.055;
+          mq.position.set(px - (fundo ? 0.05 : 0), y0 + 1.03, pz - (fundo ? 0 : 0.05)); ro.position.set(fl.position.x + (fundo ? wl / 2 - 0.11 : 0) + dir.x * 0.025, y0 + 1.03, fl.position.z + (fundo ? 0 : wl / 2 - 0.11) + dir.z * 0.025);
+          if (fundo) ro.rotation.x = Math.PI / 2; else ro.rotation.z = Math.PI / 2;
+          grupo.add(mq); grupo.add(ro);
+          if (!pt.placa) pt = Object.assign({}, pt, { placa: { arte: 'placa-' + pt.arte, w: 0.5, h: 0.14 } });
+        }
         if (pt.placa) { var pq = new THREE.Mesh(guarda(new THREE.PlaneGeometry(pt.placa.w || 0.5, pt.placa.h || 0.16)), std('#ffffff', { map: artePor(pt.placa.arte), roughness: 0.6 }));
           pq.position.set(fl.position.x, y0 + 2.32, fl.position.z + (fundo ? -0.025 : 0)); if (!fundo) pq.rotation.y = pt.lado === 'x1' ? -Math.PI / 2 : Math.PI / 2; else pq.rotation.y = Math.PI; grupo.add(pq); }
       });

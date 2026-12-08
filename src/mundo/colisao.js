@@ -1,7 +1,12 @@
 /* Colisão 2D no chão (plano xz). A sala é ortogonal, então bastam caixas, círculos e segmentos (paredes).
    O boneco é um círculo do tamanho do tronco; os braços passam por baixo do tampo das mesas e encolhem quando aperta.
    Níveis: cada colisor vale numa faixa de altura do piso do boneco (y0..y1). Sem faixa, vale em todas (o Lab é todo assim).
-   O térreo do hall usa [-1, 2] e o 1º andar [3, 99]: um móvel do térreo não barra quem anda no mezanino. */
+   O térreo do hall usa [-1, 2] e o 1º andar [3, 99]: um móvel do térreo não barra quem anda no mezanino.
+   Canais (a câmera não é o personagem):
+   - personagem: tudo o que está ligado barra o personagem;
+   - câmera (raio()): paredes, vidros, portas e pilares altos. Ficam de fora os limites de navegação invisíveis
+     (segmento com { cam: false } e as caixas comuns, que são móveis baixos e "obstaculos" da planta) e, acima do
+     próprio topo, as peças baixas (segmento ou caixa com { topo: y }, como a mureta do mezanino): a câmera passa por cima. */
 (function(O){
   O.criarColisao = function(){
     var caixas = [], circulos = [], segs = [], nivelAtual = null;
@@ -27,13 +32,14 @@
     }
 
     return {
-      /* cam = true: móvel alto (recepção, arco...) que também barra a câmera */
-      caixa: function(x0, z0, x1, z1, cam){ caixas.push(marca({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), cam: !!cam })); },
+      /* cam = true: móvel alto (recepção, arco...) que também barra a câmera; ou { cam: true, topo: y } (altura absoluta) */
+      caixa: function(x0, z0, x1, z1, cam){ var o = cam && typeof cam === 'object' ? cam : { cam: !!cam }; caixas.push(marca({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), cam: !!o.cam, topo: o.topo })); },
       /* os colisores criados entre nivel([y0, y1]) e nivel(null) valem só nessa faixa de altura */
       nivel: function(faixa){ nivelAtual = faixa; },
       circulo: function(x, z, r){ var c = marca({ x: x, z: z, r: r }); circulos.push(c); return c; },   // devolve o círculo: móveis empurráveis o movem (c.x, c.z) e desligam (c.off)
-      /* devolve o segmento: quem o criou pode ligá-lo e desligá-lo (s.off), como as portas que abrem */
-      segmento: function(ax, az, bx, bz){ var s = marca({ ax: ax, az: az, bx: bx, bz: bz }); segs.push(s); return s; },
+      /* devolve o segmento: quem o criou pode ligá-lo e desligá-lo (s.off), como as portas que abrem.
+         o (opcional): { cam: false } limite de navegação que não barra a câmera · { topo: y } peça baixa (altura absoluta) */
+      segmento: function(ax, az, bx, bz, o){ var s = marca({ ax: ax, az: az, bx: bx, bz: bz }); if (o) { if (o.cam === false) s.semCam = true; if (o.topo != null) s.topo = o.topo; } segs.push(s); return s; },
 
       /* empurra o ponto p {x,z} para fora de tudo; um corpo móvel pode ignorar seu próprio círculo */
       resolver: function(p, r, y, ignorar){
@@ -75,9 +81,11 @@
 
       /* marca círculos que também barram a câmera (pilares altos; cadeira e mesa ficam abaixo da câmera) */
       bloqueiaCamera: function(x, z, r){ circulos.push({ x: x, z: z, r: r, cam: true }); },
-      /* raio no chão contra as paredes e os pilares: até onde a câmera pode recuar (Infinity se não bate) */
-      raio: function(ox, oz, dx, dz, y){
-        var best = Infinity;
+      /* raio no chão contra as paredes e os pilares: até onde a câmera pode recuar (Infinity se não bate).
+         h0/dh (opcionais): altura absoluta do raio na origem e quanto sobe por metro; peças com "topo" abaixo dela não barram */
+      raio: function(ox, oz, dx, dz, y, h0, dh){
+        var best = Infinity, comAltura = h0 != null;
+        function porCima(o, t){ return comAltura && o.topo != null && h0 + (dh || 0) * t > o.topo + 0.08; }
         for (var bi = 0; bi < caixas.length; bi++) { // caixas altas: interseção raio × retângulo (método das faixas), com margem
           var bx = caixas[bi]; if (!bx.cam || !vale(bx, y)) continue;
           var m = 0.15, tmin = -Infinity, tmax = Infinity, ok = true;
@@ -85,7 +93,7 @@
             if (Math.abs(e[1]) < 1e-9) { if (e[0] < e[2] || e[0] > e[3]) ok = false; return; }
             var t1 = (e[2] - e[0]) / e[1], t2 = (e[3] - e[0]) / e[1]; tmin = Math.max(tmin, Math.min(t1, t2)); tmax = Math.min(tmax, Math.max(t1, t2));
           });
-          if (ok && tmax >= tmin && tmin > 0) best = Math.min(best, tmin);
+          if (ok && tmax >= tmin && tmin > 0 && !porCima(bx, tmin)) best = Math.min(best, tmin);
         }
         for (var c = 0; c < circulos.length; c++) {
           var cc = circulos[c]; if (!cc.cam || !vale(cc, y)) continue;
@@ -93,11 +101,11 @@
           if (cq > 0 && disc > 0) { var tq = -bq - Math.sqrt(disc); if (tq > 0) best = Math.min(best, tq); }
         }
         for (var i = 0; i < segs.length; i++) {
-          var s = segs[i]; if (!vale(s, y)) continue; var ex = s.bx - s.ax, ez = s.bz - s.az;
+          var s = segs[i]; if (s.semCam || !vale(s, y)) continue; var ex = s.bx - s.ax, ez = s.bz - s.az;
           var den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
           var wx = s.ax - ox, wz = s.az - oz;
           var t = (wx * ez - wz * ex) / den, u = (wx * dz - wz * dx) / den;
-          if (t > 0 && u >= 0 && u <= 1) best = Math.min(best, t);
+          if (t > 0 && u >= 0 && u <= 1 && !porCima(s, t)) best = Math.min(best, t);
         }
         return best;
       },

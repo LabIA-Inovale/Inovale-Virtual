@@ -163,7 +163,9 @@
     { r: [X(24.6), Z(14.5), X(25.8), Z(15.9)], pe: 2.6, cor: '#e7e6e2',
       portas: [{ lado: 'fundo', de: X(24.75), ate: X(25.65), arte: 'porta-lisa', placa: { arte: 'escada-emergencia', w: 0.62, h: 0.16 } }] },
     { r: [X(19.4), Z(14.5), X(21.2), Z(15.7)], pe: 2.4, textura: 'madeira',
-      portas: [{ lado: 'fundo', de: X(19.5), ate: X(20.4), arte: 'banheiro-pcd' }, { lado: 'x1', de: Z(14.75), ate: Z(15.5), arte: 'veneziana' }] }
+      /* padrão de três banheiros por andar (07/12/2026), no mesmo nicho: PCD e Feminino no fundo, Masculino na lateral oeste */
+      portas: [{ lado: 'fundo', de: X(19.47), ate: X(20.32), arte: 'banheiro-pcd' }, { lado: 'fundo', de: X(20.42), ate: X(21.13), arte: 'banheiro-feminino' },
+        { lado: 'x0', de: Z(14.75), ate: Z(15.5), arte: 'banheiro-masculino' }, { lado: 'x1', de: Z(14.75), ate: Z(15.5), arte: 'veneziana' }] }
   ];
   add('bancada-parede', 16.5, 14.075, { rot: PI, id: 'bancada-banquetas' });            // termina antes do pilar: passagem de 2,2 m
   add('vitrine', 18.6, 14.27, { rot: PI });

@@ -220,22 +220,33 @@
     return g;
   }
 
-  /* ---------- mochila: corpo arredondado encostado nas costas (sem atravessar o tronco) e alças que contornam o ombro ---------- */
+  /* ---------- mochila: corpo arredondado encostado nas costas (sem atravessar o tronco) e alças que contornam o ombro.
+     Filha do tronco (como o blazer): respira junto e herda a escala z do kit, então nada entra no corpo quando ele infla.
+     O corpo fica atrás do perfil real ao longo de toda a altura (o tronco é mais largo embaixo) e inclina para acompanhar
+     as costas; alças com folga de 2 cm na frente e atrás. ---------- */
   function mochila(b, o){
-    var B = perfil(b), g = new THREE.Group(), cor = o.cor || '#2f3a46', det = o.detalhe || '#46596b', SZ = 0.85;
-    var yc = 0.56, back = raioEm(B, yc) * SZ;
-    var corpo = peca(new THREE.CapsuleGeometry(0.2, 0.36, 6, 16), cor, 0.02); corpo.scale.set(1.45, 1, 0.62); corpo.position.set(0, yc, -(back + 0.13)); g.add(corpo);
-    var bolso = peca(new THREE.CapsuleGeometry(0.11, 0.16, 4, 12), det, 0.012); bolso.scale.set(1.8, 1, 0.5); bolso.position.set(0, yc - 0.14, -(back + 0.26)); g.add(bolso);
-    var topo = peca(new THREE.TorusGeometry(0.06, 0.016, 6, 16, PI), det, 0.008); topo.position.set(0, yc + 0.43, -(back + 0.13)); g.add(topo);
+    var B = perfil(b), T = tronco(b), g = new THREE.Group(), cor = o.cor || '#2f3a46', det = o.detalhe || '#46596b';
+    var yc = o.altura || 0.6, R = 0.19, MEIA = 0.17 + R, LX = 1.32, LZ = 0.6, FOLGA = 0.025, prof = R * LZ;
+    /* reta que acompanha as costas entre a base e o topo do corpo: z(y) = -(a + k (y - yc)) */
+    var y0 = yc - MEIA, y1 = yc + MEIA, k = (raioEm(B, y1) - raioEm(B, y0)) / (y1 - y0), a = 0;
+    for (var i = 0; i <= 16; i++) { var y = y0 + (y1 - y0) * i / 16, rr = raioEm(B, y), xr = R * LX * 0.55; a = Math.max(a, Math.sqrt(Math.max(0, rr * rr - xr * xr)) - k * (y - yc)); }
+    a += prof + FOLGA;
+    var pack = new THREE.Group(); pack.position.set(0, yc, -a); pack.rotation.x = Math.atan(-k); g.add(pack);
+    var corpo = peca(new THREE.CapsuleGeometry(R, 0.34, 6, 16), cor, 0.02); corpo.scale.set(LX, 1, LZ); pack.add(corpo);
+    var bolso = peca(new THREE.CapsuleGeometry(0.1, 0.14, 4, 12), det, 0.012); bolso.scale.set(1.75, 1, 0.5); bolso.position.set(0, -0.13, -(prof + 0.02)); pack.add(bolso);
+    var topo = peca(new THREE.TorusGeometry(0.055, 0.015, 6, 16, PI), det, 0.008); topo.position.set(0, MEIA - 0.005, 0); pack.add(topo);
+    /* alças: saem do topo do corpo, passam sobre o ombro e descem pelo peito */
+    var topoZ = -(a - prof * 0.4) + Math.sin(Math.atan(-k)) * MEIA, topoY = yc + MEIA * 0.92;
     [-1, 1].forEach(function(s){
-      var x = 0.21, pts = [];
-      [[0.86, -1], [0.95, -1], [1.0, -1]].forEach(function(q){ var r = raioEm(B, q[0]); pts.push(V3(s * x, q[0], q[1] * SZ * Math.sqrt(Math.max(0.0025, r * r - x * x)) - 0.03)); });
+      var x = 0.2, pts = [V3(s * x, topoY - 0.06, topoZ)];
+      function sup(y, lado, f){ var r = raioEm(B, y); return lado * (Math.sqrt(Math.max(0.0025, r * r - x * x)) + f); }
+      [0.95, 1.0].forEach(function(y){ pts.push(V3(s * x, y, sup(y, -1, 0.04))); });
       var yT = 0; B.pts.forEach(function(q){ if (q[0] >= x + 0.04) yT = Math.max(yT, q[1]); });
-      pts.push(V3(s * x, yT + 0.035, 0));
-      [[1.0, 1], [0.92, 1], [0.78, 1], [0.6, 1], [0.48, 1]].forEach(function(q){ var r = raioEm(B, q[0]); pts.push(V3(s * x * (q[0] < 0.7 ? 1.08 : 1), q[0], q[1] * (SZ * Math.sqrt(Math.max(0.0025, r * r - x * x)) + 0.025))); });
-      var al = peca(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.028, 6, false), cor, 0.01); al.scale.z = 1; g.add(al);
+      pts.push(V3(s * x, yT + 0.045, 0));
+      [[1.0, 1], [0.92, 1], [0.78, 1], [0.62, 1], [0.5, 1]].forEach(function(q){ pts.push(V3(s * x * (q[0] < 0.7 ? 1.06 : 1), q[0], sup(q[0], 1, 0.045))); });
+      g.add(peca(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.024, 6, false), cor, 0.01));
     });
-    b.fig.add(g); return g;
+    T.add(g); return g;
   }
 
   /* ---------- câmera fotográfica independente: segurada pelas duas mãos (mira nos braços), na altura do queixo,

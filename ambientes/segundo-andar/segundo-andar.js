@@ -144,7 +144,8 @@
        ilegíveis (a placa-bandeira lista Masculino, Feminino, Cadeirante e Copa); quadros elétricos no fundo. Fundo de 2,0 m
        estimado para caberem as duas portas. Portas fechadas: o interior dos banheiros não é modelado */
     { r: [X(19.4), Z(14.5), X(21.2), Z(16.5)], pe: 2.4, textura: 'madeira',
-      portas: [{ lado: 'x1', de: Z(14.7), ate: Z(15.55), arte: 'banheiro-masculino' }, { lado: 'x0', de: Z(14.7), ate: Z(15.5), arte: 'porta-lisa' }, { lado: 'x0', de: Z(15.6), ate: Z(16.4), arte: 'porta-lisa' }] }
+      /* as duas portas do oeste seguem a placa-bandeira (Feminino e Cadeirante), no padrão de três banheiros por andar */
+      portas: [{ lado: 'x1', de: Z(14.7), ate: Z(15.55), arte: 'banheiro-masculino' }, { lado: 'x0', de: Z(14.7), ate: Z(15.5), arte: 'banheiro-feminino' }, { lado: 'x0', de: Z(15.6), ate: Z(16.4), arte: 'banheiro-pcd' }] }
   ];
   placa('quadro-branco-eletrico', 20.0, 1.55, 16.47, 0.42, 0.52, PI); placa('quadro-branco-eletrico', 20.6, 1.55, 16.47, 0.42, 0.52, PI);
   add('lixeiras-pedal', 13.32, 14.28, { rot: PI });
@@ -222,9 +223,9 @@
 
     interativos: [
       { id: 'elevador-segundo', x: X(14.3), y: 1.3, z: Z(14.4), piso: 0, raio: 1.8, rotulo: 'Chamar elevador', conteudo: 'elevador', acao: { elevador: true, rotulo: 'Entrar no elevador' } },
-      { id: 'sancon', x: X(14.95), y: 1.4, z: Z(12.15), raio: 1.5, rotulo: 'SANCON', conteudo: 'sancon' },
-      { id: 'pronnus', x: X(10.47), y: 1.4, z: Z(10.0), raio: 1.4, rotulo: 'Sala 204 · Pronnus', conteudo: 'pronnus' },
-      { id: 'safira', x: X(13.6), y: 1.4, z: Z(9.98), raio: 0.85, rotulo: 'Safira', conteudo: 'safira' },
+      /* só as duas empresas confirmadas neste andar têm card (dados em src/dados/institucional.js) */
+      { id: 'sancon', x: X(14.95), y: 1.4, z: Z(12.15), raio: 1.5, rotulo: 'Conhecer a Sancon', conteudo: 'sancon' },
+      { id: 'pronnus', x: X(10.47), y: 1.4, z: Z(10.0), raio: 1.4, rotulo: 'Conhecer a Pronnus', conteudo: 'pronnus' },
       { id: 'banheiros', x: X(20.3), y: 1.4, z: Z(14.5), raio: 1.4, rotulo: 'Banheiros e copa', conteudo: 'banheiros' }
     ]
   });

@@ -1,12 +1,13 @@
 /* Jogo: um renderer, uma cena, o ambiente atual, o boneco do jogador, a câmera em 3ª pessoa e a interação.
-   API: O.jogo.entrar({ cfg, continuar, aoPronto }) · sair() · pausar() · retomar(cfg|null) · temSalvo() · ativo() · painelAberto() */
+   API: O.jogo.entrar({ continuar, aoPronto }) · sair() · pausar() · retomar() · temSalvo() · ativo() · painelAberto() */
 (function(O){
-  /* Personagem: só a escala no mundo muda (o kit continua igual). O boneco mede 2,15 u no kit; 1 u = 1 m. */
-  var ALTURA = 1.30, ESCALA = ALTURA / 2.15;     // ≈ 0,605
-  var K = ESCALA / (1.70 / 2.15);                // quanto menor que a versão de 1,70 m (≈ 0,76)
+  /* Personagem: o Benben, robô do Polo Inovale (src/boneco/benben.js), é o único personagem jogável.
+     O modelo mede 2,30 u do chão ao topo da cúpula; no mundo ele tem 1,30 m (1 u do mundo = 1 m), a mesma altura do boneco
+     antigo: portas, câmera, tetos e assentos continuam valendo. A escala sai do próprio modelo em init(). */
+  var ALTURA = 1.30, ESCALA = ALTURA / 2.30;     // ≈ 0,565
   var ANDAR = 1.8, CORRER = 3.0;                 // m/s
-  var RAIO = 0.33;                               // recalculado pelo corpo escolhido em raioDoCorpo()
-  var BRACO = 0.30;                              // quanto os braços passam do tronco (≈ 0,64 m de meia largura na escala)
+  var RAIO = 0.30;                               // recalculado pelo tronco do modelo em raioDoCorpo()
+  var BRACO = 0.17;                              // quanto os braços passam do tronco (recalculado em init())
   var CHAVE = 'orvalho-jogo';
   /* telas de celular têm 2,5–3,5 pixels por ponto: desenhar todos multiplica o custo por pixel. No celular e no tablet o teto
      começa em 1,5 e o ajuste adaptativo (src/mobile/desempenho.js) pode mudar entre 1 e 2; no computador continua 2. */
@@ -40,8 +41,11 @@
     var key = new THREE.DirectionalLight(0xffffff, 0.35); key.position.set(-2, 3.5, 4); scene.add(key);
     clock = new THREE.Clock();
     cam3 = O.criarCameraTerceira(camera, { altura: 1.30 * ALTURA / 1.70 + 0.05, dist: 2.9, distMin: 1.6, distMax: 4.4 });
-    player = O.criarBoneco({ sombra: true, passo: 0.95 * K });
+    player = O.criarBenBen({ sombra: true, passo: 0.62 });   // passinhos curtos de robô
+    ESCALA = ALTURA / player.alturaTotal();
+    BRACO = (player.larguraBracos() - player.raioTronco()) * ESCALA;
     player.root.scale.setScalar(ESCALA);
+    cam3.seguir(player.root);   // perto demais, a câmera esconde o Benben em vez de aparecer dentro dele
     if (window.ResizeObserver) new ResizeObserver(size).observe(canvas);
     ligarControles();
     return true;
@@ -202,7 +206,7 @@
   function iniciar(){ if (running) return; running = true; clock.getDelta(); raf = requestAnimationFrame(loop); }
   function parar(){ running = false; cancelAnimationFrame(raf); soltarEntrada(); }
 
-  /* colisor = tronco do corpo escolhido, na escala do mundo (Jujuba ≈ 0,33 m; Gota ≈ 0,37; Esguio ≈ 0,26) */
+  /* colisor = tronco do Benben na escala do mundo (0,562 u × 0,565 × 0,96 ≈ 0,305 m) */
   function raioDoCorpo(){
     RAIO = +(player.raioTronco() * ESCALA * 0.96).toFixed(3); st.raio = RAIO;   // móveis empurráveis (puffs) leem o raio do jogador
     if (amb) { var p = { x: st.x, z: st.z }; amb.colisao.resolver(p, RAIO, st.y); st.x = p.x; st.z = p.z; }
@@ -369,8 +373,7 @@
       if (!renderer && !init()) { alert('Seu navegador não conseguiu abrir o 3D (WebGL).'); return; }
       var salvo = o.continuar ? lerSalvo() : null;
       carregarAmbiente(salvo ? salvo.amb : (o.ambiente || O.ambientes.inicial || 'lab-ia'));
-      /* a aparência escolhida entra antes do primeiro quadro: nunca aparece o boneco padrão */
-      player.set(o.cfg, true); raioDoCorpo();
+      raioDoCorpo();
       posicionar(salvo || amb.entrada, salvo);
       ativo = true; soltarEntrada();
       dica.classList.remove('some'); clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dica.classList.add('some'); }, 12000);
@@ -384,7 +387,7 @@
     },
     sair: function(){ if (!ativo) return; if (sentado) levantar(); salvar(); parar(); ativo = false; if (inter) inter.fechar(); document.getElementById('aviso').hidden = true; },
     pausar: function(){ if (inter) inter.fechar(); parar(); },
-    retomar: function(cfg){ if (!ativo) return; if (cfg) { player.set(cfg); raioDoCorpo(); } iniciar(); canvas.focus(); setTimeout(function(){ player.wave(1200); }, 250); },
+    retomar: function(){ if (!ativo) return; iniciar(); canvas.focus(); setTimeout(function(){ player.wave(1200); }, 250); },
     temSalvo: function(){ return !!lerSalvo(); },
     ativo: function(){ return ativo; },
     painelAberto: function(){ return !!(inter && inter.aberto()); },
@@ -411,7 +414,7 @@
       if (sentado) return { rotulo: 'Levantar', levantar: true };
       var it = inter && inter.atual(); return it ? { rotulo: it.rotulo || 'Interagir', levantar: false } : null;
     },
-    /* o boneco está sob controle do jogador (sem painel, elevador, provador ou pausa) */
+    /* o Benben está sob controle do jogador (sem painel, elevador ou pausa) */
     livre: function(){ return !!(ativo && running === true && !travado && !(inter && inter.aberto())); },
     /* pixels por ponto do renderer (só o celular e o tablet ajustam; ver src/mobile/desempenho.js) */
     resolucao: function(dpr){
