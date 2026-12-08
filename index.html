@@ -103,6 +103,7 @@
   <symbol id="i-compartilhar" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
   <symbol id="i-expandir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r="1.2"/></symbol>
+  <symbol id="i-vr" viewBox="0 0 24 24"><path d="M4.5 7.5h15A2 2 0 0 1 21.5 9.5v5A2.5 2.5 0 0 1 19 17h-3.1a2 2 0 0 1-1.7-.95l-1.1-1.8a1.3 1.3 0 0 0-2.2 0l-1.1 1.8a2 2 0 0 1-1.7.95H5a2.5 2.5 0 0 1-2.5-2.5v-5a2 2 0 0 1 2-2z"/><circle cx="7.6" cy="12" r="1.6"/><circle cx="16.4" cy="12" r="1.6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
 </svg>
 
@@ -162,7 +163,15 @@
       <div class="actions">
         <button type="button" class="btn leaf" id="btn-entrar"><svg class="i"><use href="#i-play"/></svg><span>Entrar no Orvalho</span></button>
         <button type="button" class="btn" id="btn-continuar" hidden><svg class="i"><use href="#i-chev"/></svg><span>Continuar exploração</span></button>
+        <!-- modo VR (WebXR, src/xr/): só aparece se o navegador oferecer immersive-vr -->
+        <button type="button" class="btn vr" id="btn-vr" hidden><svg class="i"><use href="#i-vr"/></svg><span>Entrar em VR</span></button>
       </div>
+      <p class="vr-msg" id="vr-msg" role="status" hidden></p>
+      <ul class="facts so-vr">
+        <li><b>VR</b> stick esquerdo anda · direito gira</li>
+        <li>gatilho seleciona com o laser</li>
+        <li>B rápido fecha · segure B para sair</li>
+      </ul>
       <ul class="facts so-mesa">
         <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</li>
         <li><svg class="i"><use href="#i-move"/></svg> arraste para girar a câmera</li>
@@ -197,6 +206,7 @@
       Orvalho <small id="hud-sala">Lab de IA</small>
     </div>
     <div class="hud-acts">
+      <button type="button" class="gbtn" id="hud-vr" hidden aria-label="Entrar em VR" title="Entrar em VR"><svg class="i"><use href="#i-vr"/></svg></button>
       <button type="button" class="gbtn" id="hud-casa" aria-label="Voltar para o início" title="Início"><svg class="i"><use href="#i-house"/></svg></button>
     </div>
   </div>
@@ -246,6 +256,8 @@
 <!-- gradiente da gota (logo), usado no HUD e no véu -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="dg" cx="35%" cy="40%" r="70%"><stop offset="0" stop-color="#c9f3ff"/><stop offset=".5" stop-color="#2f9be8"/><stop offset="1" stop-color="#0a4f9c"/></radialGradient></defs></svg>
 
+<!-- log do VR primeiro: com ?vr-log=1, captura erros desde o carregamento (src/xr/log.js) -->
+<script src="src/xr/log.js"></script>
 <script src="vendor/three-r149.min.js"></script>
 <script src="src/orvalho.js"></script>
 <script src="src/boneco/paleta.js"></script>
@@ -281,5 +293,17 @@
 <script src="src/mobile/desempenho.js"></script>
 <script src="src/mobile/instalacao.js"></script>
 <script src="src/app.js"></script>
+<!-- modo VR (WebXR): porte do Orvalho-VR (Kalil Massignani da Rosa); só age com immersive-vr disponível. Ver docs/vr/ -->
+<script src="src/xr/opcoes.js"></script>
+<script src="src/xr/rig.js"></script>
+<script src="src/xr/desempenho.js"></script>
+<script src="src/xr/botoes.js"></script>
+<script src="src/xr/veu.js"></script>
+<script src="src/xr/locomocao.js"></script>
+<script src="src/xr/maos.js"></script>
+<script src="src/xr/painel.js"></script>
+<script src="src/xr/raio.js"></script>
+<script src="src/xr/elevador.js"></script>
+<script src="src/xr/sessao.js"></script>
 </body>
 </html>

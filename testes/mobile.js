@@ -151,13 +151,13 @@ async function colocar(page, x, z, ax, az, y){
       const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
       const locais = [...html.matchAll(/<(?:script src|link rel="(?:stylesheet|manifest|apple-touch-icon)" href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^https?:/.test(u));
       const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-      const lista = JSON.parse('[' + sw.match(/var ARQUIVOS = \[([\s\S]*?)\];/)[1].replace(/'/g, '"') + ']');
+      const lista = JSON.parse('[' + sw.match(/var ARQUIVOS = \[([\s\S]*?)\];/)[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/'/g, '"') + ']');
       const faltam = locais.concat(man.icons.map(i => i.src)).filter(u => !lista.includes(u));
       ok(!faltam.length, 'service worker guarda todos os arquivos do index.html e do manifest' + (faltam.length ? ' (faltam: ' + faltam.join(', ') + ')' : ` (${lista.length} entradas)`));
       const inexistentes = lista.filter(u => u !== './' && !fs.existsSync(path.join(SITE, u)));
       ok(!inexistentes.length, 'cada arquivo do cache existe no site publicado' + (inexistentes.length ? ': ' + inexistentes.join(', ') : ''));
       const topo = fs.readdirSync(SITE).sort();
-      ok(JSON.stringify(topo) === JSON.stringify(['ambientes', 'css', 'icones', 'index.html', 'manifest.webmanifest', 'src', 'sw.js', 'vendor']), 'site publicado só com o jogo: ' + topo.join(', '));
+      ok(JSON.stringify(topo) === JSON.stringify(['ambientes', 'css', 'icones', 'index.html', 'logos', 'manifest.webmanifest', 'src', 'sw.js', 'vendor']), 'site publicado só com o jogo: ' + topo.join(', '));
       ok(!/docs|testes|referencia|\.bundle|\.7z|\.jpe?g|\.pdf/i.test(PUBLICADOS.join(' ')), 'workflow não publica documentação, testes, referências, fotos, backups nem o VR');
       ok(/sed -i "s\/__VERSAO__\//.test(WORKFLOW) && sw.includes("'__VERSAO__'"), 'workflow grava o commit publicado como versão do service worker');
     }

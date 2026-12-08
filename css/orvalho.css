@@ -294,6 +294,7 @@ svg.i{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8;
 .btn > *{position:relative}
 .btn:hover{transform:translate(-1px,-1px); box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,40,100,.35), 5px 5px 0 var(--e)}
 .btn:active{transform:translate(3px,3px); box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 1px 1px 0 var(--e)}
+.btn.vr{background:linear-gradient(180deg,#7ae6ec 0%,#22c3cb 48%,#0b8a95 52%,#17aab3 100%); --e:var(--edge-aqua)}
 .btn.leaf{background:linear-gradient(180deg,#a6e86a 0%,#62bd2a 48%,#3f9a14 52%,#5bb526 100%);
   --e:var(--edge-leaf)}
 .btn.sm{padding:8px 15px; font-size:.9rem}
@@ -480,3 +481,29 @@ button.card-marca:focus-visible,.card-voltar:focus-visible,.card-site:focus-visi
 .veu svg{width:64px; height:74px; animation:respira 1.4s ease-in-out infinite}
 @keyframes respira{50%{transform:scale(1.08) translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){ .veu svg,.aviso{animation:none} }
+
+/* ====== modo VR (WebXR, src/xr/) ====== */
+.so-vr{display:none}
+body.vr-disponivel .so-vr{display:flex}
+body.vr-destaque #btn-vr{order:-1; padding:18px 30px; font-size:1.15rem}
+body.vr-destaque #btn-vr svg.i{width:24px; height:24px}
+.vr-msg{margin:10px 0 0; padding:9px 14px; max-width:520px; border-radius:14px; border:2.5px solid var(--edge); box-shadow:3px 3px 0 var(--edge);
+  background:linear-gradient(180deg,#fff,#ffe9ec); color:var(--ink); font-weight:700; line-height:1.35}
+body.em-vr .vr-msg{display:none}
+/* durante a sessão a página não aparece no headset: o DOM some para não roubar foco nem cliques */
+body.em-vr .hud-top, body.em-vr .hud-dica, body.em-vr .aviso, body.em-vr .painel-back, body.em-vr .elevador-ui, body.em-vr .controles-toque{display:none !important}
+body.em-vr .jogo canvas{cursor:default}
+/* diagnóstico/log do VR (?vr-log=1, src/xr/log.js): quadrinho de depuração, por cima de tudo, só quando ligado */
+.diag-vr{position:fixed; left:10px; bottom:10px; z-index:200; width:min(380px,calc(100vw - 20px)); max-height:45vh; display:flex; flex-direction:column;
+  padding:8px 10px 8px 12px; border-radius:14px; border:2.5px solid var(--edge); box-shadow:4px 4px 0 var(--edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(214,240,255,.96)); color:var(--ink); font:500 11px/1.35 var(--f-num)}
+.diag-vr header{display:flex; align-items:center; justify-content:space-between; font:800 .8rem/1 var(--f-display)}
+.diag-vr header button{border:0; background:transparent; color:var(--ink); font:800 1.1rem/1 var(--f-display); cursor:pointer; padding:2px 6px}
+.diag-vr dl{display:grid; grid-template-columns:auto 1fr; gap:0 8px; margin:6px 0 4px}
+.diag-vr dt{color:var(--ink-soft)} .diag-vr dd{margin:0; font-weight:700; word-break:break-all}
+.diag-vr dd.ruim{color:#c8304d}
+.diag-vr .diag-med{margin:0 0 4px; color:var(--ink-soft)}
+.diag-vr .diag-teste{margin:4px 0 0; font-weight:800}
+.diag-vr .diag-teste a{color:var(--ink); pointer-events:auto}
+.diag-vr ol{list-style:none; margin:0; padding:4px 0 0; border-top:1.5px solid rgba(11,58,110,.25); overflow:auto; min-height:2em}
+.diag-vr li{word-break:break-word} .diag-vr li.erro{color:#c8304d} .diag-vr li.aviso{color:#a85a00}

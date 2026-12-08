@@ -3,6 +3,16 @@
    Um painel apresenta espaços, empresas, diretórios e conversas. As fichas institucionais vêm de O.institucional. */
 (function(O){
   var G = O.gelatina;
+  /* conteúdo de um card, o mesmo no painel da tela e no painel do VR (src/xr/painel.js): a ficha institucional (empresa ou
+     ficha nomeada) por baixo e o que o ponto declara por cima. Nenhum texto é duplicado: os dois painéis leem daqui. */
+  O.cards = {
+    resolver: function(c){
+      var ficha = c.empresa ? O.institucional.empresa(c.empresa) : O.institucional.fichas[c.ficha];
+      return ficha ? Object.assign({ titulo: ficha.nome, kicker: ficha.categoria, texto: ficha.descricao }, ficha, c) : c;
+    },
+    /* o conteúdo bruto de um interativo no ambiente (antes de resolver) */
+    de: function(idAmbiente, it){ var conteudo = O.conteudo[idAmbiente] || {}; return conteudo[it.conteudo] || { titulo: it.rotulo }; }
+  };
   O.criarInteracao = function(o){
     var camera = o.camera, canvas = o.canvas, itens = o.itens || [], conteudo = o.conteudo || {};
     var aviso = document.getElementById('aviso'), avisoTxt = aviso.querySelector('span');
@@ -96,8 +106,7 @@
       return f;
     }
     function montar(c, it, voltar){
-      var ficha = c.empresa ? O.institucional.empresa(c.empresa) : O.institucional.fichas[c.ficha];
-      if (ficha) c = Object.assign({ titulo: ficha.nome, kicker: ficha.categoria, texto: ficha.descricao }, ficha, c);
+      c = O.cards.resolver(c);
       painel.classList.toggle('tipo-diretorio', !!(c.diretorio || c.parceiros));
       cab.replaceChildren(); pc.replaceChildren();
       cab.hidden = !voltar && !c.logo;

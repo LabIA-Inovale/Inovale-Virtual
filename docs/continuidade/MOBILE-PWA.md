@@ -47,8 +47,9 @@ Classificação:
 | Tablet (Android sem "Mobile", iPad) | tablet | sim | sim, no navegador | sim |
 | Celular com "versão para computador" (toque principal, sem hover nem ponteiro fino) | celular ou tablet | sim | sim | sim |
 | App instalado (standalone) | o mesmo | o mesmo | não | sim, no celular e no tablet |
+| Headset com navegador (Meta Quest Browser, Pico, Wolvic) | headset | não | não | não (o modo VR decide pelo `navigator.xr`; ver `docs/vr/INTEGRACAO-WEBXR.md`) |
 
-Classes no `<html>`: `plataforma-*`, `movel`, `hibrido`, `instalado`, `exige-instalacao`, `toque`. O CSS mobile depende delas, e no computador nada de `mobile.css` se aplica.
+Classes no `<html>`: `plataforma-*`, `movel`, `hibrido`, `instalado`, `exige-instalacao`, `toque`, `headset`. O Quest Browser se apresenta como Linux/Android sem "Mobile" e seria um tablet preso à instalação: por isso a detecção de headset vem antes. O CSS mobile depende delas, e no computador nada de `mobile.css` se aplica.
 
 ## Instalação obrigatória
 

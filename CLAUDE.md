@@ -23,5 +23,6 @@ Regras essenciais:
 - Não remova a filtragem de colisão por altura nem a persistência de `y`.
 - Mantenha os três raios de colisor derivados do corpo.
 - Rode `npm run teste:tudo` após mudanças no motor, Hall, avatar, câmera ou persistência.
+- VR (WebXR): `src/xr/` (porte do Orvalho-VR, de Kalil Massignani da Rosa; preserve os créditos), documentado em `docs/vr/INTEGRACAO-WEBXR.md`. Rode `npm run teste:vr` após mexer no laço, câmera, elevador, cards ou plataforma. Não altere o repositório Orvalho-VR.
 - Celular e PWA: camada própria (`src/plataforma.js`, `src/mobile/`, `css/mobile.css`, `sw.js`), descrita em `docs/continuidade/MOBILE-PWA.md`. Arquivo novo no `index.html` entra também em `ARQUIVOS` do `sw.js`; rode `npm run teste:mobile`.
 - Preserve as alterações existentes no Git; não faça push nem commit sem pedido do usuário.

@@ -606,7 +606,7 @@
     /* "dinamico: true": móvel empurrável (ex.: puffs do 3º andar). Fica fora do InstancedMesh e dos colisores fixos;
        ganha malha própria e física simplificada (src/mundo/fisica-moveis.js) */
     (def.moveis || []).forEach(function(it){ if (it.dinamico && O.fisicaMoveis) { dinamicos.push(it); return; } (porTipo[it.tipo] = porTipo[it.tipo] || []).push(it); });
-    var sombras = [], assentos = [], tmpM = new THREE.Matrix4();
+    var sombras = [], assentos = [], tmpM = new THREE.Matrix4(), instMoveis = [];   // instMoveis: as InstancedMesh dos móveis (células do VR)
     function matrizItem(it){ return MV.M(it.x, it.y || 0, it.z, 0, it.rot || 0, 0); }
     Object.keys(porTipo).forEach(function(tipo){
       var TP = MV.TIPOS[tipo]; if (!TP) { console.warn('[Orvalho] tipo de móvel desconhecido:', tipo); return; }
@@ -649,7 +649,7 @@
           if (gr.esp) { om = guarda(G.outline(mesh, gr.esp)); mesh.children[0].frustumCulled = false; }
           G.pintar(mat, pal(gr.pal), om);
         }
-        mesh.name = tipo; grupo.add(mesh);
+        mesh.name = tipo; grupo.add(mesh); instMoveis.push(mesh);
       });
       itens.forEach(function(it){
         col.nivel(NIV && (it.nivel === 'superior' || (it.y || 0) > 3) ? [3, 99] : TERREO);
@@ -893,6 +893,112 @@
       return noHall || noAnexo ? 0 : null;
     }
 
+    /* paradas da escada navegável sob (x, z) (ou a até 0,6 m das pontas): pé, patamares e topo, no eixo da escada, cada uma com a
+       cota do piso. Usado pelo teleporte do VR, que gruda o alvo na parada mais próxima (src/xr/locomocao.js). null = não é escada.
+       Portado do Orvalho-VR (Kalil Massignani da Rosa). */
+    function paradasEscada(x, z){
+      for (var i = 0; i < escadasNav.length; i++) {
+        var e = escadasNav[i], a = e.sobeZ ? z : x, b = e.sobeZ ? x : z;
+        if (b < e.b0 || b > e.b1 || a < e.amin - 0.6 || a > e.topo + 0.6) continue;
+        var bm = (e.b0 + e.b1) / 2, L = e.lances, out = [];
+        var ponto = function(aa, h, tipo){ return e.sobeZ ? { x: bm, z: aa, y: h, tipo: tipo } : { x: aa, z: bm, y: h, tipo: tipo }; };
+        out.push(ponto(L[0].a0 - 0.5, L[0].h0, 'pe'));
+        for (var k = 0; k < L.length - 1; k++) if (L[k + 1].a0 > L[k].a1 + 0.01) out.push(ponto((L[k].a1 + L[k + 1].a0) / 2, L[k].h1, 'patamar'));
+        out.push(ponto(e.topo + 0.5, e.alturaTopo, 'topo'));
+        return out;
+      }
+      return null;
+    }
+    /* (x, z) cai numa sala fechada (portas trancadas, fora da navegação)? No Hall elas ficam sob a ala leste, no térreo:
+       no 1º andar a mesma projeção é a Incubadora, que é navegável. Usado pelo teleporte do VR. */
+    function fechadaEm(x, z, y){
+      if (NIV && y > 3) return false;
+      return (def.fechadas || []).some(function(f){ return dentroR(f.r, x, z); });
+    }
+
+    /* ---------- otimizações só do VR (src/xr/sessao.js liga ao entrar e desliga ao sair; o computador e o celular não mudam) ----------
+       Portadas do Orvalho-VR (Kalil Massignani da Rosa), medidas no Quest 3S: lá o limite são as chamadas de desenho, e a r149
+       desenha cada uma duas vezes (um olho por vez, sem multiview).
+       - Células: as instâncias de cada móvel são repartidas em blocos de CELULA m por pavimento, cada um com a esfera das SUAS
+         instâncias, e o recorte pela câmera passa a valer (a InstancedMesh original fica com o recorte desligado, porque a r149
+         recortaria pela esfera da geometria na origem). As células são montadas na primeira entrada em VR neste ambiente e
+         reaproveitadas depois; a geometria de cada uma é um invólucro que compartilha atributos e índice com a original.
+         Fora do VR, as células somem e a malha original volta, exatamente como antes.
+       - Contornos (casca escura) dos móveis só até `contorno` m da cabeça; móveis de OUTRO pavimento além de `dist` m somem
+         (no próprio pavimento nada some: o térreo aberto do Hall continua inteiro); pessoas idem.
+       - Vidros transparentes de dupla face numa passada só (forceSinglePass, que existe na r149): metade das chamadas desses vidros. */
+    var CELULA = 8, celulasVR = null, vidrosVR = [], emVR = false;
+    function involucro(geo){
+      var g = new THREE.BufferGeometry();
+      g.setIndex(geo.index);
+      Object.keys(geo.attributes).forEach(function(k){ g.setAttribute(k, geo.attributes[k]); });
+      geo.groups.forEach(function(gr){ g.addGroup(gr.start, gr.count, gr.materialIndex); });
+      return g;
+    }
+    function esferaDasInstancias(base, mesh, folga){
+      var cx = new THREE.Box3(), m = new THREE.Matrix4(), c = new THREE.Vector3(), r;
+      for (var k = 0; k < mesh.count; k++) {
+        mesh.getMatrixAt(k, m); c.copy(base.center).applyMatrix4(m); r = base.radius * m.getMaxScaleOnAxis() + folga;
+        cx.expandByPoint(c.clone().addScalar(-r)); cx.expandByPoint(c.clone().addScalar(r));
+      }
+      return cx.getBoundingSphere(new THREE.Sphere());
+    }
+    function montarCelulas(){
+      celulasVR = [];
+      var m = new THREE.Matrix4(), p = new THREE.Vector3();
+      instMoveis.forEach(function(mesh){
+        var geo = mesh.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere();
+        var casca = mesh.children[0] && mesh.children[0].isInstancedMesh ? mesh.children[0] : null, mapa = {};
+        for (var k = 0; k < mesh.count; k++) {
+          mesh.getMatrixAt(k, m); p.setFromMatrixPosition(m);
+          var ch = Math.floor(p.x / CELULA) + ',' + Math.floor(p.z / CELULA) + ',' + (p.y > 3 ? 1 : 0);
+          (mapa[ch] = mapa[ch] || []).push(m.clone());
+        }
+        var cels = Object.keys(mapa).map(function(ch){
+          var ms = mapa[ch], g = guarda(involucro(geo)), c = new THREE.InstancedMesh(g, mesh.material, ms.length), cc = null;
+          ms.forEach(function(mm, i){ c.setMatrixAt(i, mm); });
+          c.instanceMatrix.needsUpdate = true;
+          g.boundingSphere = esferaDasInstancias(geo.boundingSphere, c, 0.05);   // folga para o contorno empurrado pela normal
+          c.frustumCulled = true; c.name = mesh.name + '-celula'; c.renderOrder = mesh.renderOrder; c.visible = false;
+          if (casca) { cc = new THREE.InstancedMesh(g, casca.material, ms.length); cc.instanceMatrix = c.instanceMatrix; cc.frustumCulled = true; c.add(cc); }
+          grupo.add(c);
+          return { mesh: c, casca: cc, esfera: g.boundingSphere, andar: ms[0].elements[13] > 3 ? 1 : 0 };
+        });
+        celulasVR.push({ original: mesh, celulas: cels });
+      });
+    }
+    function modoVR(on){
+      on = !!on; if (on === emVR) return; emVR = on;
+      if (on) {
+        if (!celulasVR) montarCelulas();
+        vidrosVR = [];
+        grupo.traverse(function(o){ if (!o.material) return; [].concat(o.material).forEach(function(mt){
+          if (mt.transparent && mt.side === THREE.DoubleSide && !mt.forceSinglePass && vidrosVR.indexOf(mt) < 0) { mt.forceSinglePass = true; vidrosVR.push(mt); } }); });
+      } else {
+        vidrosVR.forEach(function(mt){ mt.forceSinglePass = false; }); vidrosVR = [];
+        if (npcs) npcs.grupo.children.forEach(function(n){ n.visible = true; });
+      }
+      (celulasVR || []).forEach(function(t){
+        t.original.visible = !on;
+        t.celulas.forEach(function(c){ c.mesh.visible = on; if (c.casca) c.casca.visible = true; });
+      });
+    }
+    var vNpc = new THREE.Vector3();
+    function visibilidadeVR(cab, op){
+      if (!emVR || !cab) return;
+      var andar = NIV && cab.y - 1.0 > 3 ? 1 : 0, dist = op.dist || 0, contorno = op.contorno || 0;
+      celulasVR.forEach(function(t){ t.celulas.forEach(function(c){
+        var d = cab.distanceTo(c.esfera.center) - c.esfera.radius;
+        c.mesh.visible = !dist || c.andar === andar || d <= dist;
+        if (c.casca) c.casca.visible = !contorno || d <= contorno;
+      }); });
+      if (npcs) npcs.grupo.children.forEach(function(n){
+        n.getWorldPosition(vNpc);
+        var outro = NIV ? (vNpc.y > 3 ? 1 : 0) !== andar : false;
+        n.visible = !outro || !dist || cab.distanceTo(vNpc) <= dist;
+      });
+    }
+
     /* agrupa as peças avulsas de gelatina (molduras, portas, longarinas...) numa malha por paleta e espessura de contorno */
     var lotes = {};
     grupo.children.slice().forEach(function(m){
@@ -946,6 +1052,13 @@
         dentroDaSala: function(x, z){ if ((def.fechadas || []).some(function(f){ return dentroR(f.r, x, z); })) return false; return (x >= 0 && x <= W && z >= 0 && z <= D) || ANX0.some(function(a){ return dentroR(a.r, x, z); }); },
         nav: (NIV && NIV.superior ? NIV.superior.areas : []).reduce(function(n, r){ return { x0: Math.min(n.x0, r[0]), z0: Math.min(n.z0, r[1]), x1: Math.max(n.x1, r[2]), z1: Math.max(n.z1, r[3]) }; }, ANX.reduce(function(n, a){ return { x0: Math.min(n.x0, a.r[0]), z0: Math.min(n.z0, a.r[1]), x1: Math.max(n.x1, a.r[2]), z1: Math.max(n.z1, a.r[3]) }; }, { x0: 0, z0: 0, x1: W, z1: D })) },
       alturaPiso: alturaPiso,
+      paradasEscada: paradasEscada,
+      fechadaEm: fechadaEm,
+      /* modo VR (src/xr/sessao.js): ver "otimizações só do VR" acima */
+      modoVR: modoVR,
+      visibilidadeVR: visibilidadeVR,
+      /* para testes: quantas células de móveis o VR montou e quantas estão visíveis agora */
+      celulasVR: function(){ var n = 0, v = 0; (celulasVR || []).forEach(function(t){ t.celulas.forEach(function(c){ n++; if (c.mesh.visible) v++; }); }); return { total: n, visiveis: v, ativo: emVR }; },
       elevador: elev,
       /* para planejar rotas nos testes: roda fn como se todas as portas estivessem abertas (elas abrem ao chegar perto) */
       comPortasAbertas: function(fn){ var est = portasA.map(function(p){ return [p.segFechada.off, p.segAberta.off]; }); portasA.forEach(function(p){ if (p.trancada) return; p.segFechada.off = true; p.segAberta.off = false; });
