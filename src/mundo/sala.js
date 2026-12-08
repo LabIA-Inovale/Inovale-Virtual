@@ -7,12 +7,15 @@
   O.montarAmbiente = function(def){
     var S = def.sala, W = S.largura, D = S.fundo, H = S.pe, T = 0.12;
     var grupo = new THREE.Group(); grupo.name = def.id;
-    var col = O.criarColisao();
+    var col = O.criarColisao(), colCam = O.criarColisaoCamera();
     var lixo = { geo: [], mat: [], tex: [] };
     var animados = [];
     var lin = G.lin;
 
     function guarda(o){ if (o.isMaterial) lixo.mat.push(o); else if (o.isTexture) lixo.tex.push(o); else lixo.geo.push(o); return o; }
+    function volumeCamera(r, y0, y1){
+      colCam.caixa((r[0] + r[2]) / 2, (y0 + y1) / 2, (r[1] + r[3]) / 2, r[2] - r[0], y1 - y0, r[3] - r[1]);
+    }
     function std(hex, o){ var m = new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.62, metalness: 0 }); if (o) m.setValues(o); return guarda(m); }
     /* peça avulsa de gelatina (para molduras e detalhes que não se repetem) */
     var palCache = {};
@@ -56,6 +59,8 @@
     }
     var forro = new THREE.Mesh(guarda(new THREE.PlaneGeometry(W, D)), std(S.corForro || '#ffffff', { map: guarda(F.forro([W / placaForro, D / placaForro])), roughness: 0.9 }));
     forro.rotation.x = Math.PI / 2; forro.position.set(W / 2, H, D / 2); grupo.add(forro);
+    volumeCamera([0, 0, W, D], -0.04, 0);
+    volumeCamera([0, 0, W, D], H, H + 0.04);
     /* luminárias quadradas de LED: todas num InstancedMesh; "y" opcional (forro baixo sob o mezanino) */
     var lumMat = guarda(new THREE.MeshBasicMaterial({ color: lin('#f4fbff') })), lumGeo = guarda(new THREE.PlaneGeometry(0.56, 0.56));
     lumGeo.rotateX(Math.PI / 2);
@@ -98,6 +103,7 @@
         if (mat.map) { var buv = bg.attributes.uv; for (var bi = 0; bi < buv.count; bi++) buv.setXY(bi, (u0 + buv.getX(bi) * (u1 - u0)) / Lw, (v0 + buv.getY(bi) * (v1 - v0)) / Hp); }
         var m = new THREE.Mesh(bg, mat);
         m.position.copy(Ld.pos((u0 + u1) / 2, (v0 + v1) / 2, -T / 2)); m.rotation.y = Ld.rot; grupo.add(m);
+        colCam.caixa(m.position.x, m.position.y, m.position.z, u1 - u0, v1 - v0, T, m.rotation.y);
       }
       var vaos = (p.vaos || []).map(function(v){
         var a = uDe(p, v.de, Lw), b = uDe(p, v.ate, Lw);
@@ -157,6 +163,8 @@
         poe(gel(F.caixa(w + 0.2, 0.1, dm, 0.02), cm, 0.008), cu, hpa + 0.05 - ins, wm);
         return;
       }
+      var centro = Ld.pos(cu, cv, -0.03);
+      colCam.caixa(centro.x, centro.y, centro.z, w, h, 0.045, Ld.rot);
       var corMold = v.tipo === 'porta' ? (v.cor || 'branco') : 'metal';
       var im = 0.004;   // faces internas do marco 4 mm para dentro do vão: não coincidem com a cabeça da parede (z-fighting)
       poe(gel(F.caixa(w + fr * 2, fr, 0.08, 0.018), corMold, 0.008), cu, v.topo + fr / 2 - im, -0.02);
@@ -196,7 +204,8 @@
       poe(gel(F.caixa(m, hp + 0.3, 0.12, 0.03), 'branco', 0.01), v.u0 - m / 2, (hp + 0.3) / 2, 0.02);
       poe(gel(F.caixa(m, hp + 0.3, 0.12, 0.03), 'branco', 0.01), v.u1 + m / 2, (hp + 0.3) / 2, 0.02);
       poe(gel(F.caixa(w + m * 2, 0.3, 0.12, 0.03), 'branco', 0.01), cu, hp + 0.15, 0.02);
-      if (!v.animado) { var fol = new THREE.Mesh(guarda(new THREE.BoxGeometry(w, hp, 0.03)), std('#ffffff', { map: artePor('elevador'), roughness: 0.35, metalness: 0.2 })); poe(fol, cu, hp / 2, -0.02); }
+      if (!v.animado) { var fol = new THREE.Mesh(guarda(new THREE.BoxGeometry(w, hp, 0.03)), std('#ffffff', { map: artePor('elevador'), roughness: 0.35, metalness: 0.2 })); poe(fol, cu, hp / 2, -0.02);
+        colCam.caixa(fol.position.x, fol.position.y, fol.position.z, w, hp, 0.03, fol.rotation.y); }
       var lado = v.painel === 'direita' ? v.u1 + m + 0.08 : v.u0 - m - 0.08;
       poe(gel(F.caixa(0.12, 0.5, 0.03, 0.01), 'inox', 0.004), lado, 1.15, 0.01);
       poe(new THREE.Mesh(guarda(new THREE.SphereGeometry(0.018, 8, 6)), guarda(new THREE.MeshBasicMaterial({ color: lin('#5ff0ff') }))), lado, 1.22, 0.03); // botão aceso
@@ -208,7 +217,10 @@
       poe(gel(F.caixa(0.08, hp + 0.08, 0.16, 0.02), 'branco', 0.008), v.u0 - 0.04, (hp + 0.08) / 2, 0.0);
       poe(gel(F.caixa(0.08, hp + 0.08, 0.16, 0.02), 'branco', 0.008), v.u1 + 0.04, (hp + 0.08) / 2, 0.0);
       poe(gel(F.caixa(w + 0.16, 0.08, 0.16, 0.02), 'branco', 0.008), cu, hp + 0.04, 0.0);
-      function plano(pw, ph, u, vv, ww, ry, rx, mat){ var m2 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(pw, ph)), mat || nm); m2.position.copy(Ld.pos(u, vv, ww)); m2.rotation.set(rx || 0, Ld.rot + (ry || 0), 0, 'YXZ'); grupo.add(m2); }
+      function plano(pw, ph, u, vv, ww, ry, rx, mat){
+        var m2 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(pw, ph)), mat || nm); m2.position.copy(Ld.pos(u, vv, ww)); m2.rotation.set(rx || 0, Ld.rot + (ry || 0), 0, 'YXZ'); grupo.add(m2);
+        colCam.caixa(m2.position.x, vv, m2.position.z, pw, rx ? 0.025 : ph, rx ? ph : 0.025, m2.rotation.y);
+      }
       plano(w, nf, cu, 0.002, -T - nf / 2, 0, -Math.PI / 2, std(v.nicho && v.nicho.piso || '#b9b2a8', { roughness: 0.4 }));
       plano(w, nf, cu, hp, -T - nf / 2, 0, Math.PI / 2);
       plano(nf, hp, v.u0, hp / 2, -T - nf / 2, Math.PI / 2); plano(nf, hp, v.u1, hp / 2, -T - nf / 2, -Math.PI / 2);
@@ -224,12 +236,14 @@
       var b = v.base || 0, mod = v.modulo || 1.35, geos = [];
       caixilhoMat = caixilhoMat || std('#dfe5ea', { roughness: 0.35, metalness: 0.35 });
       var portasAn = (v.portas || []).filter(function(pt){ return pt[3] === 'animada'; }).map(function(pt){ var a = uDe(v._p, pt[0], Ld.L), c = uDe(v._p, pt[1], Ld.L); return [Math.min(a, c), Math.max(a, c), pt[2] || 2.4]; }).sort(function(a, c){ return a[0] - c[0]; });
-      if (!portasAn.length) { var vidro = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, h)), vidroMat); vidro.renderOrder = 2; poe(vidro, cu, cv, -0.03); }
-      else { // vidro em pedaços: entre as portas até o alto; sobre cada porta, só a bandeira
-        var uu = v.u0, pedaco = function(u0, u1, y0, y1){ if (u1 - u0 < 0.01 || y1 - y0 < 0.01) return; var vg = new THREE.Mesh(guarda(new THREE.PlaneGeometry(u1 - u0, y1 - y0)), vidroMat); vg.renderOrder = 2; poe(vg, (u0 + u1) / 2, (y0 + y1) / 2, -0.03); };
-        portasAn.forEach(function(pt){ pedaco(uu, pt[0], b, v.topo); pedaco(pt[0], pt[1], b + pt[2], v.topo); uu = pt[1]; });
-        pedaco(uu, v.u1, b, v.topo);
+      function pedaco(u0, u1, y0, y1){
+        if (u1 - u0 < 0.01 || y1 - y0 < 0.01) return;
+        var vg = new THREE.Mesh(guarda(new THREE.PlaneGeometry(u1 - u0, y1 - y0)), vidroMat); vg.renderOrder = 2; poe(vg, (u0 + u1) / 2, (y0 + y1) / 2, -0.03);
+        colCam.caixa(vg.position.x, vg.position.y, vg.position.z, u1 - u0, y1 - y0, 0.04, vg.rotation.y);
       }
+      var uu = v.u0;
+      portasAn.forEach(function(pt){ pedaco(uu, pt[0], b, v.topo); pedaco(pt[0], pt[1], b + pt[2], v.topo); uu = pt[1]; });
+      pedaco(uu, v.u1, b, v.topo);
       function barra(u, vv, bw, bh, ww){ var g = new THREE.BoxGeometry(bw, bh, 0.07), q = Ld.pos(u, vv, ww == null ? -0.03 : ww); g.rotateY(Ld.rot); g.translate(q.x, q.y, q.z); geos.push(g); }
       var n = Math.max(1, Math.round(w / mod)), step = w / n;
       /* montantes e peitoril não atravessam o vão das portas que abrem (H02: folhas de vidro temperado, sem barra no meio
@@ -283,6 +297,7 @@
       MZ.forEach(function(m){
         var r = m.r, w = r[2] - r[0], d = r[3] - r[1], e = m.espessura || 1.0;
         var laje = new THREE.Mesh(guarda(new THREE.BoxGeometry(w, e, d)), lajeMat); laje.position.set(r[0] + w / 2, m.piso - e / 2, r[1] + d / 2); grupo.add(laje);
+        volumeCamera(r, m.piso - e, m.piso);
         var fg = guarda(new THREE.PlaneGeometry(w, d)), fu = fg.attributes.uv;
         for (var i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * w / placaForro, fu.getY(i) * d / placaForro);
         var fb = new THREE.Mesh(fg, forroBaixo); fb.rotation.x = Math.PI / 2; fb.position.set(r[0] + w / 2, m.piso - e - 0.003, r[1] + d / 2); grupo.add(fb);
@@ -304,6 +319,8 @@
             function caixaG(bw, bh, bd, y, off){ var g = new THREE.BoxGeometry(aoLongoX ? bw : bd, bh, aoLongoX ? bd : bw); g.translate(cx - nx * (off || 0), y, cz - nz * (off || 0)); return g; }
             bandas.push(caixaG(l, 1.0, 0.15, m.piso + 0.5));
             tampos.push(caixaG(l + 0.1, 0.05, 0.32, m.piso + 1.025, 0.05));
+            colCam.caixa(cx, m.piso + 0.5, cz, aoLongoX ? l : 0.15, 1, aoLongoX ? 0.15 : l);
+            colCam.caixa(cx - nx * 0.05, m.piso + 1.025, cz - nz * 0.05, aoLongoX ? l + 0.1 : 0.32, 0.05, aoLongoX ? 0.32 : l + 0.1);
             /* colisão = a própria mureta: linha na face do tampo de granito voltada para o piso (0,285 m da borda) e
                tampões nas pontas, até a borda da laje. Vale só no pavimento da laje (o térreo passa por baixo). */
             var dIn = 0.075 + 0.05 + 0.16, ux = (bx - ax) / Lr, uz = (bz - az) / Lr;
@@ -330,7 +347,12 @@
     if (PL.length) {
       /* "cor" opcional por pilar (3º andar: brancos junto à SCL, cor de areia no hall de estar); uma malha por cor */
       var porCor = {};
-      PL.forEach(function(p){ var g = F.cilindro(p.d / 2, p.ate || H, 0.02, 28); g.translate(p.x, p.y0 || 0, p.z); if (!p.fora) col.bloqueiaCamera(p.x, p.z, p.d / 2); (porCor[p.cor || CORES.pilar || '#c4b8a3'] = porCor[p.cor || CORES.pilar || '#c4b8a3'] || []).push(g); });
+      PL.forEach(function(p){
+        var h = p.ate || H, y = p.y0 || 0, g = F.cilindro(p.d / 2, h, 0.02, 28); g.translate(p.x, y, p.z);
+        if (!p.fora) col.bloqueiaCamera(p.x, p.z, p.d / 2);
+        colCam.pilar(p.x, y + h / 2, p.z, p.d / 2, h);
+        (porCor[p.cor || CORES.pilar || '#c4b8a3'] = porCor[p.cor || CORES.pilar || '#c4b8a3'] || []).push(g);
+      });
       Object.keys(porCor).forEach(function(c){ grupo.add(new THREE.Mesh(guarda(F.mesclar(porCor[c])), std(c, { roughness: 0.55 }))); });
     }
 
@@ -350,6 +372,7 @@
       if (b.gel) mesh = gel(F.caixa(w, h, d, b.raio != null ? b.raio : 0.03), b.gel, b.esp != null ? b.esp : 0.012);
       else mesh = new THREE.Mesh(guarda(new THREE.BoxGeometry(w, h, d)), std(b.cor || '#cccccc', { roughness: b.rugosidade || 0.7 }));
       mesh.position.set(r[0] + w / 2, b.y0 + h / 2, r[1] + d / 2); grupo.add(mesh);
+      if (b.y1 > 0.15) volumeCamera(r, b.y0, b.y1);
       if (b.colide) col.caixa(r[0], r[1], r[2], r[3]);
     });
 
@@ -360,7 +383,11 @@
       var b0 = sobeZ ? e.x0 : e.z0, b1 = sobeZ ? e.x1 : e.z1, larg = b1 - b0, bSalao = e.ladoSalao === 'max' ? b1 : b0, bParede = e.ladoSalao === 'max' ? b0 : b1;
       var degraus = [], fech = [], inox = [];
       function P(a, y, b){ return sobeZ ? new THREE.Vector3(b, y, a) : new THREE.Vector3(a, y, b); }
-      function caixa3(ga, gy, gb, ca, cy, cb){ var g = new THREE.BoxGeometry(sobeZ ? gb : ga, gy, sobeZ ? ga : gb); g.translate(sobeZ ? cb : ca, cy, sobeZ ? ca : cb); return g; }
+      function caixa3(ga, gy, gb, ca, cy, cb){
+        var x = sobeZ ? cb : ca, z = sobeZ ? ca : cb, w = sobeZ ? gb : ga, d = sobeZ ? ga : gb;
+        colCam.caixa(x, cy, z, w, gy, d);
+        return new THREE.BoxGeometry(w, gy, d).translate(x, cy, z);
+      }
       function corrimao(p0, p1, r){ inox.push(F.tubo([p0, p1], r || 0.024, 2)); }
       lances.forEach(function(L, li){
         var n = Math.max(1, Math.round((L.h1 - L.h0) / 0.175)), run = (L.a1 - L.a0) / n, dh = (L.h1 - L.h0) / n;
@@ -425,6 +452,7 @@
         if (Lp > s0c) col.segmento(ax + ux0 * s0c, az + uz0 * s0c, bx, bz);
       }
       if (p.tipo === 'parede' || p.tipo === 'janelas') {
+        colCam.parede(ax, az, bx, bz, p.y0, p.y1, p.esp || (p.tipo === 'janelas' ? 0.08 : 0.025));
         mat = std(p.cor || '#eef2f5', { roughness: 0.85, side: THREE.DoubleSide });
         if (p.textura === 'madeira') mat.map = guarda(F.madeira([Lp / 3.6, h / 1.2]));
         if (p.tipo === 'parede') {
@@ -452,7 +480,11 @@
       mat = p.tipo === 'escuro' ? std('#27313b', { roughness: 0.12, metalness: 0.55, side: THREE.DoubleSide }) : vidroMat;
       /* o vidro fixo não cobre o vão das portas: entre portas vai até o alto; sobre cada porta, só a bandeira acima dela */
       var vaos = (p.portas || []).map(function(pt){ return [pt[0], pt[1], pt[2] || 2.1]; }).sort(function(a, b){ return a[0] - b[0]; });
-      function trecho(s0, s1, yb, yt){ if (s1 - s0 < 0.005 || yt - yb < 0.005) return; var gp = new THREE.Mesh(guarda(new THREE.PlaneGeometry(s1 - s0, yt - yb)), mat); gp.rotation.y = ang; gp.position.set(cx, (yb + yt) / 2, cz); gp.translateX((s0 + s1) / 2 - Lp / 2); gp.renderOrder = 2; grupo.add(gp); }
+      function trecho(s0, s1, yb, yt){
+        if (s1 - s0 < 0.005 || yt - yb < 0.005) return;
+        var gp = new THREE.Mesh(guarda(new THREE.PlaneGeometry(s1 - s0, yt - yb)), mat); gp.rotation.y = ang; gp.position.set(cx, (yb + yt) / 2, cz); gp.translateX((s0 + s1) / 2 - Lp / 2); gp.renderOrder = 2; grupo.add(gp);
+        colCam.caixa(gp.position.x, gp.position.y, gp.position.z, s1 - s0, yt - yb, 0.04, ang);
+      }
       var ini = 0; vaos.forEach(function(v){ trecho(ini, v[0], p.y0, p.y1); trecho(v[0], v[1], p.y0 + v[2], p.y1); ini = v[1]; }); trecho(ini, Lp, p.y0, p.y1);
       var pl = { position: new THREE.Vector3(cx, p.y0 + h / 2, cz) };
       var gs = [], n = Math.max(1, Math.round(Lp / (p.modulo || 1.5)));
@@ -468,7 +500,10 @@
         var s0 = -Lp / 2 + pt[0], s1 = -Lp / 2 + pt[1], mid2 = (s0 + s1) / 2, hp = pt[2] || 2.1;
         [s0, s1].forEach(function(sx){ var g = new THREE.BoxGeometry(0.06, hp, 0.07); g.translate(sx, hp / 2 - h / 2, 0); gs.push(g); });
         var gt = new THREE.BoxGeometry(s1 - s0, 0.06, 0.07); gt.translate(mid2, hp - h / 2, 0); gs.push(gt);
-        if (pt[3] !== 'vao') [-0.07, 0.07].forEach(function(d){ var hd = new THREE.CylinderGeometry(0.014, 0.014, 1.2, 8); hd.translate(mid2 + d, 1.05 - h / 2, 0.06); gs.push(hd); var hd2 = hd.clone(); hd2.translate(0, 0, -0.12); gs.push(hd2); });
+        if (pt[3] !== 'vao') {
+          colCam.caixa(cx + mid2 * Math.cos(ang), p.y0 + hp / 2, cz - mid2 * Math.sin(ang), s1 - s0, hp, 0.04, ang);
+          [-0.07, 0.07].forEach(function(d){ var hd = new THREE.CylinderGeometry(0.014, 0.014, 1.2, 8); hd.translate(mid2 + d, 1.05 - h / 2, 0.06); gs.push(hd); var hd2 = hd.clone(); hd2.translate(0, 0, -0.12); gs.push(hd2); });
+        }
       });
       var fm = new THREE.Mesh(guarda(F.mesclar(gs)), caixilhoMat || (caixilhoMat = std('#dfe5ea', { roughness: 0.35, metalness: 0.35 })));
       fm.rotation.y = ang; fm.position.copy(pl.position); grupo.add(fm);
@@ -493,6 +528,7 @@
       var r = f.r, w = r[2] - r[0], d = r[3] - r[1], fg = guarda(new THREE.PlaneGeometry(w, d)), fu = fg.attributes.uv;
       for (var i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * w / placaForro, fu.getY(i) * d / placaForro);
       var fm = new THREE.Mesh(fg, std(S.corForro || '#ffffff', { map: guarda(F.forro([1, 1])), roughness: 0.9 })); fm.rotation.x = Math.PI / 2; fm.position.set(r[0] + w / 2, f.y || H, r[1] + d / 2); grupo.add(fm);
+      volumeCamera(r, fm.position.y, fm.position.y + 0.04);
     });
 
     /* ---------- portas de abrir: giram para dentro quando o boneco se aproxima (o vão é sempre passável;
@@ -526,9 +562,10 @@
       col.nivel(NIV ? (y0 > 3 ? [3, 99] : [-1, 2]) : null);
       var segAberta = col.segmento(oa[0], oa[1], open.x, open.z), segFechada = col.segmento(pd.a[0], pd.a[1], pd.b[0], pd.b[1]);
       col.nivel(null); segAberta.off = true;
-      portasA.push({ id: pd.id, piv: piv, base: piv.rotation.y, sentido: sentido, ang: 0, cx: (pd.a[0] + pd.b[0]) / 2, cz: (pd.a[1] + pd.b[1]) / 2, y: y0, segAberta: segAberta, segFechada: segFechada, trancada: !!pd.trancada, raio: pd.raio || 1.7, vel: pd.vel || 0.12 });
+      var volume = colCam.caixa((pd.a[0] + pd.b[0]) / 2, y0 + hp / 2, (pd.a[1] + pd.b[1]) / 2, L2 - 0.03, hp - 0.02, pd.arte ? 0.035 : 0.012, piv.rotation.y);
+      portasA.push({ id: pd.id, piv: piv, base: piv.rotation.y, sentido: sentido, ang: 0, cx: (pd.a[0] + pd.b[0]) / 2, cz: (pd.a[1] + pd.b[1]) / 2, y: y0, volume: volume, meiaFolha: L2 / 2, segAberta: segAberta, segFechada: segFechada, trancada: !!pd.trancada, raio: pd.raio || 1.7, vel: pd.vel || 0.12 });
     });
-    if (portasA.length) animados.push(function(t, cam, jog){
+    function atualizarPortas(jog){
       if (!jog) return;
       portasA.forEach(function(pa){
         /* "trancada": folha de verdade (arte, caixilho, puxador) que não abre — salas fechadas de empresas */
@@ -536,8 +573,10 @@
         pa.ang += ((perto ? 1 : 0) - pa.ang) * pa.vel;
         pa.segFechada.off = pa.ang > 0.55; pa.segAberta.off = pa.ang < 0.35;
         pa.piv.rotation.y = pa.base - pa.sentido * pa.ang * Math.PI / 2; // girar em -y leva a folha para o lado de dentro (normal à esquerda)
+        var a = pa.piv.rotation.y;
+        pa.volume.posicionar(pa.piv.position.x + pa.meiaFolha * Math.cos(a), pa.piv.position.z - pa.meiaFolha * Math.sin(a), a);
       });
-    });
+    }
 
     /* ---------- luzes pequenas: LEDs de status (pulsam devagar) e faixas de luz indireta ---------- */
     var leds = [];
@@ -573,12 +612,20 @@
       var TP = MV.TIPOS[tipo]; if (!TP) { console.warn('[Orvalho] tipo de móvel desconhecido:', tipo); return; }
       var itens = porTipo[tipo];
       /* agrupa as peças do tipo por paleta + faixa de contorno + dupla face: menos chamadas de desenho, mesmos triângulos */
-      var grupos = {};
+      var grupos = {}, volumesMoveis = [], bloqueiaCam = TP.alto || itens.some(function(it){ return it.alto; });
       function faixaEsp(e){ return !e ? 0 : e >= 0.011 ? 0.012 : e >= 0.007 ? 0.008 : 0.005; }
       TP.partes().forEach(function(pt){
         var chave = pt.pal + '|' + faixaEsp(pt.esp) + '|' + (pt.duplo ? 1 : 0);
         var gr = grupos[chave] || (grupos[chave] = { pal: pt.pal, esp: faixaEsp(pt.esp), duplo: pt.duplo, geos: [] });
-        pt.ms.forEach(function(ml){ gr.geos.push(pt.geo.clone().applyMatrix4(ml)); });
+        pt.ms.forEach(function(ml){
+          var g = pt.geo.clone().applyMatrix4(ml); gr.geos.push(g);
+          if (!bloqueiaCam) return;
+          g.computeBoundingBox();
+          var b = g.boundingBox, tam = b.getSize(new THREE.Vector3());
+          if (Math.max(tam.x, tam.z) >= 0.18 && (tam.y >= 0.24 || Math.min(tam.x, tam.z) >= 0.12)) {
+            volumesMoveis.push({ centro: b.getCenter(new THREE.Vector3()), tam: tam });
+          }
+        });
         guarda(pt.geo);
       });
       Object.keys(grupos).forEach(function(chave){
@@ -609,6 +656,13 @@
         var c = it.colisao !== undefined ? it.colisao : TP.colisao, rot = it.rot || 0, sw = Math.abs(Math.sin(rot)) > 0.5; // o item pode trocar a colisão do tipo
         if (c && c.caixa) { var hw = (sw ? c.caixa[1] : c.caixa[0]) / 2, hd = (sw ? c.caixa[0] : c.caixa[1]) / 2; col.caixa(it.x - hw, it.z - hd, it.x + hw, it.z + hd, TP.alto || it.alto); }
         if (c && c.circulo) col.circulo(it.x, it.z, c.circulo);
+        if (TP.alto || it.alto) {
+          var mCam = matrizItem(it);
+          volumesMoveis.forEach(function(v){
+            var p = v.centro.clone().applyMatrix4(mCam), s = v.tam;
+            colCam.caixa(p.x, p.y, p.z, s.x, s.y, s.z, rot);
+          });
+        }
         /* assentos do tipo (ex.: cadeiras dos arcos) viram pontos "Sentar"; "saida" é onde o boneco fica ao levantar */
         (TP.assentos || []).forEach(function(a, ai){
           var cs = Math.cos(rot), sn = Math.sin(rot), wx = function(lx, lz){ return it.x + lx * cs + lz * sn; }, wz = function(lx, lz){ return it.z - lx * sn + lz * cs; };
@@ -752,12 +806,19 @@
       }
       var fg = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, d)), std(S.corForro || '#ffffff', { map: guarda(F.forro([w / placaForro, d / placaForro])), roughness: 0.9 }));
       fg.rotation.x = Math.PI / 2; fg.position.set(r[0] + w / 2, y0 + pe, r[1] + d / 2); grupo.add(fg);
-      function paredeA(ax, az, bx, bz){ var L2 = Math.hypot(bx - ax, bz - az), m2 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(L2, pe)), mp); m2.position.set((ax + bx) / 2, y0 + pe / 2, (az + bz) / 2); m2.rotation.y = Math.atan2(-(bz - az), bx - ax); grupo.add(m2); col.segmento(ax, az, bx, bz); }
+      if (!y0) volumeCamera(r, -0.04, 0);
+      volumeCamera(r, y0 + pe, y0 + pe + 0.04);
+      function paredeA(ax, az, bx, bz){
+        var L2 = Math.hypot(bx - ax, bz - az), m2 = new THREE.Mesh(guarda(new THREE.PlaneGeometry(L2, pe)), mp);
+        m2.position.set((ax + bx) / 2, y0 + pe / 2, (az + bz) / 2); m2.rotation.y = Math.atan2(-(bz - az), bx - ax); grupo.add(m2);
+        col.segmento(ax, az, bx, bz); colCam.parede(ax, az, bx, bz, y0, y0 + pe);
+      }
       /* "semParedes": só piso e forro; as paredes e divisórias vêm dos painéis (ex.: salas sob a ala leste do Hall) */
       if (!a.semParedes) { paredeA(r[0], r[1], r[0], r[3]); paredeA(r[2], r[1], r[2], r[3]); }
       if (a.semParedes) { /* nada: paredes nos painéis */ } else if (!a.fundoVidro) paredeA(r[0], r[3], r[2], r[3]);
       else { // fundo de vidro com porta (fechada): caixilho e puxadores
         var vf = new THREE.Mesh(guarda(new THREE.PlaneGeometry(w, pe)), vidroMat); vf.position.set(r[0] + w / 2, pe / 2, r[3]); vf.renderOrder = 2; grupo.add(vf); col.segmento(r[0], r[3], r[2], r[3]);
+        colCam.parede(r[0], r[3], r[2], r[3], 0, pe);
         var cg = [];
         [[r[0], pe], [r[2], pe], [r[0] + w / 2, pe]].forEach(function(q){ var g = new THREE.BoxGeometry(0.06, q[1], 0.07); g.translate(q[0], q[1] / 2, r[3]); cg.push(g); });
         [0.03, 2.15, pe - 0.03].forEach(function(y){ var g = new THREE.BoxGeometry(w, 0.06, 0.07); g.translate(r[0] + w / 2, y, r[3]); cg.push(g); });
@@ -791,12 +852,12 @@
       });
       col.nivel(null);
     });
-    var FT = (def.forros || []).filter(function(f){ return f.teto; });   // forros de sala (ex.: podcast) que a câmera respeita
+    var FT = (def.forros || []).filter(function(f){ return f.teto; });   // forros baixos para o limite do pulo
     var ANX0 = ANX.filter(function(a){ return !a.y; });   // anexos do térreo (os do 1º andar ficam dentro da área superior)
 
     /* ---------- elevador: folhas que abrem e cabine em cada parada (controle em O.elevador) ---------- */
-    var elev = def.elevador && O.elevador && O.elevador.criar3D ? O.elevador.criar3D(def.elevador, { grupo: grupo, std: std, guarda: guarda, lin: lin }) : null;
-    if (elev) { var tElev = null; animados.push(function(t){ var dt = tElev == null ? 0.016 : Math.min(0.05, Math.max(0, t - tElev)); tElev = t; elev.atualizar(dt); }); }
+    var elev = def.elevador && O.elevador && O.elevador.criar3D ? O.elevador.criar3D(def.elevador, { grupo: grupo, std: std, guarda: guarda, lin: lin, colCam: colCam }) : null;
+    var tElev = null;
 
     /* ---------- pessoas do espaço: mesmo sistema de corpo/acessórios do avatar ---------- */
     var npcs = O.criarNPCs && def.npcs && def.npcs.length ? O.criarNPCs(def.npcs, col, alturaPiso) : null;
@@ -864,12 +925,12 @@
     });
 
     return {
-      def: def, grupo: grupo, colisao: col, npcs: npcs,
+      def: def, grupo: grupo, colisao: col, colisaoCamera: colCam, npcs: npcs,
       /* interativos da planta + um "Sentar" por assento */
       interativos: (def.interativos || []).concat(assentos.map(function(a){ return { id: a.id, x: a.x, y: (a.y || 0) + 0.85, piso: a.y || 0, z: a.z, raio: 1.6, rotulo: 'Sentar', assento: a }; })),
       assentos: assentos,
       entrada: def.entrada,
-      /* teto em cada ponto: sob o mezanino é o forro baixo; no vazio, o forro alto (a câmera usa para não atravessar a laje) */
+      /* Limites da circulação e altura disponível para pular. */
       limites: { x0: Math.min(0, ANX.reduce(function(v, a){ return Math.min(v, a.r[0]); }, 0)), z0: Math.min(0, ANX.reduce(function(v, a){ return Math.min(v, a.r[1]); }, 0)),
         x1: Math.max(W, ANX.reduce(function(v, a){ return Math.max(v, a.r[2]); }, W), (NIV && NIV.superior ? NIV.superior.areas : []).reduce(function(v, r){ return Math.max(v, r[2]); }, W)),
         z1: Math.max(D, ANX.reduce(function(v, a){ return Math.max(v, a.r[3]); }, D)), h: H,
@@ -894,7 +955,12 @@
       temNiveis: !!NIV,
       /* móveis empurráveis (testes e depuração): corpos, estado() */
       dinamicos: fis,
-      atualizar: function(t, camPos, jogador){ for (var i = 0; i < animados.length; i++) animados[i](t, camPos, jogador); },
+      atualizar: function(t, camPos, jogador, posicionarCamera, dt){
+        atualizarPortas(jogador);
+        if (elev) { elev.atualizar(tElev == null ? 0.016 : Math.min(0.05, Math.max(0, t - tElev))); tElev = t; }
+        if (posicionarCamera) posicionarCamera(dt);
+        for (var i = 0; i < animados.length; i++) animados[i](t, camPos, jogador);
+      },
       dispose: function(){
         if (npcs) npcs.dispose();
         lixo.geo.forEach(function(g){ g.dispose(); }); lixo.mat.forEach(function(m){ m.dispose(); }); lixo.tex.forEach(function(t){ t.dispose(); });

@@ -195,9 +195,7 @@
       pisoCores: { a: '#cbc5bb', b: '#bfb8ad', brilho: 'rgba(255,255,255,.10)', rejunte: '#9b9489', rejunteLargura: 3, manchas: true } },
     cores: { branca: '#cfccc6', preta: '#1d1e21', madeira: '#ffffff', laje: '#b9ad98', pilar: '#b8ad9b', rodape: '#8f8070' },
     luz: { hemi: 0.55, solForca: 0.45, solPos: [22, 16, -14], ceu: '#dbe8f2', chao: '#cdbfa8' },
-    /* area: a câmera também pode recuar sobre a calçada e o estacionamento diante da fachada (os limites invisíveis da
-       calçada barram só o Benben, não a câmera) */
-    camera: { pitchMin: -0.45, olharCima: 4, dist: 3.6, distMax: 6.5, area: [[-2, -17, 33, 0]] },
+    camera: { pitchMin: -0.45, olharCima: 4, dist: 3.6, distMax: 6.5 },
     bolhas: 12,
 
     paredes: [

@@ -207,7 +207,7 @@
     paineis: paineis,
     anexos: anexos,
     portasAnimadas: portasA,
-    elevador: { x: X(14.3), largura: 1.1, altura: 2.2, fundo: 1.4, camChegada: { yaw: -(PI / 2 + 0.45), pitch: 0.18, dist: 3.0 },
+    elevador: { x: X(14.3), largura: 1.1, altura: 2.2, fundo: 1.4,
       paradas: [{ piso: 2, y: 0, z: Z(14.5), chegada: { x: X(14.3), y: 0, z: Z(13.15), rumo: PI } }] },
     placas: placas,
     tubos: tubos,

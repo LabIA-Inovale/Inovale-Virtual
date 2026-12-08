@@ -32,17 +32,24 @@
         var fe = new THREE.Mesh(geoF, mats[1]), fd = new THREE.Mesh(geoF, mats[0]);
         fe.position.set(-w / 4, (hp - 0.012) / 2, 0.06); fd.position.set(w / 4, (hp - 0.012) / 2, 0.06); g.add(fe, fd);
         /* cabine: inox escovado, piso escuro, luz no teto, corrimão e painel de botões */
-        function caixa(bw, bh, bd, x, y, z, m){ var mm = new THREE.Mesh(ctx.guarda(new THREE.BoxGeometry(bw, bh, bd)), m); mm.position.set(x, y, z); g.add(mm); return mm; }
-        caixa(w + 0.3, hp + 0.25, 0.04, 0, (hp + 0.25) / 2, fundo + 0.11, inox);
-        caixa(0.04, hp + 0.25, fundo, -w / 2 - 0.15, (hp + 0.25) / 2, 0.11 + fundo / 2, inox);
-        caixa(0.04, hp + 0.25, fundo, w / 2 + 0.15, (hp + 0.25) / 2, 0.11 + fundo / 2, inox);
-        caixa(w + 0.3, 0.04, fundo, 0, 0.01, 0.11 + fundo / 2, pisoC);
-        caixa(w + 0.3, 0.04, fundo, 0, hp + 0.25, 0.11 + fundo / 2, inox);
+        function volume(bw, bh, bd, x, y, z){ return ctx.colCam.caixa(cfg.x + x, pa.y + y, pa.z + z, bw, bh, bd); }
+        var volE = volume(w / 2 - 0.004, hp - 0.012, 0.03, fe.position.x, fe.position.y, fe.position.z);
+        var volD = volume(w / 2 - 0.004, hp - 0.012, 0.03, fd.position.x, fd.position.y, fd.position.z);
+        function caixa(bw, bh, bd, x, y, z, m, solido){
+          var mm = new THREE.Mesh(ctx.guarda(new THREE.BoxGeometry(bw, bh, bd)), m);
+          mm.position.set(x, y, z); g.add(mm);
+          if (solido) volume(bw, bh, bd, x, y, z);
+        }
+        caixa(w + 0.3, hp + 0.25, 0.04, 0, (hp + 0.25) / 2, fundo + 0.11, inox, true);
+        caixa(0.04, hp + 0.25, fundo, -w / 2 - 0.15, (hp + 0.25) / 2, 0.11 + fundo / 2, inox, true);
+        caixa(0.04, hp + 0.25, fundo, w / 2 + 0.15, (hp + 0.25) / 2, 0.11 + fundo / 2, inox, true);
+        caixa(w + 0.3, 0.04, fundo, 0, 0.01, 0.11 + fundo / 2, pisoC, true);
+        caixa(w + 0.3, 0.04, fundo, 0, hp + 0.25, 0.11 + fundo / 2, inox, true);
         caixa(w * 0.6, 0.02, fundo * 0.55, 0, hp + 0.22, 0.11 + fundo / 2, luz);
         caixa(w + 0.1, 0.035, 0.035, 0, 0.92, fundo + 0.04, inox);
         caixa(0.03, 0.42, 0.14, w / 2 + 0.12, 1.15, 0.5, inox);
         [0, 1, 2, 3].forEach(function(k){ var b = new THREE.Mesh(ctx.guarda(new THREE.SphereGeometry(0.014, 8, 6)), k === pa.piso ? btn : inox); b.position.set(w / 2 + 0.1, 1.0 + k * 0.08, 0.5); g.add(b); });
-        paradas.push({ piso: pa.piso, g: g, fe: fe, fd: fd, alvo: 0, a: 0 });
+        paradas.push({ piso: pa.piso, g: g, fe: fe, fd: fd, volE: volE, volD: volD, alvo: 0, a: 0 });
       });
       return {
         porta: function(piso, aberta){ paradas.forEach(function(p){ if (p.piso === piso) p.alvo = aberta ? 1 : 0; }); },
@@ -55,6 +62,8 @@
             p.a += (p.alvo - p.a) * k; if (Math.abs(p.alvo - p.a) < 0.002) p.a = p.alvo;
             var s = p.a * w * 0.47;
             p.fe.position.x = -w / 4 - s; p.fd.position.x = w / 4 + s;
+            p.volE.posicionar(p.g.position.x + p.fe.position.x, p.g.position.z + p.fe.position.z);
+            p.volD.posicionar(p.g.position.x + p.fd.position.x, p.g.position.z + p.fd.position.z);
           });
         }
       };

@@ -45,7 +45,7 @@
     ESCALA = ALTURA / player.alturaTotal();
     BRACO = (player.larguraBracos() - player.raioTronco()) * ESCALA;
     player.root.scale.setScalar(ESCALA);
-    cam3.seguir(player.root);   // perto demais, a câmera esconde o Benben em vez de aparecer dentro dele
+    cam3.seguir(player.root, ALTURA, player.raioTronco() * ESCALA);
     if (window.ResizeObserver) new ResizeObserver(size).observe(canvas);
     ligarControles();
     return true;
@@ -164,15 +164,17 @@
     if (sentado) avisoLevantar();
     player.update(t, dt);
     /* a câmera sobe só metade do pulo (e com a suavização dela): acompanha sem solavanco */
-    camAlvo.x = st.x; camAlvo.z = st.z; camAlvo.vx = st.vx; camAlvo.vz = st.vz; camAlvo.y = st.y + st.jy * 0.45;
-    if (conversa) cameraConversa(dt); else cam3.atualizar(camAlvo, dt, amb.colisao, amb.limites);
-    amb.atualizar(t, camera.position, st);
+    amb.atualizar(t, camera.position, st, posicionarCamera, dt);
     renderer.render(scene, camera);
     if (mexeu && t - salvoEm > 1.5) salvar();
     raf = requestAnimationFrame(loop);
   }
   /* ---------- pulo ---------- */
-  var camAlvo = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
+  var camAlvo = { x: 0, y: 0, z: 0 };
+  function posicionarCamera(dt){
+    camAlvo.x = st.x; camAlvo.z = st.z; camAlvo.y = st.y + st.jy * 0.45;
+    if (conversa) cameraConversa(dt); else cam3.atualizar(camAlvo, dt, amb.colisaoCamera);
+  }
   function pular(){
     if (pulo.fase !== 0 || sentado || travado || conversa || (inter && inter.aberto())) return;   // só do chão: sem pulo duplo
     if (amb.alturaPiso && Math.abs(st.y - (amb.alturaPiso(st.x, st.z, st.y) || st.y)) > 0.05) return; // em transição de piso
@@ -257,9 +259,10 @@
   }
   /* troca de ambiente sem sair do jogo: o mesmo boneco (mesma configuração), véu enquanto a cena monta.
      ponto (opcional): onde chegar, em vez de chegadas[de]/entrada (ex.: diante do elevador no andar escolhido);
-     aoChegar (opcional): chamado com a cena nova pronta (ex.: abrir as portas do elevador no destino). */
+     aoChegar (opcional): chamado com a cena nova pronta (ex.: abrir as portas do elevador no destino).
+     orbita (opcional): intenção de câmera transportada pelo elevador. */
   var veu = document.getElementById('veu');
-  function irPara(id, ponto, aoChegar){
+  function irPara(id, ponto, aoChegar, orbita){
     if (!O.ambientes.lista[id] || (amb && amb.def.id === id)) return;
     var de = amb ? amb.def.id : null, txt = veu.querySelector('p');
     if (inter) inter.fechar();
@@ -269,8 +272,8 @@
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       carregarAmbiente(id);
       var def = amb.def, chegada = ponto || (def.chegadas && def.chegadas[de]) || def.entrada;
-      posicionar(chegada, null);
-      player.update(t, 0); cam3.atualizar(st, 0, amb.colisao, amb.limites);
+      posicionar(chegada, orbita);
+      player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
       renderer.compile(scene, camera); renderer.render(scene, camera);
       salvar(); iniciar(); canvas.focus();
       if (aoChegar) aoChegar();
@@ -280,7 +283,7 @@
 
   /* ---------- conversa com um NPC: o boneco se vira para a pessoa e a câmera enquadra os dois por cima do ombro ----------
      O ponto de atendimento (it.x, it.z) fica onde o jogador alcança; it.alvo é onde a pessoa está (ex.: atrás do balcão). */
-  var conversa = null, camPos = new THREE.Vector3(), camOlhar = new THREE.Vector3(), olharS = new THREE.Vector3();
+  var conversa = null, camPos = new THREE.Vector3(), camOrigem = new THREE.Vector3(), camOlhar = new THREE.Vector3(), olharS = new THREE.Vector3();
   function conversar(it){
     var a = it.alvo;
     st.rumo = Math.atan2(a[0] - st.x, a[2] - st.z); player.root.rotation.y = st.rumo;
@@ -292,12 +295,12 @@
     var a = conversa.alvo, dx = a.x - st.x, dz = a.z - st.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
     /* atrás do jogador e para o lado, acima da cabeça dele: os dois rostos ficam separados na tela.
        A distância respeita paredes e vidros (nunca enquadra do outro lado de uma divisória). */
-    var ox = -ux * 1.6 + uz * 1.15, oz = -uz * 1.6 - ux * 1.15, ol = Math.hypot(ox, oz);
-    var livre = Math.max(0.5, amb.colisao.raio(st.x, st.z, ox / ol, oz / ol, st.y) - 0.25), f = Math.min(1, livre / ol);
-    camPos.set(st.x + ox * f, st.y + 1.85, st.z + oz * f);
+    var ox = -ux * 1.6 + uz * 1.15, oz = -uz * 1.6 - ux * 1.15;
+    camOrigem.set(st.x, st.y + 1.05, st.z);
+    camPos.set(st.x + ox, st.y + 1.85, st.z + oz);
     camOlhar.set(a.x - ux * 0.25, a.y - 0.4, a.z - uz * 0.25);
     var k = 1 - Math.exp(-(dt || 0) * 6);
-    camera.position.lerp(camPos, dt ? k : 1); olharS.lerp(camOlhar, dt ? k : 1);
+    cam3.enquadrar(camOrigem, camPos, amb.colisaoCamera, dt); olharS.lerp(camOlhar, dt ? k : 1);
     camera.lookAt(olharS);
   }
 
@@ -305,9 +308,6 @@
      do boneco fica travado. Cada ambiente declara as paradas dele (def.elevador.paradas: piso, y, z, chegada). Térreo e
      1º andar estão no Hall (mesmo ambiente, muda só a cota); o 3º andar é outro ambiente: troca durante a viagem. */
   var travado = false, fecharPortas = 0;
-  var CAM_ELEV = { yaw: Math.PI / 2 + 0.45, pitch: 0.18, dist: 3.2 };   // de lado, ao longo do corredor: vê o boneco e as portas
-  /* cada ambiente pode trocar esse enquadramento (def.elevador.camChegada): no 2º andar o lado padrão dá no vidro da SANCON */
-  function camElev(def){ return (def && def.elevador && def.elevador.camChegada) || CAM_ELEV; }
   function paradaDe(def, piso){ var e = def && def.elevador; return e ? (e.paradas || []).filter(function(p){ return p.piso === piso; })[0] : null; }
   function ambienteDoPiso(piso){ var ids = Object.keys(O.ambientes.lista); for (var i = 0; i < ids.length; i++) if (paradaDe(O.ambientes.lista[ids[i]], piso)) return ids[i]; return null; }
   function chegadaElevador(def, pa){ return pa.chegada || { x: def.elevador.x, y: pa.y, z: pa.z - 1.3, rumo: Math.PI }; }
@@ -328,19 +328,18 @@
     O.elevador.abrir(atual, {
       portas: function(piso, aberta){ if (amb.elevador) amb.elevador.porta(piso, aberta); },
       mover: function(piso){
-        var pa = paradaDe(amb.def, piso);
+        var pa = paradaDe(amb.def, piso), orbita = Object.assign({}, cam3.estado);
         if (pa) {   // mesmo ambiente: só muda a cota
-          posicionar(chegadaElevador(amb.def, pa), null); cam3.restaurar(camElev(amb.def));
-          player.update(t, 0); cam3.atualizar(st, 0, amb.colisao, amb.limites); salvar();
+          posicionar(chegadaElevador(amb.def, pa), orbita);
+          player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera); salvar();
           return;
         }
         var id = ambienteDoPiso(piso); if (!id) return;
         var def = O.ambientes.lista[id];
         irPara(id, chegadaElevador(def, paradaDe(def, piso)), function(){
-          cam3.restaurar(camElev(amb.def)); cam3.atualizar(st, 0, amb.colisao, amb.limites);
           if (amb.elevador) amb.elevador.porta(piso, true);   // no destino, as portas abrem com o boneco já na frente
           agendarFecharElevador(piso);
-        });
+        }, orbita);
       },
       fim: function(){
         travado = false; soltarEntrada(); canvas.focus();
@@ -378,7 +377,7 @@
       ativo = true; soltarEntrada();
       dica.classList.remove('some'); clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dica.classList.add('some'); }, 12000);
       size();
-      player.update(t, 0); cam3.atualizar(st, 0, amb.colisao, amb.limites);
+      player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
       renderer.compile(scene, camera);   // compila os shaders atrás do véu
       renderer.render(scene, camera);
       iniciar();
