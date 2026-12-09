@@ -86,7 +86,8 @@
   });
   input.addEventListener('keydown', function(e){
     if (!movel || e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
-    e.preventDefault(); form.requestSubmit();
+    e.preventDefault();
+    if (form.requestSubmit) form.requestSubmit(); else concluir(true);
   });
   form.addEventListener('submit', function(e){ e.preventDefault(); concluir(true); });
   fechar.addEventListener('click', function(){ concluir(false); });

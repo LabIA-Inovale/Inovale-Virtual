@@ -22,7 +22,7 @@
     var fig = new THREE.Group(); root.add(fig);
     var torso = new THREE.Mesh(lathe(BODIES.jujuba.pts, 72), jelly({ top: 0.7, bot: 0.05 }));
     torso.scale.z = 0.85; fig.add(torso); outline(torso, 0.035);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 48), jelly({ top: 0.12, bot: -0.48, arc: 1, eyes: true }));
+    var head = new THREE.Mesh(o.cabecaGeo || new THREE.SphereGeometry(0.5, 64, 48), jelly({ top: 0.12, bot: -0.48, arc: 1, eyes: true }));
     fig.add(head); outline(head, 0.035);
     var ARM_PTS = [[0,-0.86],[0.11,-0.845],[0.175,-0.8],[0.2,-0.72],[0.198,-0.56],[0.182,-0.4],[0.162,-0.24],[0.14,-0.12],[0.11,-0.045],[0.065,-0.01],[0,0]];
     function armGeoFor(kind){
@@ -52,11 +52,15 @@
     var armL = arm(-1), armR = arm(1);
     /* sombra no chão: fica no root (não pula junto com o boneco) */
     if (o.sombra) {
-      var sc = document.createElement('canvas'); sc.width = sc.height = 128;
-      var sx = sc.getContext('2d'), gr = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gr.addColorStop(0, 'rgba(20,30,45,.45)'); gr.addColorStop(1, 'rgba(20,30,45,0)');
-      sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
-      var shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+      var mapaSombra = o.sombraMapa;
+      if (!mapaSombra) {
+        var sc = document.createElement('canvas'); sc.width = sc.height = 128;
+        var sx = sc.getContext('2d'), gr = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(20,30,45,.45)'); gr.addColorStop(1, 'rgba(20,30,45,0)');
+        sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
+        mapaSombra = new THREE.CanvasTexture(sc);
+      }
+      var shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.2), new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.005; shadow.renderOrder = -1; root.add(shadow);
     }
 
@@ -425,8 +429,8 @@
       raioTronco: function(){ return B.pts.reduce(function(m, q){ return Math.max(m, q[0]); }, 0); },
       cfg: function(){ return cfg; },
       dispose: function(){
-        root.traverse(function(n){ if (n.isMesh) { n.material.dispose(); if (n.material.map) n.material.map.dispose(); } });
-        var geos = new Set(); root.traverse(function(n){ if (n.isMesh) geos.add(n.geometry); }); geos.forEach(function(g){ g.dispose(); });
+        root.traverse(function(n){ if (n.isMesh) { n.material.dispose(); if (n.material.map && n.material.map !== o.sombraMapa) n.material.map.dispose(); } });
+        var geos = new Set(); root.traverse(function(n){ if (n.isMesh && n.geometry !== o.cabecaGeo) geos.add(n.geometry); }); geos.forEach(function(g){ g.dispose(); });
       }
     };
   };

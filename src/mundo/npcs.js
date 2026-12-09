@@ -402,8 +402,9 @@
   O.criarNPCs = function(defs, colisao, alturaPiso){
     var FAIXA_PISO = 0.75;
     var grupo = new THREE.Group(), lista = [], filtroRotulos = null;
+    var sombra = O.formas.sombra(), cabecaGeo = new THREE.SphereGeometry(0.5, 64, 48), nivelVisual = 0;
     (defs || []).forEach(function(d, i){
-      var b = O.criarBoneco({ sombra: true, passo: 0.95 * ESCALA });
+      var b = O.criarBoneco({ sombra: true, sombraMapa: sombra, cabecaGeo: cabecaGeo, passo: 0.95 * ESCALA });
       b.set({ shape: d.shape || 'circulo', color: d.cor || 'agua', eyes: d.olhos || 'feliz', body: d.corpo || 'jujuba',
         arms: d.bracos || 'normal', blink: true, acc: d.acessorio || 'nenhum', accColor: d.corAcessorio || 'sol' }, true);
       var esc = ESCALA * (d.escala || 1), rot = d.rot || 0, fr = V3(Math.sin(rot), 0, Math.cos(rot));
@@ -430,9 +431,10 @@
       var tk = d.teclado || [px + fr.x * 0.46, pz + fr.z * 0.46];
       n.teclado = V3(tk[0], (d.y || 0) + (d.alturaMesa || 0.76), tk[1]);
       if (d.olhar) n.olhar = V3(d.olhar[0], d.olhar[1], d.olhar[2]);
-      if (d.tatuagem) d.extras = (d.extras || []).concat(['tatuagem']);
+      var extras = d.extras || [];
+      if (d.tatuagem && extras.indexOf('tatuagem') < 0) extras = extras.concat('tatuagem');
       var acc0 = b.head.children.filter(function(c){ return c.isGroup; })[0], cabelo = null;   // acessório do kit preso à cabeça
-      (d.extras || []).forEach(function(e){
+      extras.forEach(function(e){
         var nome = typeof e === 'string' ? e : e.tipo, f = EXTRAS[nome]; if (!f) return;
         var r = f(b, typeof e === 'string' ? {} : nome === 'cabelo' ? Object.assign({ acessorio: d.acessorio }, e) : e);
         if (nome === 'cabelo') cabelo = r;
@@ -540,6 +542,7 @@
     var tP = V3();
     return {
       grupo: grupo,
+      detalhe: function(nivel){ nivelVisual = nivel; },
       /* rótulos dos nomes: null = automático (perto da câmera); [] = nenhum; ['Karen', ...] = só esses */
       rotulos: function(f){ filtroRotulos = f == null ? null : f; },
       /* reação de uma pessoa (pelo nome do cadastro): 'interacao' (conversa, laser no VR) ou 'esbarrao' */
@@ -567,6 +570,13 @@
             n.rumo += angDif(n.rumo, alvo) * Math.min(1, dt * 6); b.root.rotation.y = n.rumo;
           }
           b.andar(dt ? andou / dt : 0, 0);
+          /* A rota, reação e colisão continuam por quadro. Em pessoas distantes, escalona
+             só pose, olhar, piscar e outros movimentos secundários. */
+          var dist = cam ? cam.distanceTo(b.root.position) : 0;
+          var intervalo = nivelVisual && !n.reacao && dist > (nivelVisual === 2 ? 7 : 11) ? (nivelVisual === 2 ? 0.066 : 0.034) : 0;
+          n.dtVisual = (n.dtVisual || 0) + dt;
+          if (intervalo && n.dtVisual < intervalo && Math.floor((t + n.fase) / intervalo) === Math.floor((t - dt + n.fase) / intervalo)) return;
+          var dtPose = Math.min(n.dtVisual, 0.09); n.dtVisual = 0;
           /* cuidar das plantas nas paradas: olha para a planta e mexe nas folhas */
           var planta = null;
           if (pausa && d.cuida) { var pk = (tc - pausa.t0) / (pausa.t1 - pausa.t0); planta = tP.set(b.root.position.x + Math.sin(n.rumo) * 0.62, (d.y || 0) + 0.78, b.root.position.z + Math.cos(n.rumo) * 0.62); if (pk > 0.12 && pk < 0.9) b.olharPara(planta); else b.soltarOlhar(); }
@@ -574,7 +584,7 @@
           else if (d.cuida) b.soltarOlhar();
           /* reação: olha para o Benben enquanto dura (por cima do olhar de sempre) */
           if (n.reacao && jog) { var olharAte = n.reacao.tipo === 'interacao' ? 0.95 : 0.8; if ((t - n.reacao.t0) / n.reacao.dur < olharAte) b.olharPara(tR.set(jog.x, jog.y + 1.0, jog.z)); else if (!n.olhar && !d.cuida) b.soltarOlhar(); }
-          b.update(tt, dt);
+          b.update(tt, dtPose);
           if (n.mira || d.robusto) { b.armL.scale.set(1, 1, 1); b.armR.scale.set(1, 1, 1); }
           if (d.sentada) b.fig.rotation.x = 0.04;   // trabalhando: levemente para a frente, as costas longe do encosto
           if (n.apoiado) {
@@ -598,14 +608,17 @@
             for (var ti = 0; ti < 2; ti++) { var sv = Math.sin(tt * 9 + (ti ? 2.1 : 0)); if (n.teclas[ti] > 0 && sv <= 0 && Math.random() < 0.85) O.somMundo.npc('tecla', { x: n.teclado.x, y: n.teclado.y, z: n.teclado.z }, n.piso, { id: d.nome }); n.teclas[ti] = sv; }
           }
           if (cam) {
-            var dist = cam.distanceTo(b.root.position), mostra = filtroRotulos == null ? dist < 10 : filtroRotulos.indexOf(d.nome) >= 0 && dist < 16;
+            var mostra = filtroRotulos == null ? dist < 10 : filtroRotulos.indexOf(d.nome) >= 0 && dist < 16;
             n.etiqueta.sprite.material.opacity = filtroRotulos == null ? Math.max(0, Math.min(1, (10 - dist) / 2)) : Math.max(0, Math.min(1, (16 - dist) / 2));
             n.etiqueta.sprite.visible = mostra;
           }
           if (d.acena && Math.sin(t * 0.42 + n.fase) > 0.985) b.wave(1000);
         });
       },
-      dispose: function(){ lista.forEach(function(n){ n.etiqueta.textura.dispose(); n.etiqueta.material.dispose(); n.boneco.dispose(); }); }
+      dispose: function(){
+        lista.forEach(function(n){ n.etiqueta.textura.dispose(); n.etiqueta.material.dispose(); n.boneco.dispose(); });
+        sombra.dispose(); cabecaGeo.dispose();
+      }
     };
   };
 })(window.Orvalho);

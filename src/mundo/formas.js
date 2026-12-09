@@ -22,6 +22,7 @@
         pos.setXYZ(n, inner[0] + dx * r, inner[1] + dy * r, inner[2] + dz * r); nor.setXYZ(n, dx, dy, dz);
       } else pos.setXYZ(n, v[0], v[1], v[2]);
     }
+    g.userData.gradeLOD = [N, N, 6];
     g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }

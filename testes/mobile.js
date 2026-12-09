@@ -567,12 +567,10 @@ async function colocar(page, x, z, ax, az, y){
         const r = await p.evaluate(() => new Promise(res => { const d = Orvalho.jogo._debug(), f0 = d.info.render.frame, t0 = performance.now(); setTimeout(() => { const f = d.info.render.frame - f0, s = (performance.now() - t0) / 1000; res({ fps: f / s, calls: d.info.render.calls, tri: d.info.render.triangles, geo: d.info.memory.geometries, tex: d.info.memory.textures, dpr: Orvalho.jogo.resolucao(), px: d.renderer.domElement.width + '×' + d.renderer.domElement.height }); }, 3000); }));
         nota(`${amb}: ${r.fps.toFixed(0)} quadros/s · ${r.calls} chamadas de desenho · ${(r.tri / 1000).toFixed(0)} mil triângulos · ${r.geo} geometrias, ${r.tex} texturas · ${r.px} px (dpr ${r.dpr})`);
       }
-      /* carga pesada (CPU 20× mais lenta): o ajuste adaptativo tem de baixar a resolução, sem tirar nada da cena */
-      /* "a cena continua igual": conta os objetos visíveis da cena (malhas, sprites, linhas) e a memória do renderizador, e
-         não as chamadas de desenho. As chamadas dependem do que cai dentro do quadro, e no Hall as bolhas sobem de posições
-         sorteadas (Math.random) e entram e saem dele: variam de 505 a 508 entre execuções, mesmo sem carga (07/12/2026) */
+      /* Com carga pesada, o ajuste pode usar LOD, limitar quadros ou reduzir a densidade.
+         As variantes adicionam geometrias e o descarte temporário não remove objetos da cena. */
       const cena = () => p.evaluate(() => { const d = Orvalho.jogo._debug(); let obj = 0;
-        const visto = o => { if (!o.visible) return; if (o.isMesh || o.isSprite || o.isLine || o.isPoints) obj++; o.children.forEach(visto); };
+        const visto = o => { if (!o.visible && !o.userData.ocultoRender) return; if (o.isMesh || o.isSprite || o.isLine || o.isPoints) obj++; o.children.forEach(visto); };
         visto(d.amb.grupo); visto(d.player.root);
         return { dpr: Orvalho.jogo.resolucao(), obj, geo: d.info.memory.geometries, tex: d.info.memory.textures, calls: d.info.render.calls, e: Orvalho.desempenho.estado() }; });
       const antesCarga = await cena();
@@ -580,11 +578,10 @@ async function colocar(page, x, z, ax, az, y){
       await espera(14000);
       const sob = await cena();
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-      nota('ajustes de resolução sob carga: ' + sob.e.historico.map(h => `${h.de}→${h.para} (${h.fps} q/s)`).join(', '));
-      /* O limitador de CPU pode continuar sendo o gargalo após a redução experimental. */
-      const tentouReduzir = sob.e.historico.some(h => h.para < h.de && h.motivo === 'pressão sustentada');
-      ok(tentouReduzir && sob.e.dpr >= 0.85 && sob.obj === antesCarga.obj && sob.geo === antesCarga.geo && sob.tex === antesCarga.tex,
-        `sob carga, o ajuste experimenta menor densidade (${antesCarga.dpr} → ${sob.e.dpr}) e preserva a cena (${antesCarga.obj} → ${sob.obj} objetos visíveis, ${antesCarga.geo} → ${sob.geo} geometrias, ${antesCarga.tex} → ${sob.tex} texturas; ${antesCarga.calls} → ${sob.calls} chamadas de desenho, informativo)`);
+      nota('ajustes do renderer sob carga: ' + sob.e.historico.map(h => `${h.motivo} (${h.fps} q/s)`).join(', '));
+      const adaptou = sob.e.historico.some(h => h.para < h.de || h.paraNivel > h.deNivel || h.paraMeta === 30);
+      ok(adaptou && sob.e.dpr >= 0.85 && sob.obj === antesCarga.obj && sob.tex === antesCarga.tex,
+        `sob carga, o perfil adapta os quadros e preserva a cena (${antesCarga.obj} → ${sob.obj} objetos, ${antesCarga.tex} → ${sob.tex} texturas)`);
       await c.close();
     }
 

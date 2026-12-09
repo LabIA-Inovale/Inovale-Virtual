@@ -19,9 +19,9 @@
     panel(5, 3.4, -4, 5, 5, 5); panel(1.3, 1.3, 4.7, 5.6, -3.2, 12); panel(7, 4, 0, 9, 0.5, 1.8);
     panel(1.4, 6, 6.5, 0.5, 2.5, 2.2); panel(6, 1.4, 0, 4.5, -6.5, 3);
     var pm = new THREE.PMREMGenerator(renderer);
-    var tex = pm.fromScene(env, 0.02).texture;
+    var alvo = pm.fromScene(env, 0.02);
     pm.dispose();
     env.traverse(function(m){ if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
-    return tex;
+    return o.alvo ? alvo : alvo.texture;
   };
 })(window.Orvalho);

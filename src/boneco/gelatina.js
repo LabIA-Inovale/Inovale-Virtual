@@ -100,6 +100,7 @@
       sh.vertexShader = 'uniform float uOut;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uOut;');
     };
     var shell = mesh.isInstancedMesh ? new THREE.InstancedMesh(mesh.geometry, om, mesh.count) : new THREE.Mesh(mesh.geometry, om);
+    shell.matrixAutoUpdate = false;   // a casca usa a transformação da malha pai
     if (mesh.isInstancedMesh) shell.instanceMatrix = mesh.instanceMatrix; // mesma matriz: o contorno anda junto
     mesh.add(shell);
     return om;

@@ -190,6 +190,7 @@
         <button type="button" class="som-link" data-som-creditos><svg class="i" aria-hidden="true"><use href="#i-nota"/></svg><span>Créditos musicais</span></button>
       </div>
       <p class="vr-msg" id="vr-msg" role="status" hidden></p>
+      <p class="vr-msg" id="jogo-erro-3d" role="alert" hidden>O navegador não conseguiu abrir o 3D. Verifique se o WebGL e a aceleração gráfica estão disponíveis ou abra o Orvalho em outro navegador.</p>
       <ul class="facts so-vr">
         <li><b>VR</b> stick esquerdo anda · direito gira</li>
         <li>gatilho seleciona com o laser</li>
@@ -295,6 +296,12 @@
       <button type="button" class="btn sm ghost" id="som-proxima"><span>Próxima faixa</span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button type="button" class="som-link" data-som-creditos><span>Créditos musicais</span></button>
     </div>
+    <details class="diag-grafico" id="diag-grafico">
+      <summary>Diagnóstico gráfico</summary>
+      <pre id="diag-valores"></pre>
+      <button type="button" class="btn sm ghost" id="diag-copiar">Copiar diagnóstico</button>
+      <small id="diag-retorno" role="status"></small>
+    </details>
   </div>
   <!-- modo foto (src/foto/modo-foto.js): visor 9:16 com a moldura da campanha, controles e prévia -->
   <div class="modo-foto" id="foto" hidden role="dialog" aria-label="Modo foto: selfie com o Benben">
@@ -431,6 +438,12 @@
   <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1C13 1 2 13 2 19.5A11 11 0 0 0 24 19.5C24 13 13 1 13 1z" fill="url(#dg)" stroke="#fff" stroke-width="1.2"/><ellipse cx="9" cy="15" rx="3" ry="5" fill="#fff" opacity=".8" transform="rotate(20 9 15)"/></svg>
   <p>Entrando no Orvalho…</p>
 </div>
+<div class="jogo-contexto" id="jogo-contexto-perdido" hidden>
+  <div class="glass">
+    <p role="alert">O 3D foi interrompido. O Orvalho retoma a cena quando o navegador recuperar a renderização.</p>
+    <button type="button" class="btn sm leaf" id="jogo-contexto-inicio">Voltar ao início</button>
+  </div>
+</div>
 
 
 <!-- gradiente da gota (logo), usado no HUD e no véu -->
@@ -462,6 +475,7 @@
 <script src="src/mundo/moveis.js"></script>
 <script src="src/mundo/cabelos.js"></script>
 <script src="src/mundo/npcs.js"></script>
+<script src="src/mundo/detalhes.js"></script>
 <script src="src/mundo/sala.js"></script>
 <script src="src/mundo/camera.js"></script>
 <script src="src/mundo/interacao.js"></script>
@@ -482,6 +496,7 @@
 <script src="src/dados/visita-guiada.js"></script>
 <script src="src/mobile/toque.js"></script>
 <script src="src/mobile/desempenho.js"></script>
+<script src="src/mobile/diagnostico.js"></script>
 <script src="src/mobile/instalacao.js"></script>
 <script src="src/app.js"></script>
 <script src="src/visita/visita.js"></script>

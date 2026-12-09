@@ -23,6 +23,7 @@
     for (var j = 0; j <= NV; j++) for (var i = 0; i <= NU; i++) { var p = f(i / NU, j / NV); pos.push(p[0], p[1], p[2]); }
     for (j = 0; j < NV; j++) for (i = 0; i < NU; i++) { var a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    g.userData.gradeLOD = [NU, NV, 1];
     return g;
   }
   function paraFora(g, cx, cy, cz){

@@ -14,6 +14,7 @@
   var canvas = document.getElementById('jogo-canvas');
   var dica = document.getElementById('hud-dica'), hudSala = document.getElementById('hud-sala');
   var renderer = null, scene, camera, cam3, amb, player, inter, clock;
+  var reflexos = null, contextoPerdido = false, retomarContexto = false;
   var limiteBuffer = 4096, maxAnisotropia = 1, texturasCenario = [], texturasBenben = [];
   var running = false, ativo = false, t = 0;
   /* modo VR (src/xr/, porte do Orvalho-VR de Kalil Massignani da Rosa): ligado, a cabeça rastreada move o jogador, a câmera em
@@ -47,8 +48,10 @@
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
     renderer.xr.enabled = true;                   // só age com uma sessão WebXR ativa (src/xr/sessao.js); fora dela nada muda
     scene = new THREE.Scene();
+    scene.matrixAutoUpdate = false;   // raiz fixa; não força matrizes dos lotes estáticos
     camera = new THREE.PerspectiveCamera(55, 1, NEAR, 240);
-    scene.environment = O.estudio(renderer, { quente: true });
+    try { prepararReflexos(); }
+    catch (e) { renderer.dispose(); renderer = null; console.error('[Orvalho] Não foi possível preparar o 3D', e); return false; }
     var key = new THREE.DirectionalLight(0xffffff, 0.35); key.position.set(-2, 3.5, 4); scene.add(key);
     if (O.feedback) O.feedback.preparar(scene);   // brilhos e ondulações das reações (src/mundo/feedback.js)
     clock = new THREE.Clock();
@@ -61,7 +64,31 @@
     cam3.seguir(player.root, ALTURA, player.raioTronco() * ESCALA);
     if (window.ResizeObserver) new ResizeObserver(size).observe(canvas);
     ligarControles();
+    canvas.addEventListener('webglcontextlost', perderContexto);
+    canvas.addEventListener('webglcontextrestored', restaurarContexto);
     return true;
+  }
+  function prepararReflexos(){
+    if (reflexos) reflexos.dispose();
+    reflexos = O.estudio(renderer, { quente: true, alvo: true });
+    scene.environment = reflexos.texture;
+  }
+  function perderContexto(e){
+    e.preventDefault();
+    contextoPerdido = true; retomarContexto = ativo && !!running;
+    if (ativo) document.getElementById('jogo-contexto-perdido').hidden = false;
+    if (renderer.xr.getSession()) renderer.xr.getSession().end().catch(function(){});
+    soltarEntrada(); running = false; renderer.setAnimationLoop(null);
+    O.desempenho.interromper();
+  }
+  function restaurarContexto(){
+    try {
+      prepararReflexos();
+      contextoPerdido = false; size();
+      document.getElementById('jogo-contexto-perdido').hidden = true;
+      if (ativo && retomarContexto && !document.hidden) iniciar();
+      else if (ativo && retomarContexto) running = 'oculto';
+    } catch (e) { console.error('[Orvalho] Falha ao restaurar o 3D', e); }
   }
   function carregarAmbiente(id){
     if (amb && amb.def.id === id) return;
@@ -199,11 +226,21 @@
     player.apertar((RAIO + BRACO - folga) / BRACO);
     if (sp > 0.05) mexeu = true;
   }
-  function loop(){
+  var proximoDesenho = 0, cpuAnterior = 0;
+  function loop(agora){
     if (!running) return;
+    var limite = !vr && !renderer.xr.isPresenting && O.desempenho.meta();
+    if (limite) {
+      var passoFrame = 1000 / limite;
+      if (proximoDesenho && agora + 1 < proximoDesenho) return;
+      if (!proximoDesenho || agora > proximoDesenho + passoFrame) proximoDesenho = agora;
+      proximoDesenho += passoFrame;
+    } else proximoDesenho = 0;
     if (tamanhoPendente && (!O.perfilUI || !O.perfilUI.aberto())) size();
     var intervalo = clock.getDelta(), dt = Math.min(intervalo, 0.05);
-    if (amostrarDesempenho()) O.desempenho.amostrar(intervalo * 1000);
+    var medir = amostrarDesempenho(), diag = O.diagnostico && O.diagnostico.ativo();
+    var inicioCPU = medir || diag ? performance.now() : 0;
+    if (medir) O.desempenho.amostrar(intervalo * 1000, cpuAnterior);
     else O.desempenho.interromper();
     if (foto && foto.suspenso && foto.suspenso()) {
       if (fotoPrecisaDesenhar) {
@@ -236,11 +273,18 @@
     /* a câmera sobe só metade do pulo (e com a suavização dela): acompanha sem solavanco. Em VR quem posiciona a câmera é a
        sessão (rig): o ambiente recebe a posição da cabeça no mundo. */
     if (vr) { vr.olho(vrOlho); amb.atualizar(t, vrOlho, st, null, dt); if (vr.antesDeDesenhar) vr.antesDeDesenhar(dt); }
-    else amb.atualizar(t, camera.position, st, posicionarCamera, dt);
+    else {
+      amb.atualizar(t, camera.position, st, posicionarCamera, dt);
+      amb.detalhes(camera, O.desempenho.nivel());
+    }
     renderer.render(scene, camera); fotoPrecisaDesenhar = false;
     if (vr && vr.depoisDeDesenhar) vr.depoisDeDesenhar(dt);
     somQuadro(dt);
     if (mexeu && t - salvoEm > 1.5) salvar();
+    if (inicioCPU) {
+      cpuAnterior = performance.now() - inicioCPU;
+      if (diag) O.diagnostico.quadro(intervalo * 1000, cpuAnterior);
+    }
   }
   function amostrarDesempenho(){
     return !!(ativo && running && !vr && !renderer.xr.isPresenting && !document.hidden && veu.hidden && !travado &&
@@ -286,7 +330,7 @@
 
   /* um laço só, por setAnimationLoop: fora do VR é o mesmo requestAnimationFrame da janela; numa sessão WebXR o three passa a
      usar o da sessão (o da janela não serve ao headset). Nunca há dois laços desenhando ao mesmo tempo. */
-  function iniciar(){ if (running) return; running = true; clock.getDelta(); renderer.setAnimationLoop(loop); }
+  function iniciar(){ if (running || contextoPerdido) return; running = true; proximoDesenho = cpuAnterior = 0; clock.getDelta(); renderer.setAnimationLoop(loop); }
   function parar(){
     soltarEntrada();
     if (vr) return;   // em VR o desenho nunca para (imagem congelada no headset enjoa); quem trava o controle é o próprio fluxo
@@ -495,7 +539,7 @@
 
   O.jogo = {
     entrar: function(o){
-      if (!renderer && !init()) { alert('Seu navegador não conseguiu abrir o 3D (WebGL).'); return; }
+      if ((!renderer && !init()) || contextoPerdido) return false;
       var salvo = o.continuar ? lerSalvo() : null;
       visita = o.visita || null;   // visita guiada: já começa no 1º ponto do roteiro, sem o Benben à vista
       carregarAmbiente(salvo ? salvo.amb : (o.ambiente || O.ambientes.inicial || 'lab-ia'));
@@ -513,6 +557,7 @@
       iniciar();
       canvas.focus();
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ if (o.aoPronto) o.aoPronto(); setTimeout(function(){ player.wave(1400); }, 500); }); });
+      return true;
     },
     sair: function(){ if (!ativo) return; if (sentado) levantar(); salvar(); parar(); ativo = false; if (inter) inter.fechar(); document.getElementById('aviso').hidden = true; },
     pausar: function(){ if (inter) inter.fechar(); parar(); },
@@ -583,7 +628,10 @@
       },
       ativa: function(){ return !!foto; },
       redesenhar: function(){ fotoPrecisaDesenhar = true; },
-      filtrar: filtrarDetalhes,
+      filtrar: function(captura){
+        if (captura) amb.detalhes(camera, 0);
+        filtrarDetalhes(captura);
+      },
       /* cenário da selfie: leva o Benben a um ponto (no mesmo ambiente na hora; em outro, pela troca de ambiente com véu).
          O ponto vira o lugar da exploração ao sair do modo foto (é para lá que a pessoa foi). */
       levar: function(id, ponto, aoChegar){
@@ -661,6 +709,7 @@
         if (inter) inter.fechar();
         soltarPulo(); soltarEntrada(); st.vx = st.vz = 0; travado = false;
         vr = h; player.root.visible = false;
+        amb.detalhes(camera, 0);
         filtrarDetalhes();
         camera.near = NEAR_VR; camera.updateProjectionMatrix();   // as mãos chegam perto dos olhos
         document.getElementById('aviso').hidden = true;

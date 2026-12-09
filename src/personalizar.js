@@ -26,7 +26,9 @@
     try { r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); }
     catch (e) { console.warn('[Orvalho] personalizar sem 3D:', e); return false; }
     r.outputEncoding = THREE.sRGBEncoding; r.setClearColor(0x000000, 0);
-    cena = new THREE.Scene(); cena.environment = O.estudio(r);
+    cena = new THREE.Scene();
+    try { cena.environment = O.estudio(r); }
+    catch (e) { r.dispose(); r = null; return false; }
     var luz = new THREE.DirectionalLight(0xffffff, 0.5); luz.position.set(-2, 3.5, 4); cena.add(luz);
     cam = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
     camMini = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
@@ -52,7 +54,7 @@
     r.render(cena, cam);
     raf = requestAnimationFrame(laco);
   }
-  function girar(v){ giroV = Math.max(-Math.PI, Math.min(Math.PI, v)); benben.spinTo(giroV); giro.value = Math.round(giroV * 180 / Math.PI); }
+  function girar(v){ giroV = Math.max(-Math.PI, Math.min(Math.PI, v)); if (benben) benben.spinTo(giroV); giro.value = Math.round(giroV * 180 / Math.PI); }
 
   /* miniaturas: a cabeça de frente, com só aquele acessório */
   function miniaturas(){
@@ -113,8 +115,8 @@
     if (rascunho.oculos !== 'nenhum') partes.push(A.nome('oculos', rascunho.oculos) + ' · ' + A.nome('cor', rascunho.corOculos));
     resumo.textContent = partes.length ? partes.join(' + ') : 'Benben original, sem acessórios';
   }
-  function escolher(id){ rascunho[chave()] = id; A.vestir(benben, rascunho); marcar(); som('selecao'); if (id !== 'nenhum') benben.wave && Math.random() < 0.35 && benben.wave(900); }
-  function colorir(id){ rascunho[chaveCor()] = id; A.vestir(benben, rascunho); marcar(); agendarMiniaturas(); som('selecao'); }
+  function escolher(id){ rascunho[chave()] = id; if (benben) A.vestir(benben, rascunho); marcar(); som('selecao'); if (benben && id !== 'nenhum') benben.wave && Math.random() < 0.35 && benben.wave(900); }
+  function colorir(id){ rascunho[chaveCor()] = id; if (benben) A.vestir(benben, rascunho); marcar(); agendarMiniaturas(); som('selecao'); }
   function trocarAba(a){ if (aba === a) return; aba = a; desenharOpcoes(); }
 
   /* ---------- abrir, salvar, fechar ---------- */
@@ -123,8 +125,9 @@
     o = o || {}; aoFechar = o.aoFechar || null; antes = document.activeElement;
     rascunho = A.atual(); aba = o.aba || 'chapeu';
     raiz.hidden = false; aberto = true;
-    if (!montar()) { win.classList.add('sem-3d'); }
-    A.vestir(benben, rascunho); girar(0.35); benben.spinTo(0.35, true);
+    win.classList.toggle('sem-3d', !montar());
+    if (benben) { A.vestir(benben, rascunho); benben.spinTo(0.35, true); }
+    girar(0.35);
     medir(); desenharOpcoes();
     if (r) { relogio.getDelta(); raf = requestAnimationFrame(laco); }
     som('abrir');
@@ -154,7 +157,7 @@
   });
   $('pers-x').addEventListener('click', function(){ fechar(false); });
   $('pers-salvar').addEventListener('click', function(){ fechar(true); });
-  $('pers-remover').addEventListener('click', function(){ rascunho.chapeu = 'nenhum'; rascunho.oculos = 'nenhum'; A.vestir(benben, rascunho); marcar(); som('selecao'); });
+  $('pers-remover').addEventListener('click', function(){ rascunho.chapeu = 'nenhum'; rascunho.oculos = 'nenhum'; if (benben) A.vestir(benben, rascunho); marcar(); som('selecao'); });
   $('pers-girar-esq').addEventListener('click', function(){ girar(giroV - Math.PI / 4); });
   $('pers-girar-dir').addEventListener('click', function(){ girar(giroV + Math.PI / 4); });
   giro.addEventListener('input', function(){ girar(giro.value * Math.PI / 180); });

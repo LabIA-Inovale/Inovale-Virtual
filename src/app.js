@@ -7,6 +7,7 @@
 (function(O){
   var inicio = document.getElementById('inicio'), jogoEl = document.getElementById('jogo'), veu = document.getElementById('veu');
   var btnEntrar = document.getElementById('btn-entrar'), btnCont = document.getElementById('btn-continuar');
+  var aviso3D = document.getElementById('jogo-erro-3d'), contexto3D = document.getElementById('jogo-contexto-perdido');
   try { if (localStorage.getItem('orvalho-personagem') !== 'benben') localStorage.setItem('orvalho-personagem', 'benben'); } catch (e) {}
 
   /* ---------- Benben na moldura da tela inicial ---------- */
@@ -32,21 +33,27 @@
      o.ambiente, o.ponto e o.visita: entrada da visita guiada (sem ponto salvo). */
   function entrar(continuar, o){
     if (exigeInstalacao) return false;
+    aviso3D.hidden = true;
     veu.hidden = false; veu.classList.remove('some');
     if (avatar) avatar.stop();
     function montar(){
       inicio.hidden = true; jogoEl.hidden = false; document.body.classList.add('em-jogo');
       /* visita guiada (src/visita/visita.js): ambiente e ponto do 1º passo do roteiro e o modo já ligado */
-      O.jogo.entrar({ continuar: continuar, aoPronto: esconderVeu, ambiente: o && o.ambiente, ponto: o && o.ponto, visita: o && o.visita });
+      if (O.jogo.entrar({ continuar: continuar, aoPronto: esconderVeu, ambiente: o && o.ambiente, ponto: o && o.ponto, visita: o && o.visita })) return true;
+      voltarInicio(); aviso3D.hidden = false;
+      if (o && o.aoFalhar) o.aoFalhar();
+      return false;
     }
-    if (o && o.imediato) montar();
+    if (o && o.imediato) return montar();
     /* espera o véu cobrir a tela antes de montar a sala (a montagem trava a página por um instante) */
-    else requestAnimationFrame(function(){ requestAnimationFrame(montar); });
+    requestAnimationFrame(function(){ requestAnimationFrame(montar); });
     return true;
   }
   function esconderVeu(){ veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; }, 520); }
   function voltarInicio(){
+    if (O.foto && O.foto.ativo()) O.foto.sair();
     O.jogo.sair();
+    contexto3D.hidden = veu.hidden = true;
     jogoEl.hidden = true; inicio.hidden = false; document.body.classList.remove('em-jogo');
     if (avatar) avatar.start();
     atualizarBotoes(); btnCont.hidden ? btnEntrar.focus() : btnCont.focus();
@@ -54,6 +61,7 @@
   btnEntrar.addEventListener('click', function(){ entrar(false); });
   btnCont.addEventListener('click', function(){ entrar(true); });
   document.getElementById('hud-casa').addEventListener('click', voltarInicio);
+  document.getElementById('jogo-contexto-inicio').addEventListener('click', function(){ document.getElementById('hud-casa').click(); });
 
   atualizarBotoes();
   O.app = { entrar: entrar, voltarInicio: voltarInicio, esconderVeu: esconderVeu };
