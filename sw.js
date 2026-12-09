@@ -29,6 +29,7 @@ var ARQUIVOS = [
   /* modo VR (WebXR): só age num navegador com immersive-vr; o log vem antes do three no index.html */
   'src/xr/log.js', 'src/xr/opcoes.js', 'src/xr/rig.js', 'src/xr/desempenho.js', 'src/xr/botoes.js', 'src/xr/veu.js',
   'src/xr/locomocao.js', 'src/xr/maos.js', 'src/xr/painel.js', 'src/xr/raio.js', 'src/xr/elevador.js', 'src/xr/sessao.js',
+  'src/dados/visita-guiada.js', 'src/visita/visita.js', 'src/visita/visita-vr.js',
   /* logotipos oficiais (parede de parceiros e cards das empresas) */
   'logos/polo-inovale.webp',
   'logos/parceiros/acioc.webp',

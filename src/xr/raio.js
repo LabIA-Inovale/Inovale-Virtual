@@ -17,7 +17,7 @@
    - Sentar: véu, a cabeça vai para o assento olhando para a frente dele, a locomoção trava e, na postura "em pé", a vista
      baixa até OLHOS_SENTADO acima do assento. Na postura "sentado", só trava a posição (a vista já é a de quem está sentado).
      Levantar: B curto (ação curta, aoBCurto) ou empurrar o stick esquerdo; vai para a saída do assento, com véu.
-   API: O.xr.criarRaio(ctx) → { passo(dt, amb, st, raio), estado(), sentado(), levantar(), dispose() }
+   API: O.xr.criarRaio(ctx) → { passo(dt, amb, st, raio), estado(), sentado(), levantar(), ocultar(), dispose() }
    ctx: { rig, maos, botoes, veu, aviso, loc, cena, camera, elevador, painel, raioCorpo } */
 (function(O){
   O.xr = O.xr || {};
@@ -204,6 +204,8 @@
         return { esquerda: f('left'), direita: f('right'), sentado: sentadoEm ? (sentadoEm.id || true) : null, rotulo: rotulo.visible ? textoRotulo : '' };
       },
       sentado: function(){ return sentadoEm; },
+      /* visita guiada: o passo deixa de rodar; os lasers, o anel e o rótulo do alvo somem até ele voltar */
+      ocultar: function(){ LADOS.forEach(function(l){ var L = lasers[l]; L.laser.visible = false; L.ponto.visible = false; L.alvo = null; }); anel.visible = rotulo.visible = false; },
       levantar: function(){ var c = O.jogo.vr.contexto(); if (sentadoEm && c) levantar(c.amb, c.st); },
       dispose: function(){
         LADOS.forEach(function(l){ var L = lasers[l]; if (L.laser.parent) L.laser.parent.remove(L.laser); cena.remove(L.ponto); });

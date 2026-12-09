@@ -2,6 +2,11 @@
 
 Data: 30/10/2026.
 
+> **Visita guiada (08/12/2026):** `npm run teste:visita` cobre só o modo novo: computador, celular (Pixel 7 deitado, app
+> instalado simulado) e VR pelo IWER (Meta Quest 3). Confere menu, os 15 pontos e as trocas de pavimento, avanço e retorno (um
+> aperto = uma etapa), bloqueio da locomoção, encerrar, fim, repetir, exploração livre, menu e o ponto salvo intacto. Tudo em
+> emulação; ver `VISITA-GUIADA.md`.
+
 ## Linha de base antes das alterações
 
 Comando: `npm run teste:tudo` na configuração anterior.

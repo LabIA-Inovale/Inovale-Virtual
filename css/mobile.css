@@ -266,3 +266,25 @@ html.toque #cat-mouse{display:none}
   html.toque .home .actions .btn svg.i{width:18px; height:18px}
   html.toque .home .actions:has(#btn-continuar:not([hidden])) #btn-personalizar{width:44px; height:44px}
 }
+
+/* ---------- visita guiada no celular e no tablet (src/visita/): card compacto à esquerda e botões grandes ---------- */
+html.toque .visita{width:min(420px, 46vw)}
+html.toque .visita-card{padding:16px 18px 14px}
+html.toque .visita-acoes .btn, html.toque .visita-fim .btn{min-height:56px}
+@media (max-height:520px) and (orientation:landscape){
+  html.toque .home .actions{flex-wrap:wrap}
+  html.toque .home .actions #btn-visita{flex:1 1 auto}
+  html.toque .visita{bottom:max(10px, env(safe-area-inset-bottom,0px)); width:min(400px, 50vw)}
+  html.toque .visita-card{max-height:calc(100dvh - 78px); padding:12px 16px 12px}
+  html.toque .visita-card h2{font-size:1.15rem; margin-bottom:4px}
+  html.toque .visita-d{font-size:.86rem; line-height:1.42; margin-bottom:6px}
+  html.toque .visita-dica{margin:2px 0 8px; font-size:.78rem}
+  html.toque .visita-progresso{margin-bottom:8px}
+  html.toque .visita-fim{gap:8px}
+  html.toque .visita-fim .btn, html.toque .visita-acoes .btn{min-height:50px; font-size:.95rem; padding:10px 16px}
+  /* cabeçalho numa linha só: "Encerrar" vira um botão redondo só com o ícone (o rótulo continua no aria-label) */
+  html.toque .visita-k{padding-right:56px; white-space:nowrap; font-size:.7rem}
+  html.toque .visita-encerrar{top:8px; right:9px; width:44px; height:44px; padding:0 !important; justify-content:center}
+  html.toque .visita-encerrar span{display:none}
+  html.toque .visita-progresso{margin-right:52px}
+}

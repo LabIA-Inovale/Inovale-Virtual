@@ -104,6 +104,7 @@ npm run teste:primeiro            # matriz focada do 1º andar com Jujuba, Gota 
 npm run teste:tudo                # 3º andar e Hall com Jujuba, Gota e Esguio, mais o Lab avulso
 npm run teste:mobile              # celular e PWA: instalação, controles de toque, cache e atualização (emulação)
 npm run teste:vr                  # modo VR no emulador IWER (Quest 3): sessão, locomoção, cards, elevador, saída (GPU=1 acelera)
+npm run teste:visita              # visita guiada: computador, celular e VR emulados (roteiro, transições, salvamento)
 ```
 
 Os testes cobrem o provador e dirigem o boneco pelo teclado pela sala inteira, medem corredores, conferem colisores, assentos, transições e, no Hall, sobem/descem a escada, testam guarda-corpos e restauram a altura salva. Os relatórios ficam em `testes/relatorio-*.json`. A suíte procura o Chromium do Playwright em `~/Library/Caches/ms-playwright`; em outro lugar, use `CHROMIUM=/caminho/do/chrome`.
@@ -142,6 +143,13 @@ gh pr create --fill                         # ou abra o PR pelo site do GitHub
 ## Celular (PWA)
 
 No celular e no tablet o Orvalho precisa ser instalado como app (PWA) para jogar; no computador nada muda. Controles de toque, instalação, cache e atualização estão descritos em `docs/continuidade/MOBILE-PWA.md`.
+
+## Visita guiada
+
+Na tela inicial, **Visita guiada** (e **Visita guiada em VR**, com headset) conduz o visitante por 15 pontos do Polo, da fachada
+ao Lab IA, sem andar nem usar o elevador: olha-se ao redor (mouse, dedo ou cabeça) e avança-se com um botão ou o gatilho. Entre
+os pontos, a vista escurece e clareia, sem mover a câmera. A visita não grava nada. O roteiro fica num arquivo só,
+`src/dados/visita-guiada.js`; detalhes em `docs/continuidade/VISITA-GUIADA.md`.
 
 ## Realidade virtual (WebXR)
 
