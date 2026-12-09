@@ -610,3 +610,93 @@ body.em-vr .home-som{opacity:.75}
 .som-creditos .som-lista a{color:var(--aqua-deep); text-underline-offset:2px}
 .som-nota{font-size:.85rem}
 @media (prefers-reduced-motion:reduce){ .som-painel,.som-creditos-back{animation:none} }
+
+/* ---------- modo foto e perfil (src/foto/, src/perfil-ui.js) ---------- */
+.btn.foto{background:linear-gradient(180deg,#ffc27a 0%,#ff8a3d 48%,#e8621a 52%,#fb7f2e 100%); --e:#8a3500}
+.home-perfil{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:14px 0 0; font:600 .9rem/1.3 var(--f-body); color:var(--ink-soft)}
+.home-perfil b{color:var(--ink); font-weight:800}
+.home-perfil.novo{padding:8px 10px 8px 14px; border-radius:16px; border:2.5px dashed rgba(232,98,26,.55); background:rgba(255,244,232,.85); color:#7a3a10}
+.home-perfil.novo .som-link{color:#b8480f; font-weight:800}
+@media (max-width:760px){ .home-perfil{justify-content:center; text-align:center} }
+body.em-vr .home-perfil{display:none}
+
+/* jogo: no modo foto, o HUD e os controles de sempre somem */
+body.em-foto .hud-top, body.em-foto .hud-dica, body.em-foto .controles-toque, body.em-foto .aviso, body.em-foto .som-painel{display:none !important}
+
+.modo-foto{position:absolute; inset:0; z-index:8; touch-action:none; user-select:none; -webkit-user-select:none}
+.modo-foto[hidden]{display:none}
+.foto-palco{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:clamp(14px,3vw,40px); cursor:grab}
+.foto-palco:active{cursor:grabbing}
+.foto-quadro{position:relative; flex:none; border-radius:18px; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--edge), 0 0 0 100vmax rgba(5,32,70,.62); overflow:hidden; pointer-events:none}
+.foto-quadro canvas{position:absolute; inset:0; width:100%; height:100%}
+.foto-flash{position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none}
+.foto-flash.ativo{animation:foto-flash .55s ease-out}
+@keyframes foto-flash{0%{opacity:.95} 100%{opacity:0}}
+.foto-lado{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:14px; width:clamp(120px,15vw,190px)}
+.foto-op{display:flex; align-items:center; gap:10px; width:100%; padding:10px 14px 10px 10px; border-radius:18px; cursor:pointer; text-align:left;
+  border:3px solid var(--edge); color:var(--ink); font:800 .95rem/1.1 var(--f-display);
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.98),rgba(255,255,255,0) 55%), linear-gradient(180deg,#f6fbff,#cfe9fb);
+  box-shadow:inset 0 2px 0 #fff, 3px 3px 0 var(--edge); transition:transform .12s, box-shadow .12s}
+.foto-op:active{transform:translate(2px,2px); box-shadow:inset 0 2px 0 #fff, 1px 1px 0 var(--edge)}
+.foto-op svg.i{flex:none; width:34px; height:34px; padding:7px; border-radius:12px; background:linear-gradient(180deg,#7ae6ec,#16bcc4); stroke:#fff}
+.foto-op span{display:flex; flex-direction:column; gap:3px; min-width:0}
+.foto-op small{font:600 .74rem/1.15 var(--f-body); color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.foto-op[aria-pressed="false"]{opacity:.7}
+.foto-op[aria-pressed="false"] svg.i{background:linear-gradient(180deg,#b7c4cf,#7d8f9e)}
+.foto-disparo{width:84px; height:84px; border-radius:50%; cursor:pointer; padding:7px; border:4px solid var(--edge);
+  background:linear-gradient(180deg,#ffffff,#d6f0ff); box-shadow:inset 0 2px 0 #fff, 4px 4px 0 var(--edge); transition:transform .1s, box-shadow .1s}
+.foto-disparo span{display:block; width:100%; height:100%; border-radius:50%; border:3px solid #8a3500;
+  background:radial-gradient(120% 90% at 35% 20%,#fff2d8 0%,#ffb067 35%,#f26a21 70%,#c84e10 100%); box-shadow:inset 0 3px 6px rgba(255,255,255,.6)}
+.foto-disparo:active{transform:translate(3px,3px) scale(.96); box-shadow:inset 0 2px 0 #fff, 1px 1px 0 var(--edge)}
+.foto-zoom{width:52px; height:52px}
+.foto-zoom svg.i{width:22px; height:22px}
+.foto-zoom b{font:900 1.7rem/1 var(--f-display); color:var(--sky-deep); margin-top:-3px}
+.foto-disparo:focus-visible,.foto-op:focus-visible,.foto-nome:focus-visible{outline:3px solid #ffc27a; outline-offset:3px}
+.foto-topo{position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px; pointer-events:none;
+  padding:max(12px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) 0 max(14px, env(safe-area-inset-left,0px))}
+.foto-topo > *{pointer-events:auto}
+.foto-chip{display:inline-flex; align-items:center; gap:8px; padding:7px 14px 7px 9px; border-radius:999px; border:3px solid #8a3500; color:#fff;
+  font:900 .95rem/1 var(--f-display); background:linear-gradient(180deg,#ffb067,#f26a21); box-shadow:inset 0 2px 0 rgba(255,255,255,.55), 3px 3px 0 #8a3500}
+.foto-chip svg.i{width:20px; height:20px; stroke:#fff}
+.foto-nome{display:inline-flex; align-items:center; gap:8px; max-width:min(46vw,300px); padding:7px 12px; border-radius:999px; cursor:pointer; border:3px solid var(--edge);
+  background:linear-gradient(180deg,#fff,#d9f1ff); color:var(--ink); font:900 .95rem/1 var(--f-display); box-shadow:inset 0 2px 0 #fff, 3px 3px 0 var(--edge)}
+.foto-nome span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.foto-nome svg.i{flex:none; width:16px; height:16px; color:var(--sky-deep)}
+.foto-sair{margin-left:auto; width:46px; height:46px}
+.foto-dica{position:absolute; left:50%; bottom:max(8px, env(safe-area-inset-bottom,0px)); transform:translateX(-50%); margin:0; padding:5px 12px; border-radius:999px; pointer-events:none;
+  font:600 .78rem/1.2 var(--f-body); color:#fff; background:rgba(5,32,70,.45); white-space:nowrap}
+.foto-aviso{position:absolute; left:50%; top:74px; transform:translateX(-50%); z-index:3; margin:0; max-width:min(520px,calc(100% - 32px)); padding:10px 16px; border-radius:16px;
+  border:3px solid var(--edge); background:#fff; color:var(--ink); font:700 .9rem/1.35 var(--f-body); box-shadow:3px 3px 0 var(--edge); text-align:center}
+.foto-aviso[hidden]{display:none}
+/* retrato: visor em cima, controles numa faixa embaixo */
+.modo-foto.retrato .foto-palco{flex-wrap:wrap; align-content:center; gap:14px 10px; padding:64px 10px 40px}
+.modo-foto.retrato .foto-quadro{order:0; flex-basis:auto}
+.modo-foto.retrato .foto-palco::after{content:""; order:1; flex-basis:100%; height:0}
+.modo-foto.retrato .foto-lado{order:2; width:auto; flex-direction:row}
+.modo-foto.retrato .foto-esq{gap:8px}
+.modo-foto.retrato .foto-op{width:auto; padding:8px; flex-direction:column; gap:4px; text-align:center; font-size:.78rem}
+.modo-foto.retrato .foto-op small{display:none}
+.modo-foto.retrato .foto-dica{display:none}
+/* prévia */
+.foto-previa{position:absolute; inset:0; z-index:4; display:grid; place-items:center; padding:16px; background:radial-gradient(120% 90% at 50% 30%,rgba(120,200,255,.25),rgba(6,40,90,.72));
+  animation:prov-fade .2s ease-out; cursor:default}
+.foto-previa[hidden]{display:none}
+.foto-previa-card{display:flex; align-items:center; gap:clamp(16px,3vw,32px); max-width:min(860px,100%); max-height:calc(100dvh - 32px); padding:clamp(14px,2.4vw,26px)}
+.foto-previa-card img{flex:none; height:min(calc(100dvh - 90px), 640px); aspect-ratio:9/16; border-radius:16px; border:3px solid var(--edge); box-shadow:4px 4px 0 var(--edge); background:#cfe9fb}
+.foto-previa-txt h2{font:900 clamp(1.25rem,2.6vw,1.8rem)/1.15 var(--f-display); margin:0 0 8px; color:var(--ink)}
+.foto-previa-txt > p:not(.kicker){margin:0 0 16px; color:var(--ink-soft); font-size:.92rem}
+.foto-previa-acoes{display:flex; flex-wrap:wrap; gap:10px}
+.modo-foto.retrato .foto-previa-card{flex-direction:column; text-align:center}
+.modo-foto.retrato .foto-previa-card img{height:min(52dvh, 560px)}
+.modo-foto.retrato .foto-previa-acoes{justify-content:center}
+/* nome do visitante */
+.perfil-back{position:fixed; inset:0; z-index:65; display:grid; place-items:center; padding:20px 16px; background:radial-gradient(120% 90% at 50% 30%,rgba(120,200,255,.2),rgba(6,40,90,.5)); animation:prov-fade .2s ease-out}
+.perfil-back[hidden]{display:none}
+.perfil-card{width:min(440px,100%)}
+.perfil-campo{display:flex; align-items:center; gap:4px; padding:4px 6px 4px 14px; border-radius:16px; border:3px solid var(--edge); background:#fff; box-shadow:inset 0 2px 4px rgba(11,58,110,.12)}
+.perfil-campo span{font:900 1.3rem/1 var(--f-display); color:var(--sky-deep)}
+.perfil-campo input{flex:1; min-width:0; border:0; outline:0; background:none; padding:10px 6px; font:800 1.15rem/1.2 var(--f-display); color:var(--ink)}
+.perfil-campo:focus-within{outline:3px solid #7ae6ec; outline-offset:2px}
+.perfil-conta{display:block; text-align:right; margin:6px 2px 14px; font:600 .75rem/1 var(--f-num); color:var(--ink-soft)}
+.perfil-acoes{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+@media (prefers-reduced-motion:reduce){ .foto-flash.ativo{animation:none} .foto-previa,.perfil-back{animation:none} }

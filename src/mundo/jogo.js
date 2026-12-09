@@ -24,6 +24,7 @@
      nem autosave (o ponto da exploração livre fica intacto); fora do VR a câmera é a do roteiro (visita.camera), em 1ª pessoa.
      h = { camera(dt, camera, st), girar(dx, dy) } */
   var visita = null, FOV = 55;
+  var foto = null;   // modo foto (src/foto/modo-foto.js): câmera de selfie, Benben parado e posando
   /* y é a altura do piso atual (0 no térreo, 4,2 m no 1º andar e valores intermediários na escada). */
   var st = { x: 0, y: 0, z: 0, rumo: 0, vx: 0, vz: 0, jy: 0, vy: 0, raio: RAIO };
   /* pulo: jy = altura acima do piso (o piso continua vindo de alturaPiso), vy = velocidade vertical.
@@ -88,7 +89,7 @@
   var KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 't', ArrowDown: 't', KeyA: 'e', ArrowLeft: 'e', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'r', ShiftRight: 'r' };
   function ligarControles(){
     window.addEventListener('keydown', function(e){
-      if (!ativo || !running || vr || visita) return;   // na visita guiada, as teclas são de src/visita/visita.js
+      if (!ativo || !running || vr || visita || foto) return;   // na visita guiada e no modo foto, as teclas são deles
       if (e.target && e.target.closest && e.target.closest('.som-painel, .som-creditos')) return;   // controles de áudio: as setas são deles
       if (travado) { if (KEYMAP[e.code]) e.preventDefault(); return; }
       if (inter && inter.aberto()) { if (e.key === 'Escape') { e.preventDefault(); inter.fechar(); } return; }
@@ -114,7 +115,7 @@
     });
     function soltar(){ drag = null; canvas.classList.remove('girando'); }
     canvas.addEventListener('pointerup', soltar); canvas.addEventListener('pointercancel', soltar);
-    canvas.addEventListener('wheel', function(e){ if (!running || vr || visita) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
+    canvas.addEventListener('wheel', function(e){ if (!running || vr || visita || foto) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
     canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     document.addEventListener('visibilitychange', function(){
       if (!ativo || vr) return;   // em VR quem manda é a sessão: parar o desenho congelaria a imagem no headset
@@ -175,16 +176,18 @@
       if (Math.hypot(st.x - vrAntes.x, st.z - vrAntes.z) > 0.01) mexeu = true;
       player.root.position.set(st.x, st.y, st.z); player.root.rotation.y = st.rumo; player.andar(0, 0);
     }
-    else if (sentado || travado || visita) { player.andar(0, 0); st.vx = st.vz = 0; }
+    else if (sentado || travado || visita || foto) { player.andar(0, 0); st.vx = st.vz = 0; }
     else if (!(inter && inter.aberto())) passo(dt);
     else { player.andar(0, 0); st.vx = st.vz = 0; fisicaPulo(dt); player.root.position.y = st.y + st.jy; } // painel aberto no ar: termina a queda
     player.root.updateMatrixWorld(true);
-    var it = sentado || travado || visita ? null : inter.atualizar(t, st, { x: Math.sin(st.rumo), z: Math.cos(st.rumo) });
-    if (it) { var ao = it.alvo || [it.x, it.y, it.z]; alvoOlhar.set(ao[0], ao[1], ao[2]); player.olharPara(alvoOlhar); } else player.soltarOlhar();
+    var it = sentado || travado || visita || foto ? null : inter.atualizar(t, st, { x: Math.sin(st.rumo), z: Math.cos(st.rumo) });
+    if (it) { var ao = it.alvo || [it.x, it.y, it.z]; alvoOlhar.set(ao[0], ao[1], ao[2]); player.olharPara(alvoOlhar); } else if (!foto) player.soltarOlhar();
+    if (foto && foto.antes) foto.antes(t, dt, player, camera);   // olhar para a câmera e virar o corpo
     if (pulo.fase === 2) player.erguer(0.5, 0.5);   // bracinhos sobem no ar
     gelatinaPulo(dt);
     if (sentado) avisoLevantar();
     player.update(t, dt);
+    if (foto && foto.depois) foto.depois(t, dt, player);       // pose da selfie, por cima da animação
     /* a câmera sobe só metade do pulo (e com a suavização dela): acompanha sem solavanco. Em VR quem posiciona a câmera é a
        sessão (rig): o ambiente recebe a posição da cabeça no mundo. */
     if (vr) { vr.olho(vrOlho); amb.atualizar(t, vrOlho, st, null, dt); if (vr.antesDeDesenhar) vr.antesDeDesenhar(dt); }
@@ -198,6 +201,7 @@
   var camAlvo = { x: 0, y: 0, z: 0 };
   function posicionarCamera(dt){
     if (visita && visita.camera) { visita.camera(dt, camera, st); return; }
+    if (foto && foto.camera) { foto.camera(dt, camera, st, amb); return; }
     camAlvo.x = st.x; camAlvo.z = st.z; camAlvo.y = st.y + st.jy * 0.45;
     if (conversa) cameraConversa(dt); else cam3.atualizar(camAlvo, dt, amb.colisaoCamera);
   }
@@ -486,12 +490,12 @@
     zoomCamera: function(d){ if (running && cam3 && !visita) cam3.zoom(d); },
     /* o que o botão de interação mostra agora: null, ou { rotulo, levantar } */
     interacao: function(){
-      if (!ativo || !running || travado || visita || (inter && inter.aberto())) return null;
+      if (!ativo || !running || travado || visita || foto || (inter && inter.aberto())) return null;
       if (sentado) return { rotulo: 'Levantar', levantar: true };
       var it = inter && inter.atual(); return it ? { rotulo: it.rotulo || 'Interagir', levantar: false } : null;
     },
     /* o Benben está sob controle do jogador (sem painel, elevador ou pausa) */
-    livre: function(){ return !!(ativo && running === true && !travado && !(inter && inter.aberto())); },
+    livre: function(){ return !!(ativo && running === true && !travado && !foto && !(inter && inter.aberto())); },
     /* pixels por ponto do renderer (só o celular e o tablet ajustam; ver src/mobile/desempenho.js) */
     resolucao: function(dpr){
       if (!renderer) return null;
@@ -501,6 +505,32 @@
     /* ---------- visita guiada (src/visita/visita.js) ----------
        Liga e desliga o modo, leva o jogador de ponto em ponto (sob a cortina ou o véu do VR) e, ao fim, devolve a exploração
        livre no ponto salvo. Nada aqui grava no localStorage. */
+    /* modo foto (src/foto/): h = { antes(t, dt, player, camera), depois(t, dt, player), camera(dt, camera, st, amb) }.
+       O jogador fica parado; ao desligar, a câmera de sempre volta atrás do Benben. Nada é gravado de diferente. */
+    foto: {
+      ligar: function(h){
+        if (!ativo || vr || visita) return false;
+        if (sentado) levantar();
+        if (inter) inter.fechar();
+        soltarPulo(); soltarEntrada(); st.vx = st.vz = 0;
+        foto = h; player.root.visible = true;
+        if (inter) inter.grupo.visible = false;
+        document.getElementById('aviso').hidden = true;
+        if (!running) iniciar();
+        return true;
+      },
+      desligar: function(){
+        if (!foto) return;
+        foto = null;
+        if (inter) inter.grupo.visible = true;
+        player.soltarOlhar(); player.root.rotation.y = st.rumo;
+        camera.fov = FOV; camera.clearViewOffset(); camera.updateProjectionMatrix();
+        cam3.atualizar(st, 0, amb.colisaoCamera);
+        if (canvas) canvas.focus();
+      },
+      ativa: function(){ return !!foto; },
+      contexto: function(){ return renderer ? { renderer: renderer, scene: scene, camera: camera, player: player, st: st, amb: amb, t: t } : null; }
+    },
     visita: {
       ligar: function(h){
         if (sentado) levantar();

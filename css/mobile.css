@@ -294,3 +294,18 @@ html.toque .som-painel{top:calc(max(10px, env(safe-area-inset-top,0px)) + 52px);
 html.toque .som-faixa{padding:9px 0}
 html.toque .som-faixa input[type=range]{height:32px}
 html.toque .som-x{width:42px; height:42px}
+
+/* modo foto no celular (paisagem): visor de altura cheia, controles grandes nas laterais */
+html.toque .foto-lado{width:clamp(110px,22vw,170px); gap:10px}
+html.toque .foto-op{padding:8px 10px 8px 8px; font-size:.86rem}
+html.toque .foto-op svg.i{width:30px; height:30px; padding:6px}
+html.toque .foto-disparo{width:76px; height:76px}
+html.toque .foto-zoom{width:48px; height:48px}
+html.toque .foto-dica{display:none}
+html.toque .foto-topo{padding-top:max(8px, env(safe-area-inset-top,0px))}
+@media (max-height:480px){
+  .foto-topo .foto-chip{padding:5px 10px 5px 7px; font-size:.82rem}
+  .foto-nome{padding:5px 10px; font-size:.85rem}
+  .foto-sair{width:40px; height:40px}
+  .foto-previa-card img{height:calc(100dvh - 60px)}
+}

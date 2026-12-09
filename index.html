@@ -97,6 +97,8 @@
   <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18M15 12.5v.01"/></symbol>
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></symbol>
+  <symbol id="i-baixar-img" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
   <symbol id="i-correr" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></symbol>
   <symbol id="i-pular" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></symbol>
   <symbol id="i-girar" viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="15" rx="2"/><path d="M3 15.5a9 9 0 0 0 8 6M21 8.5a9 9 0 0 0-8-6M9 21.5l2 0 0-2M15 2.5l-2 0 0 2"/></symbol>
@@ -172,6 +174,13 @@
         <!-- modo VR (WebXR, src/xr/): só aparece se o navegador oferecer immersive-vr -->
         <button type="button" class="btn vr" id="btn-vr" hidden><svg class="i"><use href="#i-vr"/></svg><span>Entrar em VR</span></button>
         <button type="button" class="btn vr" id="btn-visita-vr"><svg class="i"><use href="#i-rota"/></svg><span>Visita guiada em VR</span></button>
+        <!-- modo foto (src/foto/): entra no jogo e abre a selfie com o Benben -->
+        <button type="button" class="btn foto" id="btn-foto"><svg class="i"><use href="#i-camera"/></svg><span>Selfie com o Benben</span></button>
+      </div>
+      <!-- perfil local (src/perfil.js): o nome que aparece na selfie -->
+      <div class="home-perfil" id="home-perfil">
+        <span id="home-perfil-txt">Como quer aparecer na sua selfie com o Benben?</span>
+        <button type="button" class="som-link" id="home-perfil-btn"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg><span>Escolher meu nome</span></button>
       </div>
       <!-- identidade sonora (src/audio/): a trilha começa no primeiro toque, se o som estiver ligado -->
       <div class="home-som" id="home-som">
@@ -219,6 +228,7 @@
       Orvalho <small id="hud-sala">Lab de IA</small>
     </div>
     <div class="hud-acts">
+      <button type="button" class="gbtn hud-foto" id="hud-foto" aria-label="Modo foto: selfie com o Benben" title="Selfie com o Benben"><svg class="i"><use href="#i-camera"/></svg></button>
       <button type="button" class="gbtn" id="hud-som" aria-label="Som e música" title="Som" aria-expanded="false" aria-controls="som-painel"><svg class="i"><use href="#i-sound"/></svg></button>
       <button type="button" class="gbtn" id="hud-vr" hidden aria-label="Entrar em VR" title="Entrar em VR"><svg class="i"><use href="#i-vr"/></svg></button>
       <button type="button" class="gbtn" id="hud-casa" aria-label="Voltar para o início" title="Início"><svg class="i"><use href="#i-house"/></svg></button>
@@ -276,6 +286,45 @@
       <button type="button" class="som-link" data-som-creditos><span>Créditos musicais</span></button>
     </div>
   </div>
+  <!-- modo foto (src/foto/modo-foto.js): visor 9:16 com a moldura da campanha, controles e prévia -->
+  <div class="modo-foto" id="foto" hidden role="dialog" aria-label="Modo foto: selfie com o Benben">
+    <div class="foto-palco" id="foto-palco">
+      <div class="foto-lado foto-esq">
+        <button type="button" class="foto-op" id="foto-pose"><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg><span>Trocar pose<small id="foto-pose-nome">Aceno</small></span></button>
+        <button type="button" class="foto-op" id="foto-enq"><svg class="i" aria-hidden="true"><use href="#i-frame"/></svg><span>Enquadrar<small id="foto-enq-nome">Retrato</small></span></button>
+        <button type="button" class="foto-op" id="foto-deco" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Moldura<small>bolhas e filete</small></span></button>
+      </div>
+      <div class="foto-quadro" id="foto-quadro"><canvas id="foto-moldura" aria-hidden="true"></canvas><div class="foto-flash" id="foto-flash"></div></div>
+      <div class="foto-lado foto-dir">
+        <button type="button" class="gbtn foto-zoom" id="foto-mais" aria-label="Aproximar" title="Aproximar (+)"><svg class="i"><use href="#i-plus"/></svg></button>
+        <button type="button" class="foto-disparo" id="foto-disparar" aria-label="Tirar foto" title="Tirar foto (espaço)"><span></span></button>
+        <button type="button" class="gbtn foto-zoom" id="foto-menos" aria-label="Afastar" title="Afastar (−)"><b aria-hidden="true">−</b></button>
+      </div>
+    </div>
+    <div class="foto-topo">
+      <span class="foto-chip"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Modo foto</span>
+      <button type="button" class="foto-nome" id="foto-nome" title="Editar o nome da selfie"><span>@Visitante</span><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+      <button type="button" class="gbtn foto-sair" id="foto-sair" aria-label="Sair do modo foto" title="Sair (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="foto-dica">Arraste para girar · role ou faça pinça para aproximar</p>
+    <p class="foto-aviso" id="foto-aviso" role="status" hidden></p>
+    <div class="foto-previa" id="foto-previa" hidden>
+      <div class="foto-previa-card acrylic aqua" role="dialog" aria-labelledby="foto-previa-t">
+        <img id="foto-img" alt="Prévia da sua selfie com o Benben">
+        <div class="foto-previa-txt">
+          <p class="kicker"><span class="dot"></span><span>Modo foto</span></p>
+          <h2 id="foto-previa-t">Sua selfie com o Benben está pronta!</h2>
+          <p>Imagem vertical 1080 × 1920, no formato dos stories.</p>
+          <div class="foto-previa-acoes">
+            <button type="button" class="btn leaf" id="foto-baixar"><svg class="i"><use href="#i-baixar-img"/></svg><span>Baixar imagem</span></button>
+            <button type="button" class="btn" id="foto-compartilhar" hidden><svg class="i"><use href="#i-compartilhar"/></svg><span>Compartilhar</span></button>
+            <button type="button" class="btn sm ghost" id="foto-outra"><svg class="i"><use href="#i-camera"/></svg><span>Tirar outra</span></button>
+            <button type="button" class="btn sm ghost" id="foto-voltar"><svg class="i"><use href="#i-chev"/></svg><span>Voltar ao Orvalho</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="painel-back" id="painel" hidden>
     <article class="painel acrylic aqua" role="dialog" aria-modal="true" aria-labelledby="painel-t">
       <button type="button" class="gbtn x" id="painel-x" aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
@@ -286,6 +335,22 @@
     </article>
   </div>
 </section>
+
+<!-- nome do visitante (src/perfil-ui.js): menu inicial e modo foto -->
+<div class="perfil-back" id="perfil" hidden>
+  <form class="perfil-card painel acrylic" id="perfil-form" role="dialog" aria-modal="true" aria-labelledby="perfil-t" autocomplete="off">
+    <button type="button" class="gbtn x" id="perfil-x" aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
+    <p class="kicker"><span class="dot"></span><span>Seu nome na selfie</span></p>
+    <h2 id="perfil-t">Como podemos te chamar?</h2>
+    <p>O nome aparece na sua selfie com o Benben. Ele fica salvo só neste aparelho e pode ser trocado quando quiser.</p>
+    <label class="perfil-campo"><span aria-hidden="true">@</span><input id="perfil-input" type="text" inputmode="text" maxlength="40" placeholder="Visitante" enterkeyhint="done" spellcheck="false" aria-describedby="perfil-conta"></label>
+    <small class="perfil-conta" id="perfil-conta">0/20</small>
+    <div class="perfil-acoes">
+      <button type="submit" class="btn leaf"><svg class="i"><use href="#i-check"/></svg><span>Salvar nome</span></button>
+      <button type="button" class="btn sm ghost" id="perfil-pular"><span>Agora não</span></button>
+    </div>
+  </form>
+</div>
 
 <!-- créditos musicais (gerados de src/audio/dados.js) -->
 <div class="som-creditos-back" id="som-creditos" hidden>
@@ -335,6 +400,7 @@
 <script src="src/audio/musica.js"></script>
 <script src="src/audio/mundo.js"></script>
 <script src="src/mundo/feedback.js"></script>
+<script src="src/perfil.js"></script>
 <script src="src/mundo/colisao.js"></script>
 <script src="src/mundo/fisica-moveis.js"></script>
 <script src="src/dados/institucional.js"></script>
@@ -366,6 +432,11 @@
 <script src="src/app.js"></script>
 <script src="src/visita/visita.js"></script>
 <script src="src/audio/interface.js"></script>
+<!-- modo foto: perfil, composição, poses e o modo (depois do app e do jogo) -->
+<script src="src/perfil-ui.js"></script>
+<script src="src/foto/composicao.js"></script>
+<script src="src/foto/poses.js"></script>
+<script src="src/foto/modo-foto.js"></script>
 <!-- modo VR (WebXR): porte do Orvalho-VR (Kalil Massignani da Rosa); só age com immersive-vr disponível. Ver docs/vr/ -->
 <script src="src/xr/opcoes.js"></script>
 <script src="src/xr/rig.js"></script>
