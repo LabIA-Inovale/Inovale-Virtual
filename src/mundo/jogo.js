@@ -524,7 +524,7 @@
         foto = null;
         if (inter) inter.grupo.visible = true;
         player.soltarOlhar(); player.root.rotation.y = st.rumo;
-        camera.fov = FOV; camera.clearViewOffset(); camera.updateProjectionMatrix();
+        camera.fov = FOV; camera.clearViewOffset(); camera.updateProjectionMatrix(); size();   // o modo foto muda o aspecto da projeção
         cam3.atualizar(st, 0, amb.colisaoCamera);
         if (canvas) canvas.focus();
       },
