@@ -1,4 +1,4 @@
-/* Service worker do Orvalho (escopo: a pasta do site, /Orvalho/ no GitHub Pages).
+/* Service worker do Inovale Virtual (escopo: a raiz de https://virtual.poloinovale.com.br/; funciona em qualquer pasta).
    - Cada versão publicada tem o seu cache (orvalho-app-<versão>) com TODOS os arquivos do jogo, baixados juntos na
      instalação do service worker. Se um falhar, a versão nova não instala e a anterior continua: nunca há mistura.
    - O jogo é servido só do cache da versão ativa (funciona offline). Arquivos fora da lista vão direto para a rede e não
@@ -19,7 +19,7 @@ var ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
   'css/orvalho.css', 'css/mobile.css',
   'vendor/three-r149.min.js',
-  'src/plataforma.js', 'src/orvalho.js',
+  'src/migracao.js', 'src/plataforma.js', 'src/orvalho.js',
   'src/boneco/paleta.js', 'src/boneco/gelatina.js', 'src/boneco/estudio.js', 'src/boneco/boneco.js', 'src/boneco/benben.js', 'src/boneco/vitrine.js',
   'src/dados/institucional.js',
   /* identidade sonora: só o código (poucos KB); os arquivos de áudio NÃO entram aqui (ver o cabeçalho) */

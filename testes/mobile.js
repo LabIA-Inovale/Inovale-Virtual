@@ -1,6 +1,6 @@
 /* Suporte mobile e PWA. Uso: npm run teste:mobile
    Emulação de navegador (Chromium do Playwright com perfis de aparelho), não um Android real: o relatório diz isso.
-   O site é montado como no workflow de publicação (só os arquivos que o GitHub Pages recebe) e servido em /Orvalho/.
+   O site é montado como no workflow de publicação (só os arquivos que o GitHub Pages recebe) e servido em /Inovale-Virtual/.
    - "modo instalado" é simulado trocando o resultado de matchMedia('(display-mode: standalone)') antes da página carregar
      (o Chromium headless não abre a janela de app); a lógica do jogo continua lendo o display-mode como no aparelho.
    - beforeinstallprompt e appinstalled são eventos sintéticos (o prompt nativo não existe em headless).
@@ -36,7 +36,7 @@ function servidor(){
   return new Promise(resolve => {
     const srv = http.createServer((req, rsp) => {
       let u = decodeURIComponent(req.url.split('?')[0]);
-      if (!u.startsWith('/Orvalho/')) { respostas404.push(u); rsp.writeHead(404); return rsp.end(); }
+      if (!u.startsWith('/Inovale-Virtual/')) { respostas404.push(u); rsp.writeHead(404); return rsp.end(); }
       u = u.slice('/Orvalho'.length); if (u === '/') u = '/index.html';
       const f = path.join(SITE, u);
       if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { respostas404.push(req.url); rsp.writeHead(404); return rsp.end(); }
@@ -124,7 +124,7 @@ async function colocar(page, x, z, ax, az, y){
 (async () => {
   const t0 = Date.now();
   SITE = montarSite('v1-teste');
-  const srv = await servidor(), URL0 = `http://127.0.0.1:${srv.address().port}/Orvalho/`;
+  const srv = await servidor(), URL0 = `http://127.0.0.1:${srv.address().port}/Inovale-Virtual/`;
   const browser = await chromium.launch({ executablePath: chromiumPath(), headless: !process.argv.includes('--janela'), args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
   require('./navegador').comNome(browser);   // o nome é obrigatório para entrar
   const SAIDA = path.join(__dirname, 'mobile'); fs.mkdirSync(SAIDA, { recursive: true });
@@ -143,7 +143,7 @@ async function colocar(page, x, z, ax, az, y){
       const man = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8'));
       ok(man.name && man.short_name === 'Orvalho' && man.display === 'standalone' && man.orientation === 'landscape', 'manifest: nome, nome curto, standalone e horizontal');
       ok(man.display_override && man.display_override[0] === 'fullscreen' && man.display === 'standalone', 'manifest: tela cheia (display_override), com standalone de reserva');
-      ok(man.start_url === './' && man.scope === './' && man.id === './', 'manifest: start_url, scope e id relativos (servem em /Orvalho/ e em qualquer pasta)');
+      ok(man.start_url === './' && man.scope === './' && man.id === './', 'manifest: start_url, scope e id relativos (servem em /Inovale-Virtual/ e em qualquer pasta)');
       ok(/^#[0-9a-f]{6}$/i.test(man.theme_color) && /^#[0-9a-f]{6}$/i.test(man.background_color), 'manifest: theme_color e background_color');
       const png = f => { const b = fs.readFileSync(path.join(RAIZ, f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
       const ic = man.icons.map(i => ({ ...i, real: png(i.src) }));
@@ -225,7 +225,7 @@ async function colocar(page, x, z, ax, az, y){
         ok(/abra pelo ícone/i.test(await p.textContent('#inst-estado')), `${nome}: depois de instalado, orienta abrir pelo ícone`);
         if (nome === 'paisagem') {
           const reg = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r && r.scope; });
-          ok(reg && reg.endsWith('/Orvalho/'), 'service worker registrado já no navegador do celular, com escopo /Orvalho/: ' + reg);
+          ok(reg && reg.endsWith('/Inovale-Virtual/'), 'service worker registrado já no navegador do celular, com escopo /Inovale-Virtual/: ' + reg);
           await p.evaluate(() => localStorage.setItem('orvalho-instalado', '1')); await p.reload(); await espera(600);
           ok(await p.evaluate(() => Orvalho.plataforma.exigeInstalacao && !Orvalho.jogo.ativo()), 'um registro no localStorage não libera o jogo (vale o modo real de execução)');
         }
@@ -586,7 +586,7 @@ async function colocar(page, x, z, ax, az, y){
     }
 
     titulo('Geral');
-    ok(!respostas404.filter(u => !/favicon/.test(u)).length, 'nenhum arquivo faltando no subdiretório /Orvalho/' + (respostas404.length ? ': ' + [...new Set(respostas404)].join(', ') : ''));
+    ok(!respostas404.filter(u => !/favicon/.test(u)).length, 'nenhum arquivo faltando no subdiretório /Inovale-Virtual/' + (respostas404.length ? ': ' + [...new Set(respostas404)].join(', ') : ''));
     ok(!erros.length, 'console sem erros' + (erros.length ? ': ' + [...new Set(erros)].slice(0, 5).join(' | ') : ''));
   } catch (e) {
     console.error(e); falhas.push('exceção: ' + e.message);

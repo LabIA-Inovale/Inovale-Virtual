@@ -10,7 +10,7 @@ O Orvalho atual é a fonte da verdade: nenhum arquivo foi trocado pela versão a
 
 ## Como entrar (Meta Quest)
 
-1. No Quest, abra o **Meta Quest Browser** em <https://millerinds.github.io/Orvalho/>.
+1. No Quest, abra o **Meta Quest Browser** em <https://virtual.poloinovale.com.br/>.
 2. Na tela inicial, toque em **Entrar em VR** (botão em destaque no headset). Também há o ícone de óculos no HUD, dentro do jogo.
 3. Aceite a permissão de realidade virtual, se o navegador pedir.
 

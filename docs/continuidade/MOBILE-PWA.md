@@ -147,7 +147,7 @@ O ajuste é só de resolução de desenho. Objetos, móveis, pessoas, luzes, fí
 
 ## Testes (`npm run teste:mobile`, ~3 min)
 
-Rodam em emulação do Chromium (Playwright) com perfis Pixel 7, Galaxy Tab S4 e iPhone 13. O site é montado como no workflow e servido em `/Orvalho/`.
+Rodam em emulação do Chromium (Playwright) com perfis Pixel 7, Galaxy Tab S4 e iPhone 13. O site é montado como no workflow e servido em `/Inovale-Virtual/`.
 
 Simulações:
 

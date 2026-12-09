@@ -172,7 +172,7 @@
       fonte: SITE + '/blog/polo-inovale-participou-da-data-world-xperience-2026-em-florianopolis' },
     orvalho: { nome: 'Inovale Virtual', categoria: 'Experiência digital', logo: polo.logo, marca: polo.marca, segmento: 'Visualização 3D interativa',
       descricao: 'Nesta visita 3D, você explora os quatro pavimentos do Centro de Inovação com o Benben. Os pontos de interação ajudam a localizar os espaços e conhecer as instituições e empresas do Polo.',
-      fonte: 'https://github.com/millerinds/Orvalho' }
+      fonte: 'https://github.com/millerinds/Inovale-Virtual' }
   };
   O.institucional = { grupos: [M, P, A],
     consulta: CONSULTA,

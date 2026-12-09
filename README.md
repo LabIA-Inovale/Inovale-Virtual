@@ -6,7 +6,7 @@ O Lab de IA fica no **3º andar** (ático), que também é explorável: corredor
 
 No **2º andar** só a recepção diante do elevador e o corredor dos banheiros são visitáveis (fachadas da SANCON, da sala 204 · Pronnus e da Safira; nenhuma sala por dentro). Veja `docs/continuidade/EXPANSAO-SEGUNDO-ANDAR.md`.
 
-**Jogar online:** <https://millerinds.github.io/Orvalho/> · **Repositório:** <https://github.com/millerinds/Orvalho>
+**Jogar online:** <https://virtual.poloinovale.com.br/> · **Repositório:** <https://github.com/millerinds/Inovale-Virtual>
 
 ## Tecnologias
 
@@ -109,11 +109,11 @@ npm run teste:visita              # visita guiada: computador, celular e VR emul
 
 Os testes cobrem o provador e dirigem o boneco pelo teclado pela sala inteira, medem corredores, conferem colisores, assentos, transições e, no Hall, sobem/descem a escada, testam guarda-corpos e restauram a altura salva. Os relatórios ficam em `testes/relatorio-*.json`. A suíte procura o Chromium do Playwright em `~/Library/Caches/ms-playwright`; em outro lugar, use `CHROMIUM=/caminho/do/chrome`.
 
-Para rodar a mesma suíte contra o site publicado: `ORVALHO_URL=https://millerinds.github.io/Orvalho/ npm run teste:tudo` (vale também para `teste:avatar`, `teste:hall` e `teste:primeiro`).
+Para rodar a mesma suíte contra o site publicado: `ORVALHO_URL=https://virtual.poloinovale.com.br/ npm run teste:tudo` (vale também para `teste:avatar`, `teste:hall` e `teste:primeiro`).
 
 ## Trabalho em equipe (Juan e Kalil)
 
-O repositório é `millerinds/Orvalho`; a branch principal é `main`. Cada mudança nasce numa branch própria e chega à `main` por pull request revisado.
+O repositório é `millerinds/Inovale-Virtual` (antes `millerinds/Orvalho`); a branch principal é `main`. Cada mudança nasce numa branch própria e chega à `main` por pull request revisado.
 
 ```sh
 git switch main && git pull                 # começa sempre da main atualizada
