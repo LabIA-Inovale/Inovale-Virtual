@@ -617,13 +617,21 @@
         if (!running) iniciar();
         return true;
       },
-      desligar: function(){
+      desligar: function(paraHall){
         if (!foto) return;
         foto = null;
         if (inter) inter.grupo.visible = true;
         player.soltarOlhar(); player.root.rotation.y = st.rumo;
         camera.fov = FOV; camera.clearViewOffset(); camera.updateProjectionMatrix(); size();   // o modo foto muda o aspecto da projeção
+        if (paraHall) {
+          var hall = O.ambientes.lista['hall-inovale'];
+          soltarEntrada();
+          if (amb.def.id !== hall.id) { irPara(hall.id, hall.entrada); return; }
+          posicionar(hall.entrada);
+          player.update(t, 0);
+        }
         cam3.atualizar(st, 0, amb.colisaoCamera);
+        if (paraHall) salvar();
         if (canvas) canvas.focus();
       },
       ativa: function(){ return !!foto; },
@@ -632,8 +640,7 @@
         if (captura) amb.detalhes(camera, 0);
         filtrarDetalhes(captura);
       },
-      /* cenário da selfie: leva o Benben a um ponto (no mesmo ambiente na hora; em outro, pela troca de ambiente com véu).
-         O ponto vira o lugar da exploração ao sair do modo foto (é para lá que a pessoa foi). */
+      /* Cenário da selfie: no mesmo ambiente na hora; em outro, pela troca de ambiente com véu. */
       levar: function(id, ponto, aoChegar){
         if (!foto || !O.ambientes.lista[id]) return false;
         /* ponto.vista + ponto.avanco: o ponto é um mirante (ex.: da visita guiada); o Benben anda até `avanco` m na direção

@@ -30,10 +30,10 @@
     campoVisao: 70,                            // graus (vertical) da câmera da visita na tela; a exploração livre segue com 55°
     transicao: { escurecer: 0.45, clarear: 0.5 },
     pontos: [
-      { id: 'area-externa', ambiente: 'hall-inovale', pavimento: 'Área externa', titulo: 'Área externa',
+      { id: 'area-externa', ambiente: 'hall-inovale', pavimento: 'Área externa', titulo: 'Área externa', externo: true,
         posicao: { x: 27.5, y: 0, z: -23.5 }, rumo: 0, inclinacao: 9,
         conteudo: { ficha: 'polo' } },
-      { id: 'entrada', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Entrada principal',
+      { id: 'entrada', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Entrada principal', externo: true,
         posicao: { x: 14.75, y: 0, z: -2.7 }, rumo: 0, inclinacao: 2,
         conteudo: { ambiente: 'hall-inovale', id: 'recepcao', item: 'Atendimento', comLocal: true } },
       { id: 'hall', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Hall e recepção',
@@ -72,7 +72,7 @@
       { id: 'lab-ia', ambiente: 'terceiro-andar', pavimento: '3º andar', titulo: 'Laboratório de Inteligência Artificial',
         posicao: { x: 26.89, y: 0, z: 1.16 }, rumo: -40, inclinacao: -6,
         conteudo: { ficha: 'lab' } },
-      { id: 'encerramento', ambiente: 'hall-inovale', pavimento: 'Área externa', titulo: 'Encerramento da visita', fim: true,
+      { id: 'encerramento', ambiente: 'hall-inovale', pavimento: 'Área externa', titulo: 'Encerramento da visita', fim: true, externo: true,
         posicao: { x: -4.0, y: 0, z: -20.0 }, rumo: 42, inclinacao: 8,
         conteudo: { texto: 'Você concluiu sua visita ao Polo Inovale.' },
         transicao: { escurecer: 0.6, clarear: 0.7 } }
