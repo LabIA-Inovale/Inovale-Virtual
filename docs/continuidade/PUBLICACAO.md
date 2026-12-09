@@ -8,7 +8,7 @@ Data: 31/10/2026.
 |---|---|
 | Repositório | <https://github.com/LabIA-Inovale/Inovale-Virtual> (público, organização `LabIA-Inovale`; até 09/12/2026 era `millerinds/Orvalho` e depois `millerinds/Inovale-Virtual`) |
 | Jogo online | <https://virtual.poloinovale.com.br/> (domínio personalizado do GitHub Pages, HTTPS obrigatório) |
-| Endereços antigos | <https://millerinds.github.io/Orvalho/> (repositório `millerinds/Orvalho`, só redirecionamento) e <https://labia-inovale.github.io/Inovale-Virtual/> (o GitHub redireciona sozinho para o domínio) |
+| Endereços antigos | <https://millerinds.github.io/Orvalho/> (repositório `millerinds/Orvalho`), <https://millerinds.github.io/Inovale-Virtual/> (site de usuário `millerinds/millerinds.github.io`), ambos só redirecionamento, e <https://labia-inovale.github.io/Inovale-Virtual/> (o GitHub redireciona sozinho, 301) |
 | Branch principal | `main` |
 | Primeiro commit público | `f19239296926ead54708add08a42414653c40af8` ("Orvalho 1.0: primeira versão pública") |
 | Publicação | GitHub Pages pelo workflow `.github/workflows/pages.yml` (fonte: GitHub Actions) |
@@ -41,15 +41,18 @@ O que foi configurado:
   - No repositório: Settings → Pages → Custom domain = `virtual.poloinovale.com.br`, com Enforce HTTPS. O certificado é emitido e renovado pelo próprio GitHub.
   - Como a publicação é por Actions, o domínio fica na configuração do Pages. Não há arquivo `CNAME` no repositório.
 - **Endereços antigos:**
-  - `labia-inovale.github.io/Inovale-Virtual/...` (e o antigo `millerinds.github.io/Inovale-Virtual/...`, pelo redirecionamento de transferência do GitHub) recebem 301 do próprio GitHub para o domínio.
-  - `millerinds.github.io/Orvalho/...` é o repositório pequeno `millerinds/Orvalho` (Pages pela branch `main`). Ele leva ao domínio mantendo caminho, busca e âncora:
-    - `index.html` e `404.html` redirecionam qualquer endereço.
-    - `sw.js` é um service worker de transição para o app instalado no endereço antigo: ativa na hora, cancela o próprio registro e leva as janelas para o endereço novo. Não apaga caches.
+  - `labia-inovale.github.io/Inovale-Virtual/...` recebe 301 do próprio GitHub para o domínio, com caminho e busca.
+  - A transferência redireciona o repositório (git e web), mas **não** o endereço do Pages. Por isso, `millerinds.github.io/Orvalho/...` e `millerinds.github.io/Inovale-Virtual/...` são servidos por dois repositórios pequenos de `millerinds`, ambos com a mesma página, que leva ao domínio mantendo caminho, busca e âncora:
+    - `millerinds/Orvalho` (Pages pela `main`): `index.html` e `404.html`.
+    - `millerinds/millerinds.github.io` (site de usuário, sem domínio personalizado): `Inovale-Virtual/index.html` e um `404.html` que só redireciona `/Inovale-Virtual/...`; qualquer outro endereço mostra "Página não encontrada".
+  - Não se criou um repositório `millerinds/Inovale-Virtual`, porque isso quebraria o redirecionamento git da transferência.
+  - Cada um tem um `sw.js` de transição (`/Orvalho/sw.js` e `/Inovale-Virtual/sw.js`) para o app instalado nesses endereços: ativa na hora, cancela o próprio registro e recarrega as janelas pela página de redirecionamento. Não intercepta requisições nem apaga caches.
+  - Não remova esses dois repositórios.
 - **Dados locais:**
   - O `localStorage` é separado por origem, e o domínio novo começa vazio.
-  - A página de `millerinds.github.io/Orvalho/` lê só as chaves conhecidas do jogo (`orvalho-perfil`, `orvalho-acessorios`, `orvalho-audio`, `orvalho-qualidade`, `orvalho-jogo`, `orvalho-vr`, `orvalho-personagem`) e as leva no fragmento `#migrar=...`, que nunca é enviado a servidor.
+  - As duas páginas ficam na mesma origem (`millerinds.github.io`), que guarda o progresso antigo. Num endereço de página sem âncora própria, elas leem só as chaves conhecidas do jogo (`orvalho-perfil`, `orvalho-acessorios`, `orvalho-audio`, `orvalho-qualidade`, `orvalho-jogo`, `orvalho-vr`, `orvalho-personagem`) e as leva no fragmento `#migrar=...`, que nunca é enviado a servidor.
   - `src/migracao.js` grava essas chaves no domínio novo sem sobrescrever nada e apaga o fragmento da barra de endereço.
-  - Quem entrou por `/Inovale-Virtual/` (endereço que existiu só por algumas horas) recebe o 301 do servidor e não traz os dados. O app instalado precisa ser instalado de novo pelo domínio.
+  - O app instalado no endereço antigo é levado ao domínio pelo `sw.js` de transição. No domínio, ele pode ser instalado de novo (é outra origem).
 - **Clones antigos:** `git remote set-url origin https://github.com/LabIA-Inovale/Inovale-Virtual.git`.
 
 ### Como desfazer, se for preciso
@@ -57,7 +60,7 @@ O que foi configurado:
 - **Tirar o jogo do domínio sem afetar nada do Polo:**
   1. No painel do Registro.br (Configurar zona DNS), remova só as duas linhas acima e salve.
   2. No repositório, apague o Custom domain em Settings → Pages. O jogo volta a `https://labia-inovale.github.io/Inovale-Virtual/`.
-  3. Aponte o `millerinds/Orvalho` para esse endereço.
+  3. Aponte as páginas de `millerinds/Orvalho` e `millerinds/millerinds.github.io` para esse endereço.
 - O backup da zona inteira, anterior à mudança, está nos registros da sessão de configuração. São 15 registros: A, MX, 2 TXT do Google, DKIM `google._domainkey`, CNAME `4xzsyiei2kq2`, CNAMEs do Skymail (`autoconfig`, `autodiscover`, `imap`, `mail`, `pop`, `pop3`, `smtp`, `webmail`) e `www`.
 - Nunca altere os servidores DNS, o DNSSEC, o `www`, o A da raiz nem os registros de e-mail para resolver algo do subdomínio.
 
