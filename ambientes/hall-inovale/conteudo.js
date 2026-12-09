@@ -34,6 +34,7 @@
     'nexo': { empresa: 'nexo-healthcare', local: 'Térreo · sala envidraçada ao lado do palco' },
     'myvos': { empresa: 'myvos', local: 'Térreo · sala em frente ao acesso às salas 1, 2 e 3' },
     'brde': { ficha: 'brde', local: 'Térreo · sala no fim do corredor, à esquerda do acesso às salas 1, 2 e 3' },
+    'finsafe': { empresa: 'finsafe', local: 'Térreo · sala junto à fachada, ao lado do BRDE' },
     'escada': { kicker: 'Orientação', titulo: 'Acesso ao 1º andar', texto: 'Suba por esta escada para chegar ao Administrativo, à Incubadora Joaçaba e ao ACIOC Hub. Para o 2º ou o 3º andar, use o elevador.' },
     'elevador': {
       kicker: 'Circulação', titulo: 'Térreo, 1º, 2º e 3º andar', texto: 'Chame a cabine e selecione o pavimento.',

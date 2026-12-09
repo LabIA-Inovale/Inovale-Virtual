@@ -153,8 +153,7 @@
   [0.9, 17.4].forEach(function(inicio){
     for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -7.2, { y: -0.012 });
   });
-  add('carro-azul', 5.1, -7.2, { y: -0.016, rot: PI });
-  add('carro-prata', 10.7, -7.2, { y: -0.016 });
+  /* 10/12/2026: só ficam os carros do lado esquerdo de quem olha o prédio (x > 16,6); as vagas da direita (x < 12,9) ficam vazias */
   add('carro-azul', 18.8, -7.2, { y: -0.016 });
   add('carro-prata', 24.4, -7.2, { y: -0.016, rot: PI });
   [[10.2, 0.09, -2.0], [19.4, 0.09, -2.0], [33.2, -0.03, -7.7], [3, -0.03, -20]].forEach(function(p){
@@ -165,11 +164,10 @@
   [0.9, 17.4].forEach(function(inicio){
     for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -15.4, { y: -0.012 });
   });
-  add('carro-branco', 2.3, -15.4, { y: -0.016 });
-  add('carro-grafite', 7.9, -15.4, { y: -0.016, rot: PI });
   add('carro-vermelho', 21.6, -15.4, { y: -0.016 });
   add('carro-branco', 27.2, -15.4, { y: -0.016, rot: PI });
-  add('carro-grafite', 2.3, -7.2, { y: -0.016 });
+  /* placa "Inovale" (10/12/2026): na calçada, entre o canteiro da árvore e o meio-fio, virada para o estacionamento */
+  add('placa-inovale', 10.2, -4.06, { y: 0, rot: PI });
   for (var mx = -0.9; mx < 12.95; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
   for (mx = 16.55; mx < 31; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
   for (var mz = -9.65; mz < -4.6; mz += 1.0) { add('meio-fio', 12.88, mz + 0.5, { rot: PI / 2 }); add('meio-fio', 16.62, mz + 0.5, { rot: PI / 2 }); }
@@ -447,8 +445,11 @@
       { arte: 'myvos-vidro', x: 48.97, y: 1.78, z: 14.95, w: 0.76, h: 0.29, rot: -PI / 2, transparente: true },
       { arte: 'brde-letreiro', x: 47.05, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
       { arte: 'brde-vidro', x: 45.45, y: 1.78, z: 5.03, w: 0.76, h: 0.29, transparente: true },
+      /* FinSafe BPO (10/12/2026): a sala da fachada vizinha ao BRDE (x 49,4–54,9; vidro z 5, porta x 50,2–51,1), no mesmo padrão */
+      { arte: 'finsafe-letreiro', x: 50.65, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
+      { arte: 'finsafe-vidro', x: 49.82, y: 1.78, z: 5.03, w: 0.66, h: 0.25, transparente: true },
       /* ===== 1º andar ===== */
-      { arte: 'rede-centros', x: 13.6, y: 3.7, z: 11.69, w: 5.0, h: 0.62, rot: PI, transparente: true },        // faixa na laje (X46)
+      { arte: 'rede-centros', x: 14.6, y: 3.7, z: 11.69, w: 3.2, h: 0.8, rot: PI, transparente: true },         // logo da Rede de Centros na laje (X46)
       /* parede de parceiros: face da laje e da mureta junto à chegada da escada (onde ficava a faixa das fotos H06 e H13),
          voltada para o térreo. Só os mantenedores, parceiros e apoio oficiais da página "Atores" (src/dados/institucional.js) */
       { arte: 'parceiros-polo', x: 35.6, y: 4.2, z: 11.67, w: 12.8, h: 2.0, rot: PI, transparente: true, adesivo: true },
@@ -561,6 +562,7 @@
       { id: 'nexo', x: 41.0, y: 1.3, z: 14.7, raio: 1.7, rotulo: 'Sala Nexo', conteudo: 'nexo' },
       { id: 'myvos', x: 48.75, y: 1.3, z: 13.5, raio: 1.6, rotulo: 'Sala MyVOS', conteudo: 'myvos' },                // diante da porta de vidro (x 49)
       { id: 'brde', x: 47.05, y: 1.3, z: 5.25, raio: 1.5, rotulo: 'Sala BRDE', conteudo: 'brde' },                  // diante da porta de vidro (z 5)
+      { id: 'finsafe', x: 50.65, y: 1.3, z: 5.25, raio: 1.5, rotulo: 'Sala FinSafe BPO', conteudo: 'finsafe' },     // sala vizinha ao BRDE, diante da porta de vidro (z 5)
       { id: 'cafeteria', x: 4.3, y: 1.2, z: 13.25, raio: 2.4, rotulo: 'Cafeteria Pin', conteudo: 'cafeteria' },
       { id: 'escada', x: 43.2, y: 1.4, z: 3.1, raio: 1.9, rotulo: '1º andar', conteudo: 'escada' },
       /* pessoas: (x, z) é o ponto de atendimento, que o jogador alcança; "alvo" é onde a pessoa está (cabeça) */

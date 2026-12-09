@@ -26,7 +26,7 @@
       /* navegador embutido (Instagram, Facebook…): não instala PWA */
       titulo.textContent = 'Abra no navegador para instalar';
       lista(['Toque no menu ' + ico('i-menu3') + ' deste app e escolha <b>Abrir no navegador</b> (ou <b>Abrir no Chrome</b>).',
-             'No Chrome, toque em <b>Instalar Orvalho</b> ou siga as instruções que aparecerem.']);
+             'No Chrome, toque em <b>Instalar Inovale Virtual</b> ou siga as instruções que aparecerem.']);
       if (P.so === 'android') {
         extra.innerHTML = '<a class="btn sm ghost" id="inst-chrome" href="intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end">' + ico('i-chev') + '<span>Abrir no Chrome</span></a>';
         extra.hidden = false;
@@ -62,15 +62,15 @@
       var ev = adiado; adiado = null; bt.hidden = true;
       ev.prompt();
       Promise.resolve(ev.userChoice).then(function(r){
-        if (r && r.outcome === 'accepted') mostrarEstado('Instalando… Quando terminar, abra o Orvalho pelo ícone na tela inicial.');
+        if (r && r.outcome === 'accepted') mostrarEstado('Instalando… Quando terminar, abra o Inovale Virtual pelo ícone na tela inicial.');
         else mostrarEstado('Instalação cancelada. Você pode instalar quando quiser pelo menu do navegador.');
       });
     });
-    window.addEventListener('appinstalled', function(){ adiado = null; bt.hidden = true; mostrarEstado('Orvalho instalado! Abra pelo ícone da gota na tela inicial para jogar.'); telaInst.classList.add('instalado-ok'); });
+    window.addEventListener('appinstalled', function(){ adiado = null; bt.hidden = true; mostrarEstado('Inovale Virtual instalado! Abra pelo ícone da gota na tela inicial para jogar.'); telaInst.classList.add('instalado-ok'); });
     /* já instalado neste aparelho (Chrome no Android informa quando o app é do mesmo escopo) */
     if (navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps().then(function(apps){
-        if (apps && apps.length) { mostrarEstado('O Orvalho já está instalado neste aparelho. Abra pelo ícone da gota na tela inicial.'); telaInst.classList.add('instalado-ok'); }
+        if (apps && apps.length) { mostrarEstado('O Inovale Virtual já está instalado neste aparelho. Abra pelo ícone da gota na tela inicial.'); telaInst.classList.add('instalado-ok'); }
       }).catch(function(){});
     }
   }

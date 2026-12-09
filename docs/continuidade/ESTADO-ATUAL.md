@@ -1,5 +1,11 @@
 # Estado atual do Orvalho
 
+> **Inovale Virtual (10/12/2026, branch `feat/inovale-virtual`):**
+> - **nome exibido:** a experiência passou a se chamar **Inovale Virtual** em tudo o que o visitante vê (título, menu, instalação do PWA, HUD, carregamento, modo foto e compartilhamento, card do Lab, avisos). Os nomes internos (`window.Orvalho`, chaves `orvalho-*` do `localStorage`, repositório, URL `/Orvalho/`) continuam iguais, para não quebrar saves, cache nem publicação;
+> - **FinSafe BPO:** sala da fachada vizinha ao BRDE (x 49,4–54,9; vidro z 5, porta x 50,2–51,1), com letreiro sobre a porta, marca no vidro (verde da marca oficial, `logos/empresas/finsafe.webp`) e card `{ empresa: 'finsafe' }`;
+> - **estacionamento:** saíram os carros do lado direito de quem olha o prédio (x < 12,9); os da esquerda ficaram. Placa "Inovale" (`placa-inovale`, 1,30 m, marca oficial do Polo) na calçada diante do canteiro da árvore oeste (10,2; −4,06), sem colisão;
+> - **Rede de Centros:** a faixa da laje (X46) e a coluna do vidro do ACIOC mostram a logo oficial da Rede Catarinense de Centros de Inovação (`logos/parceiros/rede-catarinense.webp`) no lugar do texto.
+
 > **Identidade sonora (09/12/2026, branch `feat/identidade-sonora`):**
 > - **trilha:** 8 faixas instrumentais CC0 (~21 min), em ordem aleatória com crossfade; não reinicia ao trocar de andar, abrir card, usar o elevador ou entrar no VR;
 > - **efeitos:** Kenney CC0 mais sons sintetizados originais, com áudio espacial por andar;

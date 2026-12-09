@@ -37,7 +37,7 @@
     emp('pronnus-tecnologia', 'Pronnus Tecnologia', R, 'Tecnologia da informação',
       'Oferece soluções em nuvem e segurança da informação para empresas, incluindo migração de infraestrutura e suporte especializado.',
       'https://pronnus.com.br/'),
-    emp('finsafe', 'FinSafe', R, 'BPO financeiro',
+    emp('finsafe', 'FinSafe BPO', R, 'BPO financeiro',
       'Presta serviços de operação e consultoria financeira, como controle de contas a pagar e a receber, conciliação bancária e acompanhamento do fluxo de caixa.',
       'https://finsafebpo.com.br', ['(49) 99945-0831', 'contato@finsafebpo.com.br']),
     emp('farenzena', 'Farenzena', R, 'Implementos agrícolas e soluções industriais',
@@ -168,9 +168,9 @@
       descricao: 'Instituição financeira pública de fomento, fundada em 1961 pelos estados do Rio Grande do Sul, de Santa Catarina e do Paraná, que a controlam. É referência em financiamentos de longo prazo para investimentos e tem agência em Florianópolis.',
       site: 'https://www.brde.com.br/', fonte: 'https://www.brde.com.br/quem-somos/o-brde/', consulta: '2026-12-09' },
     benben: { nome: 'Benben', categoria: 'Polo Inovale · LabIA', logo: polo.logo, marca: polo.marca, segmento: 'Robótica e demonstração tecnológica',
-      descricao: 'O Polo apresentou o robô Benben na Data World Xperience 2026, em Florianópolis. No Orvalho, ele acompanha a exploração do Centro.',
+      descricao: 'O Polo apresentou o robô Benben na Data World Xperience 2026, em Florianópolis. No Inovale Virtual, ele acompanha a exploração do Centro.',
       fonte: SITE + '/blog/polo-inovale-participou-da-data-world-xperience-2026-em-florianopolis' },
-    orvalho: { nome: 'Orvalho', categoria: 'Experiência digital', logo: polo.logo, marca: polo.marca, segmento: 'Visualização 3D interativa',
+    orvalho: { nome: 'Inovale Virtual', categoria: 'Experiência digital', logo: polo.logo, marca: polo.marca, segmento: 'Visualização 3D interativa',
       descricao: 'Nesta visita 3D, você explora os quatro pavimentos do Centro de Inovação com o Benben. Os pontos de interação ajudam a localizar os espaços e conhecer as instituições e empresas do Polo.',
       fonte: 'https://github.com/millerinds/Orvalho' }
   };

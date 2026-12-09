@@ -444,7 +444,7 @@
   function compartilhar(){
     if (!podeCompartilhar()) return baixar();
     navigator.share({ files: [new File([blob], nomeArq, { type: 'image/png' })], title: 'Selfie com o ' + ARTE.PERSONAGEM,
-      text: 'Tirei uma selfie com o ' + ARTE.PERSONAGEM + ' no Orvalho, do Polo Inovale!' }).catch(function(){});
+      text: 'Tirei uma selfie com o ' + ARTE.PERSONAGEM + ' no Inovale Virtual, do Polo Inovale!' }).catch(function(){});
   }
 
   /* ---------- cenário ---------- */

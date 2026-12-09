@@ -407,7 +407,7 @@
       renderer.compile(scene, camera); renderer.render(scene, camera);
       salvar(); iniciar(); canvas.focus();
       if (aoChegar) aoChegar();
-      veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; txt.textContent = 'Entrando no Orvalho…'; }, 520);
+      veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; txt.textContent = 'Entrando no Inovale Virtual…'; }, 520);
     }); });
   }
 
