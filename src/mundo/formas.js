@@ -470,7 +470,7 @@
     /* vidro da frente do ACIOC Hub, voltado para o vazio do hall (X46, E15, E16) */
     /* vidro do ACIOC Hub na borda da laje (X46), da esquerda para a direita de quem olha do hall: coluna com a Rede Catarinense
        de Centros de Inovação, Santa Catarina e Badesc; trevo e "coworking ACIOC HUB"; faixa verde-limão com ACIOC e BRDE.
-       Textos pequenos ilegíveis na foto viram linhas cinza (nada é inventado). Desde 10/12/2026 a Rede de Centros aparece com a
+       Textos pequenos ilegíveis na foto viram linhas cinza (nada é inventado). Desde 09/12/2026 a Rede de Centros aparece com a
        logo oficial (logos/parceiros/rede-catarinense.webp, a mesma da parede de parceiros) no lugar do desenho com texto. */
     'acioc-vidro': function(){
       var c = canvas(2048, 512), x = c.getContext('2d'); x.clearRect(0, 0, 2048, 512);
@@ -546,7 +546,7 @@
       return tex(c);
     },
     /* faixa na borda da laje, acima do café e do núcleo (X46): a logo oficial da Rede Catarinense de Centros de Inovação
-       (mapa de SC e nome; a mesma da parede de parceiros, logos/parceiros) no lugar do texto simples (10/12/2026).
+       (mapa de SC e nome; a mesma da parede de parceiros, logos/parceiros) no lugar do texto simples (09/12/2026).
        Fundo transparente: a logo fica aplicada direto na face da laje */
     'rede-centros': function(){
       var c = canvas(1024, 256), x = c.getContext('2d'), t = tex(c), im = new Image(); im.decoding = 'async';
@@ -556,7 +556,7 @@
       };
       im.src = 'logos/parceiros/rede-catarinense.webp'; return t;
     },
-    /* Fundação CETEPI, gestora do Centro, ao lado da Rede de Centros na laje (10/12/2026). Marca oficial do site do Polo
+    /* Fundação CETEPI, gestora do Centro, ao lado da Rede de Centros na laje (09/12/2026). Marca oficial do site do Polo
        (branca sobre o azul da fundação), em placa de cantos arredondados */
     cetepi: function(){
       var c = canvas(946, 460), x = c.getContext('2d'), t = tex(c), im = new Image(); im.decoding = 'async';

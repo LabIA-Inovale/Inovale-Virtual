@@ -153,13 +153,13 @@
   [0.9, 17.4].forEach(function(inicio){
     for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -7.2, { y: -0.012 });
   });
-  /* 10/12/2026: só ficam os carros do lado esquerdo de quem olha o prédio (x > 16,6); as vagas da direita (x < 12,9) ficam vazias */
+  /* 09/12/2026: só ficam os carros do lado esquerdo de quem olha o prédio (x > 16,6); as vagas da direita (x < 12,9) ficam vazias */
   add('carro-azul', 18.8, -7.2, { y: -0.016 });
   add('carro-prata', 24.4, -7.2, { y: -0.016, rot: PI });
   [[10.2, 0.09, -2.0], [19.4, 0.09, -2.0], [33.2, -0.03, -7.7], [3, -0.03, -20]].forEach(function(p){
     add('arvore', p[0], p[2], { y: p[1] });
   });
-  /* entorno (07/12/2026): só cenário (desde 10/12/2026 o Benben anda na calçada e no estacionamento; carros, postes,
+  /* entorno (07/12/2026): só cenário (desde 09/12/2026 o Benben anda na calçada e no estacionamento; carros, postes,
      canteiros e a placa colidem). Segunda fileira de vagas,
      meio-fio, postes, gramados com arbustos, grade verde e lixeiras de coleta seletiva vistas na H02, árvores ao fundo */
   [0.9, 17.4].forEach(function(inicio){
@@ -167,7 +167,7 @@
   });
   add('carro-vermelho', 21.6, -15.4, { y: -0.016 });
   add('carro-branco', 27.2, -15.4, { y: -0.016, rot: PI });
-  /* placa "Inovale" (10/12/2026): na calçada, entre o canteiro da árvore e o meio-fio, virada para o estacionamento */
+  /* placa "Inovale" (09/12/2026): na calçada, entre o canteiro da árvore e o meio-fio, virada para o estacionamento */
   add('placa-inovale', 10.2, -4.06, { y: 0, rot: PI });
   for (var mx = -0.9; mx < 12.95; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
   for (mx = 16.55; mx < 31; mx += 1.0) add('meio-fio', mx + 0.5, -4.67);
@@ -262,7 +262,7 @@
     escadas: [{ x0: 42.6, x1: 43.85, ladoSalao: 'min', navegavel: true, topo: 12.45,
       lances: [{ a0: 3.4, a1: 7.0, h0: 0, h1: 2.1 }, { a0: 8.2, a1: 11.8, h0: 2.1, h1: 4.2 }] }],
     obstaculos: [
-      /* área externa navegável (10/12/2026): a calçada e o estacionamento são livres; colidem os pilares da fachada
+      /* área externa navegável (09/12/2026): a calçada e o estacionamento são livres; colidem os pilares da fachada
          (volume-externo.js), os postes e, pelos próprios móveis, carros, canteiros e a placa "Inovale" */
     ].concat([2, 10, 18, 26, 34, 42, 50].map(function(px){ return { caixa: [px - 0.3, -1.05, px + 0.3, -0.45], motivo: 'pilar da fachada' }; }),
       [-1.2, 12.7, 16.8, 30.8, 43].map(function(px){ return { caixa: [px - 0.12, -11.42, px + 0.12, -11.18], motivo: 'poste do estacionamento' }; }), [
@@ -358,7 +358,7 @@
     anexos: [
       /* calçada coberta diante da entrada (H02: o forro da marquise continua do lado de fora): o jogo começa aqui */
       { r: [12.4, -4.6, 17.1, 0.0], pe: 3.3, semParedes: true, externo: true },
-      /* a céu aberto (10/12/2026): calçada ao longo da fachada, vagas e corredor do estacionamento e acesso lateral. Vêm depois
+      /* a céu aberto (09/12/2026): calçada ao longo da fachada, vagas e corredor do estacionamento e acesso lateral. Vêm depois
          da calçada coberta, que continua com o forro da marquise; o gramado e a rua ao fundo ficam de fora */
       /* (as bordas ficam ~0,3 m para dentro do meio-fio: o limite vale para o centro do Benben, e o corpo fica no asfalto) */
       { r: [-1.1, -4.6, 55.1, 0.0], pe: 30, aberto: true, externo: true },
@@ -453,7 +453,7 @@
       { arte: 'myvos-vidro', x: 48.97, y: 1.78, z: 14.95, w: 0.76, h: 0.29, rot: -PI / 2, transparente: true },
       { arte: 'brde-letreiro', x: 47.05, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
       { arte: 'brde-vidro', x: 45.45, y: 1.78, z: 5.03, w: 0.76, h: 0.29, transparente: true },
-      /* FinSafe BPO (10/12/2026): a sala da fachada vizinha ao BRDE (x 49,4–54,9; vidro z 5, porta x 50,2–51,1), no mesmo padrão */
+      /* FinSafe BPO (09/12/2026): a sala da fachada vizinha ao BRDE (x 49,4–54,9; vidro z 5, porta x 50,2–51,1), no mesmo padrão */
       { arte: 'finsafe-letreiro', x: 50.65, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
       { arte: 'finsafe-vidro', x: 49.82, y: 1.78, z: 5.03, w: 0.66, h: 0.25, transparente: true },
       /* ===== 1º andar ===== */

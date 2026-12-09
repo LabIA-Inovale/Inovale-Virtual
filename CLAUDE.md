@@ -10,7 +10,7 @@ Antes de alterar código, leia integralmente:
 
 Depois leia `README.md`, `docs/DECISOES.md` e `docs/REGRAS-orvalho.md`.
 
-Publicação: repositório `millerinds/Orvalho`, branch `main`, GitHub Pages por Actions. Leia `docs/continuidade/PUBLICACAO.md`. Trabalhe em branches e faça PR para a `main`; não envie a branch local `historico-local`.
+Publicação: <https://virtual.poloinovale.com.br/> (domínio personalizado do GitHub Pages); repositório `LabIA-Inovale/Inovale-Virtual` (antigo `millerinds/Orvalho`; o repositório `Orvalho` atual só redireciona o endereço antigo do jogo), branch `main`, GitHub Pages por Actions. Leia `docs/continuidade/PUBLICACAO.md`. Trabalhe em branches e faça PR para a `main`; não envie a branch local `historico-local`.
 
 Regras essenciais:
 
