@@ -15,6 +15,25 @@
   MV.PAL['folha-clara'] = ['#62b83a', '#1d5a20', '#e2ff9a'];
   MV.PAL['madeira-escura'] = ['#a5764a', '#5a3a1e', '#f3d2a8'];
 
+  /* salas do térreo sob a ala leste (09/12/2026): MyVOS na sala em frente ao acesso e BRDE na sala do fim do corredor à
+     esquerda. Marca oficial (logos/empresas) numa placa clara sobre a porta e adesivada numa placa fosca no vidro, ao lado. */
+  function logoEmPlaca(src, W, H, borda, fundo){
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), r = Math.round(H * 0.16), m = Math.round(H * 0.14);
+    x.beginPath(); x.moveTo(2 + r, 2); x.arcTo(W - 2, 2, W - 2, H - 2, r); x.arcTo(W - 2, H - 2, 2, H - 2, r); x.arcTo(2, H - 2, 2, 2, r); x.arcTo(2, 2, W - 2, 2, r); x.closePath();
+    x.fillStyle = fundo || '#ffffff'; x.fill(); if (borda) { x.lineWidth = 4; x.strokeStyle = borda; x.stroke(); }
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function(){
+      var e = Math.min((W - 2 * m) / im.width, (H - 2 * m) / im.height), w = im.width * e, h = im.height * e;
+      x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); t.needsUpdate = true;
+    };
+    im.src = src; return t;
+  }
+  F.ARTES['myvos-letreiro'] = function(){ return logoEmPlaca('logos/empresas/myvos.webp', 512, 154, '#f26a21'); };
+  F.ARTES['myvos-vidro'] = function(){ return logoEmPlaca('logos/empresas/myvos.webp', 512, 194, null, 'rgba(250,251,252,.94)'); };
+  F.ARTES['brde-letreiro'] = function(){ return logoEmPlaca('logos/empresas/brde.webp', 512, 154, '#1f9a54'); };
+  F.ARTES['brde-vidro'] = function(){ return logoEmPlaca('logos/empresas/brde.webp', 512, 194, null, 'rgba(250,251,252,.94)'); };
+
   MV.TEXTURAS['logo-inovale'] = function(){ return F.logoInovale({ sub: 'CENTRO DE INOVAÇÃO VALE DO RIO DO PEIXE' }); };
   MV.TEXTURAS.inspire = F.inspire;
   MV.TEXTURAS.patrocinadores = F.patrocinadores;
