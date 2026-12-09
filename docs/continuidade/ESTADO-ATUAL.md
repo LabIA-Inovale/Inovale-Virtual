@@ -1,5 +1,10 @@
 # Estado atual do Orvalho
 
+> **Estacionamento livre, logos limpas e Fundação CETEPI (10/12/2026, branch `feat/estacionamento-livre`):**
+> - **área externa navegável:** o Benben anda pela calçada da fachada (x −1,1 a 55,1), pelas vagas e pelo corredor do estacionamento (até z −17,7) e pelo acesso lateral. Anexos `aberto: true` (sem piso, forro nem paredes; teto alto) definem a área; gramados e rua ficam fora. Colidem carros, canteiros das árvores, pilares da fachada, postes e a placa "Inovale"; os antigos limites da calçada coberta saíram;
+> - **logos da parede de parceiros:** os PNGs/WebPs tinham fundo branco preso nos miolos das letras e halo branco na borda. As ilhas brancas fechadas viraram transparência e o halo foi desfeito (color-to-alpha só na borda). Os brancos da marca (letras da FIESC, placa da SINDIMEC, bandeiras) ficaram;
+> - **Fundação CETEPI:** logo oficial do site do Polo (`logos/parceiros/cetepi.webp`, marca branca sobre o azul da fundação) na laje, ao lado da logo da Rede de Centros.
+
 > **Inovale Virtual (10/12/2026, branch `feat/inovale-virtual`):**
 > - **nome exibido:** a experiência passou a se chamar **Inovale Virtual** em tudo o que o visitante vê (título, menu, instalação do PWA, HUD, carregamento, modo foto e compartilhamento, card do Lab, avisos). Os nomes internos (`window.Orvalho`, chaves `orvalho-*` do `localStorage`, repositório, URL `/Orvalho/`) continuam iguais, para não quebrar saves, cache nem publicação;
 > - **FinSafe BPO:** sala da fachada vizinha ao BRDE (x 49,4–54,9; vidro z 5, porta x 50,2–51,1), com letreiro sobre a porta, marca no vidro (verde da marca oficial, `logos/empresas/finsafe.webp`) e card `{ empresa: 'finsafe' }`;

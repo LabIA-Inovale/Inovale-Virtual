@@ -97,7 +97,7 @@
     return [parte(new THREE.BoxGeometry(0.10, 0.006, 4.9), 'branco', 0, [M(0, 0, 0)])];
   } };
   function carroEstacionado(cor){
-    return { sombra: [2.3, 4.6], partes: function(){
+    return { sombra: [2.3, 4.6], colisao: { caixa: [1.9, 4.2] }, partes: function(){
       return [
         parte(Q(1.83, 0.64, 4.12, 0.3), cor, 0, [M(0, 0.59, 0)]),
         parte(Q(1.47, 0.64, 2.34, 0.3), 'cadeira', 0, [M(0, 1.06, -0.19)]),
@@ -118,8 +118,8 @@
   T['carro-vermelho'] = carroEstacionado('vermelho');
 
   /* placa "Inovale" na calçada da fachada (10/12/2026): totem baixo de sinalização, da altura do Benben (1,30 m), com a marca
-     oficial do Polo (logos/polo-inovale.webp) numa face clara, filete laranja no topo e base de concreto. Só cenário: sem
-     colisão (fica fora da calçada coberta, onde o Benben anda). Frente = +z */
+     oficial do Polo (logos/polo-inovale.webp) numa face clara, filete laranja no topo e base de concreto. Colide pela base
+     (o Benben anda na calçada). Frente = +z */
   MV.TEXTURAS['placa-inovale'] = function(){
     var c = document.createElement('canvas'); c.width = 1024; c.height = 400; var x = c.getContext('2d');
     x.fillStyle = '#f3f5f6'; x.fillRect(0, 0, 1024, 400);
@@ -131,7 +131,7 @@
     };
     im.src = 'logos/polo-inovale.webp'; return t;
   };
-  T['placa-inovale'] = { sombra: [2.0, 0.8], partes: function(){
+  T['placa-inovale'] = { sombra: [2.0, 0.8], colisao: { caixa: [1.78, 0.5] }, partes: function(){
     return [
       parte(Q(1.78, 0.12, 0.5, 0.04), 'cinza', 0.008, [M(0, 0.06, 0)]),                 // base de concreto
       parte(Q(1.6, 1.12, 0.2, 0.06), 'preto', 0.012, [M(0, 0.68, 0)]),                  // totem grafite (topo em 1,24 m)

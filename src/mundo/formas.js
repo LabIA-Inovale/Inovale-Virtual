@@ -556,6 +556,16 @@
       };
       im.src = 'logos/parceiros/rede-catarinense.webp'; return t;
     },
+    /* Fundação CETEPI, gestora do Centro, ao lado da Rede de Centros na laje (10/12/2026). Marca oficial do site do Polo
+       (branca sobre o azul da fundação), em placa de cantos arredondados */
+    cetepi: function(){
+      var c = canvas(946, 460), x = c.getContext('2d'), t = tex(c), im = new Image(); im.decoding = 'async';
+      im.onload = function(){
+        x.clearRect(0, 0, 946, 460); round(x, 0, 0, 946, 460, 46); x.save(); x.clip();
+        x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 946, 460); x.restore(); t.needsUpdate = true;
+      };
+      im.src = 'logos/parceiros/cetepi.webp'; return t;
+    },
     /* placa laranja no vidro da sala da coordenação administrativa (E23, E27) */
     'inovale-adm': function(){ var c = canvas(512, 96), x = c.getContext('2d'); x.fillStyle = '#f26a21'; x.fillRect(0, 0, 512, 96); txt(x, 'INOVALE', 24, 50, '800 40px Nunito, Arial', '#ffffff'); x.fillStyle = '#ffffff'; x.fillRect(214, 22, 3, 52); txt(x, 'ADMINISTRATIVO', 232, 50, '700 30px Figtree, Arial', '#ffffff'); return tex(c); },
     /* porta branca lisa (sala do servidor, E08) */

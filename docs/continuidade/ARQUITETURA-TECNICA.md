@@ -104,6 +104,7 @@ O guarda-corpo visual é derivado das bordas do mezanino. A abertura da escada �
   - `pilares[].cor` e `pilares[].fora` (pilar externo, sem colisão);
   - `pisos: [{ r, cor, textura: 'madeira' }]`: piso sobreposto;
   - `fechadas: [{ nome, r }]`: salas não navegáveis, excluídas de `limites.dentroDaSala` (usado pelos testes);
+  - `anexos[].aberto` (10/12/2026): área navegável a céu aberto (calçada e estacionamento do Hall), sem piso, forro nem paredes; o limite vem de `alturaPiso` e o teto é `pe`. Fica depois de anexos cobertos que se sobreponham a ela;
   - `portasAnimadas[].trancada`: folha de verdade que não abre; `comPortasAbertas` também não a abre;
   - painéis que chegam ao chão não colidem nos vãos de porta marcados `'vao'` (quem colide é a folha); vãos sem `'vao'` continuam sólidos;
   - paredes com textura (`textura: 'madeira'`): cada pedaço mostra o seu trecho da textura da parede inteira (UV contínuo).
