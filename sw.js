@@ -51,6 +51,7 @@ var ARQUIVOS = [
   'logos/parceiros/joacaba.webp',
   'logos/parceiros/luzerna.webp',
   'logos/parceiros/rede-catarinense.webp',
+  'logos/parceiros/cetepi.webp',
   'logos/parceiros/scti.webp',
   'logos/parceiros/sebrae.webp',
   'logos/parceiros/senac.webp',

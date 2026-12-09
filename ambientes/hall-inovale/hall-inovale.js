@@ -159,7 +159,8 @@
   [[10.2, 0.09, -2.0], [19.4, 0.09, -2.0], [33.2, -0.03, -7.7], [3, -0.03, -20]].forEach(function(p){
     add('arvore', p[0], p[2], { y: p[1] });
   });
-  /* entorno (07/12/2026): só cenário, sem colisão (o Benben não sai da calçada coberta). Segunda fileira de vagas,
+  /* entorno (07/12/2026): só cenário (desde 10/12/2026 o Benben anda na calçada e no estacionamento; carros, postes,
+     canteiros e a placa colidem). Segunda fileira de vagas,
      meio-fio, postes, gramados com arbustos, grade verde e lixeiras de coleta seletiva vistas na H02, árvores ao fundo */
   [0.9, 17.4].forEach(function(inicio){
     for (var vaga = 0; vaga <= 4; vaga++) add('linha-vaga', inicio + vaga * 2.8, -15.4, { y: -0.012 });
@@ -247,8 +248,8 @@
       { r: [-14, -18, -1.4, -4.6], y0: -0.03, y1: -0.02, cor: '#8fb46e', rugosidade: 0.95 },                // gramado a oeste
       { r: [-14, -30, 64, -23.4], y0: -0.03, y1: -0.022, cor: '#6f7780', rugosidade: 0.95 },                // rua ao fundo, além da grade
       { r: [12.95, -9.65, 16.55, -4.6], y0: -0.016, y1: -0.004, cor: '#dfe3e6', rugosidade: 0.9 },          // calçada entre as vagas
-      { r: [8.7, -3.6, 11.7, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },               // canteiro junto à fachada
-      { r: [17.9, -3.6, 20.9, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95 },
+      { r: [8.7, -3.6, 11.7, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95, colide: true },               // canteiro junto à fachada
+      { r: [17.9, -3.6, 20.9, -0.45], y0: -0.02, y1: 0.09, cor: '#789263', rugosidade: 0.95, colide: true },
       { r: [39, 2.5, 42.5, 10], y0: 0, y1: 0.6, cor: '#1f2125', rugosidade: 0.95, colide: true },            // palco
       { r: [38.6, 4.6, 39, 7.9], y0: 0, y1: 0.3, cor: '#1f2125', rugosidade: 0.95, colide: true },           // degrau
       { r: [15.9, 8.86, 18.5, 9.9], y0: 0, y1: 0.45, cor: '#8e9196' },                                       // estrado atrás do balcão (posto da Keila)
@@ -261,12 +262,13 @@
     escadas: [{ x0: 42.6, x1: 43.85, ladoSalao: 'min', navegavel: true, topo: 12.45,
       lances: [{ a0: 3.4, a1: 7.0, h0: 0, h1: 2.1 }, { a0: 8.2, a1: 11.8, h0: 2.1, h1: 4.2 }] }],
     obstaculos: [
-      /* limites da calçada coberta diante da entrada (o jogador começa do lado de fora e só entra pelas portas) */
-      { caixa: [12.3, -4.7, 12.4, -0.05], motivo: 'limite da calçada (oeste)' }, { caixa: [17.1, -4.7, 17.2, -0.05], motivo: 'limite da calçada (leste)' },
-      { caixa: [12.3, -4.7, 17.2, -4.6], motivo: 'limite da calçada (frente)' },
+      /* área externa navegável (10/12/2026): a calçada e o estacionamento são livres; colidem os pilares da fachada
+         (volume-externo.js), os postes e, pelos próprios móveis, carros, canteiros e a placa "Inovale" */
+    ].concat([2, 10, 18, 26, 34, 42, 50].map(function(px){ return { caixa: [px - 0.3, -1.05, px + 0.3, -0.45], motivo: 'pilar da fachada' }; }),
+      [-1.2, 12.7, 16.8, 30.8, 43].map(function(px){ return { caixa: [px - 0.12, -11.42, px + 0.12, -11.18], motivo: 'poste do estacionamento' }; }), [
       { caixa: [29.1, 2.05, 36.9, 5.55], motivo: 'bloco de cadeiras (lado da fachada)' },
       { caixa: [29.1, 6.95, 36.9, 10.45], motivo: 'bloco de cadeiras (lado interno)' }
-    ],
+    ]),
     /* salas fechadas (vistas pelo vidro) e áreas sem acesso sob a ala leste: fora da malha de navegação dos testes */
     fechadas: [[44.13, 0.12, 49.4, 5.0], [49.4, 0.12, 54.88, 5.0], [51.6, 5.0, 54.88, 6.6], [49.0, 6.6, 54.88, 19.88], [45.9, 6.6, 49.0, 10.0], [44.13, 16.4, 49.0, 19.88]]
       .map(function(r){ return { nome: 'sala sob a ala leste', r: r }; }),
@@ -356,6 +358,12 @@
     anexos: [
       /* calçada coberta diante da entrada (H02: o forro da marquise continua do lado de fora): o jogo começa aqui */
       { r: [12.4, -4.6, 17.1, 0.0], pe: 3.3, semParedes: true, externo: true },
+      /* a céu aberto (10/12/2026): calçada ao longo da fachada, vagas e corredor do estacionamento e acesso lateral. Vêm depois
+         da calçada coberta, que continua com o forro da marquise; o gramado e a rua ao fundo ficam de fora */
+      /* (as bordas ficam ~0,3 m para dentro do meio-fio: o limite vale para o centro do Benben, e o corpo fica no asfalto) */
+      { r: [-1.1, -4.6, 55.1, 0.0], pe: 30, aberto: true, externo: true },
+      { r: [-1.1, -17.7, 31.0, -4.6], pe: 30, aberto: true, externo: true },
+      { r: [31.0, -17.7, 54.7, -11.7], pe: 30, aberto: true, externo: true },
       { r: [20.4, 15.0, 24.2, 19.5], pe: 3.0, textura: 'madeira',
         portas: [{ lado:'x0',de:15.8,ate:16.7,arte:'banheiro-feminino' },{ lado:'x1',de:15.8,ate:16.7,arte:'banheiro-masculino' },{ lado:'x0',de:17.35,ate:18.25,arte:'banheiro-pcd' }] },
       /* corredor até a porta de vidro dos fundos, com as duas venezianas (H11, D02) */
@@ -449,7 +457,8 @@
       { arte: 'finsafe-letreiro', x: 50.65, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
       { arte: 'finsafe-vidro', x: 49.82, y: 1.78, z: 5.03, w: 0.66, h: 0.25, transparente: true },
       /* ===== 1º andar ===== */
-      { arte: 'rede-centros', x: 14.6, y: 3.7, z: 11.69, w: 3.2, h: 0.8, rot: PI, transparente: true },         // logo da Rede de Centros na laje (X46)
+      { arte: 'rede-centros', x: 14.75, y: 3.7, z: 11.69, w: 3.2, h: 0.8, rot: PI, transparente: true },         // logo da Rede de Centros na laje (X46)
+      { arte: 'cetepi', x: 12.3, y: 3.7, z: 11.69, w: 1.42, h: 0.69, rot: PI, transparente: true },           // Fundação CETEPI, à direita de quem olha (o teto da recepção não a cobre)
       /* parede de parceiros: face da laje e da mureta junto à chegada da escada (onde ficava a faixa das fotos H06 e H13),
          voltada para o térreo. Só os mantenedores, parceiros e apoio oficiais da página "Atores" (src/dados/institucional.js) */
       { arte: 'parceiros-polo', x: 35.6, y: 4.2, z: 11.67, w: 12.8, h: 2.0, rot: PI, transparente: true, adesivo: true },

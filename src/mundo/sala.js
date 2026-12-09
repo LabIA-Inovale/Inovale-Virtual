@@ -809,6 +809,9 @@
     /* "y": anexo num pavimento superior (ex.: nichos dos banheiros do 1º andar). Lá o piso já existe (laje), então não se
        desenha outro por cima, e as paredes só colidem naquele pavimento. No térreo, idem: só colidem no térreo. */
     ANX.forEach(function(a){
+      /* "aberto": área navegável a céu aberto (ex.: calçada e estacionamento do Hall). Não desenha piso, forro nem paredes:
+         o chão já é o do entorno, os limites vêm de alturaPiso (fora da área não há piso) e o teto é "pe" (alto) */
+      if (a.aberto) return;
       var r = a.r, w = r[2] - r[0], d = r[3] - r[1], pe = a.pe || 3.0, y0 = a.y || 0, mp = std(a.cor || '#ffffff', { roughness: 0.85, side: THREE.DoubleSide });
       if (a.textura === 'madeira') mp.map = guarda(F.madeira([Math.max(w, d) / 3.6, pe / 1.2]));
       col.nivel(NIV ? (y0 > 3 ? [3, 99] : [-1, 2]) : null);
