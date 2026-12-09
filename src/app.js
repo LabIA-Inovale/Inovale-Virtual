@@ -24,14 +24,16 @@
   /* ---------- entrar e sair do mundo ---------- */
   function atualizarBotoes(){ btnCont.hidden = !O.jogo.temSalvo(); }
   /* o.imediato: monta o jogo já, sem esperar o véu ser pintado. É a entrada pelo botão "Entrar em VR" (src/xr/sessao.js): a
-     sessão imersiva pode pausar o requestAnimationFrame da janela. Devolve false se o jogo não pode abrir aqui. */
+     sessão imersiva pode pausar o requestAnimationFrame da janela. Devolve false se o jogo não pode abrir aqui.
+     o.ambiente, o.ponto e o.visita: entrada da visita guiada (sem ponto salvo). */
   function entrar(continuar, o){
     if (exigeInstalacao) return false;
     veu.hidden = false; veu.classList.remove('some');
     if (avatar) avatar.stop();
     function montar(){
       inicio.hidden = true; jogoEl.hidden = false; document.body.classList.add('em-jogo');
-      O.jogo.entrar({ continuar: continuar, aoPronto: esconderVeu });
+      /* visita guiada (src/visita/visita.js): ambiente e ponto do 1º passo do roteiro e o modo já ligado */
+      O.jogo.entrar({ continuar: continuar, aoPronto: esconderVeu, ambiente: o && o.ambiente, ponto: o && o.ponto, visita: o && o.visita });
     }
     if (o && o.imediato) montar();
     /* espera o véu cobrir a tela antes de montar a sala (a montagem trava a página por um instante) */

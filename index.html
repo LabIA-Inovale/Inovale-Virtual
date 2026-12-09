@@ -104,6 +104,8 @@
   <symbol id="i-expandir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r="1.2"/></symbol>
   <symbol id="i-vr" viewBox="0 0 24 24"><path d="M4.5 7.5h15A2 2 0 0 1 21.5 9.5v5A2.5 2.5 0 0 1 19 17h-3.1a2 2 0 0 1-1.7-.95l-1.1-1.8a1.3 1.3 0 0 0-2.2 0l-1.1 1.8a2 2 0 0 1-1.7.95H5a2.5 2.5 0 0 1-2.5-2.5v-5a2 2 0 0 1 2-2z"/><circle cx="7.6" cy="12" r="1.6"/><circle cx="16.4" cy="12" r="1.6"/></symbol>
+  <symbol id="i-rota" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.7"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
 </svg>
 
@@ -161,10 +163,13 @@
       <h1 id="home-t">Orvalho</h1>
       <p class="lede">Explore o Polo Inovale em 3D com o Benben: o prédio, as empresas, a incubadora e o Lab de IA.</p>
       <div class="actions">
-        <button type="button" class="btn leaf" id="btn-entrar"><svg class="i"><use href="#i-play"/></svg><span>Entrar no Orvalho</span></button>
+        <button type="button" class="btn leaf" id="btn-entrar"><svg class="i"><use href="#i-play"/></svg><span>Exploração livre</span></button>
         <button type="button" class="btn" id="btn-continuar" hidden><svg class="i"><use href="#i-chev"/></svg><span>Continuar exploração</span></button>
+        <!-- visita guiada (src/visita/): um roteiro de pontos, sem andar; avança com um botão -->
+        <button type="button" class="btn" id="btn-visita"><svg class="i"><use href="#i-rota"/></svg><span>Visita guiada</span></button>
         <!-- modo VR (WebXR, src/xr/): só aparece se o navegador oferecer immersive-vr -->
         <button type="button" class="btn vr" id="btn-vr" hidden><svg class="i"><use href="#i-vr"/></svg><span>Entrar em VR</span></button>
+        <button type="button" class="btn vr" id="btn-visita-vr"><svg class="i"><use href="#i-rota"/></svg><span>Visita guiada em VR</span></button>
       </div>
       <p class="vr-msg" id="vr-msg" role="status" hidden></p>
       <ul class="facts so-vr">
@@ -224,6 +229,31 @@
     <span><svg class="i"><use href="#i-correr"/></svg> botão de corrida</span>
   </div>
   <button type="button" class="aviso" id="aviso" hidden><kbd class="so-mesa">E</kbd><svg class="i so-toque" aria-hidden="true"><use href="#i-hand"/></svg><span></span></button>
+  <!-- visita guiada (src/visita/visita.js): card discreto no canto, etapa, texto institucional e botões grandes -->
+  <div class="visita" id="visita" hidden>
+    <article class="visita-card acrylic aqua" aria-labelledby="visita-t">
+      <button type="button" class="btn sm ghost visita-encerrar" id="visita-encerrar" data-acao="encerrar" aria-label="Encerrar visita" title="Encerrar visita"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>Encerrar visita</span></button>
+      <p class="visita-k"><span class="dot"></span><span id="visita-etapa">Etapa 1</span><span class="visita-pav" id="visita-pav"></span></p>
+      <div class="visita-progresso" aria-hidden="true"><span id="visita-barra"></span></div>
+      <div aria-live="polite">
+        <h2 id="visita-t"></h2>
+        <p class="visita-d" id="visita-d"></p>
+        <p class="visita-local" id="visita-local" hidden></p>
+      </div>
+      <p class="visita-dica" id="visita-dica"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg><span class="so-mesa">Arraste com o mouse para olhar ao redor</span><span class="so-toque">Arraste o dedo para olhar ao redor</span></p>
+      <div class="visita-acoes" id="visita-acoes">
+        <button type="button" class="btn ghost" id="visita-voltar" data-acao="voltar"><svg class="i" aria-hidden="true"><use href="#i-voltar"/></svg><span>Voltar</span></button>
+        <button type="button" class="btn leaf" id="visita-avancar" data-acao="avancar"><span>Continuar</span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="visita-fim" id="visita-fim" hidden>
+        <button type="button" class="btn leaf" data-acao="repetir"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span>Repetir a visita</span></button>
+        <button type="button" class="btn leaf" data-acao="continuar"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Continuar a visita</span></button>
+        <button type="button" class="btn" data-acao="explorar"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Iniciar a exploração livre</span></button>
+        <button type="button" class="btn ghost" data-acao="menu"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg><span>Voltar ao menu inicial</span></button>
+      </div>
+    </article>
+  </div>
+  <div class="visita-cortina" id="visita-cortina" hidden aria-hidden="true"></div>
   <div class="painel-back" id="painel" hidden>
     <article class="painel acrylic aqua" role="dialog" aria-modal="true" aria-labelledby="painel-t">
       <button type="button" class="gbtn x" id="painel-x" aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
@@ -290,10 +320,12 @@
 <script src="ambientes/segundo-andar/moveis-segundo.js"></script>
 <script src="ambientes/segundo-andar/segundo-andar.js"></script>
 <script src="ambientes/segundo-andar/conteudo.js"></script>
+<script src="src/dados/visita-guiada.js"></script>
 <script src="src/mobile/toque.js"></script>
 <script src="src/mobile/desempenho.js"></script>
 <script src="src/mobile/instalacao.js"></script>
 <script src="src/app.js"></script>
+<script src="src/visita/visita.js"></script>
 <!-- modo VR (WebXR): porte do Orvalho-VR (Kalil Massignani da Rosa); só age com immersive-vr disponível. Ver docs/vr/ -->
 <script src="src/xr/opcoes.js"></script>
 <script src="src/xr/rig.js"></script>
@@ -305,6 +337,7 @@
 <script src="src/xr/painel.js"></script>
 <script src="src/xr/raio.js"></script>
 <script src="src/xr/elevador.js"></script>
+<script src="src/visita/visita-vr.js"></script>
 <script src="src/xr/sessao.js"></script>
 </body>
 </html>

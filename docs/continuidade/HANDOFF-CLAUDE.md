@@ -1,5 +1,10 @@
 # Handoff para o Claude
 
+> **Atualização de 08/12/2026 (Claude), visita guiada:**
+> - modo novo em `src/visita/` com o roteiro em `src/dados/visita-guiada.js` (ver `VISITA-GUIADA.md`);
+> - ganchos: `O.jogo.visita` (sem andar, interação nem autosave), `O.xr.sessao.guia()`, `raio.ocultar()`;
+> - mexeu no laço, na câmera, no save, no VR ou num ambiente do roteiro? Rode `npm run teste:visita`.
+
 > **Atualização de 08/12/2026 (Claude), modo VR:**
 > - o VR (WebXR) foi integrado a partir do Orvalho-VR, de Kalil Massignani da Rosa: `src/xr/` e `docs/vr/INTEGRACAO-WEBXR.md`;
 > - o motor só ganhou ganchos inertes fora da sessão (`O.jogo.vr`, `amb.modoVR/visibilidadeVR/fechadaEm/paradasEscada`, `O.cards`, `O.elevador.viajar`);

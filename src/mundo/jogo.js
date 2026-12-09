@@ -1,5 +1,5 @@
 /* Jogo: um renderer, uma cena, o ambiente atual, o boneco do jogador, a câmera em 3ª pessoa e a interação.
-   API: O.jogo.entrar({ continuar, aoPronto }) · sair() · pausar() · retomar() · temSalvo() · ativo() · painelAberto() */
+   API: O.jogo.entrar({ continuar, aoPronto, ambiente?, ponto?, visita? }) · sair() · pausar() · retomar() · temSalvo() · ativo() · painelAberto() */
 (function(O){
   /* Personagem: o Benben, robô do Polo Inovale (src/boneco/benben.js), é o único personagem jogável.
      O modelo mede 2,30 u do chão ao topo da cúpula; no mundo ele tem 1,30 m (1 u do mundo = 1 m), a mesma altura do boneco
@@ -20,6 +20,10 @@
   /* modo VR (src/xr/, porte do Orvalho-VR de Kalil Massignani da Rosa): ligado, a cabeça rastreada move o jogador, a câmera em
      3ª pessoa fica parada e o Benben some (a vista é a de primeira pessoa). O resto (piso, colisão, portas, NPCs, save) é o mesmo. */
   var vr = null, vrOlho = new THREE.Vector3(), vrAntes = { x: 0, z: 0 }, NEAR = 0.12, NEAR_VR = 0.05;
+  /* visita guiada (src/visita/): o visitante é levado de ponto em ponto e só observa. Ligada, não há andar, pulo, interação
+     nem autosave (o ponto da exploração livre fica intacto); fora do VR a câmera é a do roteiro (visita.camera), em 1ª pessoa.
+     h = { camera(dt, camera, st), girar(dx, dy) } */
+  var visita = null, FOV = 55;
   /* y é a altura do piso atual (0 no térreo, 4,2 m no 1º andar e valores intermediários na escada). */
   var st = { x: 0, y: 0, z: 0, rumo: 0, vx: 0, vz: 0, jy: 0, vy: 0, raio: RAIO };
   /* pulo: jy = altura acima do piso (o piso continua vindo de alturaPiso), vy = velocidade vertical.
@@ -83,7 +87,7 @@
   var KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 't', ArrowDown: 't', KeyA: 'e', ArrowLeft: 'e', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'r', ShiftRight: 'r' };
   function ligarControles(){
     window.addEventListener('keydown', function(e){
-      if (!ativo || !running || vr) return;
+      if (!ativo || !running || vr || visita) return;   // na visita guiada, as teclas são de src/visita/visita.js
       if (travado) { if (KEYMAP[e.code]) e.preventDefault(); return; }
       if (inter && inter.aberto()) { if (e.key === 'Escape') { e.preventDefault(); inter.fechar(); } return; }
       if (sentado) { // sentado: E, Enter, Espaço, Esc ou qualquer tecla de andar levanta
@@ -102,11 +106,13 @@
     canvas.addEventListener('pointerdown', function(e){ if (vr || dedoDoToque(e)) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('girando'); canvas.focus(); });
     canvas.addEventListener('pointermove', function(e){
       if (!drag || !running) return;
-      cam3.girar(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; esconderDica();
+      if (visita) { if (visita.girar) visita.girar(e.clientX - drag.x, e.clientY - drag.y); }
+      else cam3.girar(e.clientX - drag.x, e.clientY - drag.y);
+      drag.x = e.clientX; drag.y = e.clientY; esconderDica();
     });
     function soltar(){ drag = null; canvas.classList.remove('girando'); }
     canvas.addEventListener('pointerup', soltar); canvas.addEventListener('pointercancel', soltar);
-    canvas.addEventListener('wheel', function(e){ if (!running || vr) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
+    canvas.addEventListener('wheel', function(e){ if (!running || vr || visita) return; e.preventDefault(); cam3.zoom(e.deltaY); }, { passive: false });
     canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     document.addEventListener('visibilitychange', function(){
       if (!ativo || vr) return;   // em VR quem manda é a sessão: parar o desenho congelaria a imagem no headset
@@ -166,11 +172,11 @@
       if (Math.hypot(st.x - vrAntes.x, st.z - vrAntes.z) > 0.01) mexeu = true;
       player.root.position.set(st.x, st.y, st.z); player.root.rotation.y = st.rumo; player.andar(0, 0);
     }
-    else if (sentado || travado) { player.andar(0, 0); st.vx = st.vz = 0; }
+    else if (sentado || travado || visita) { player.andar(0, 0); st.vx = st.vz = 0; }
     else if (!(inter && inter.aberto())) passo(dt);
     else { player.andar(0, 0); st.vx = st.vz = 0; fisicaPulo(dt); player.root.position.y = st.y + st.jy; } // painel aberto no ar: termina a queda
     player.root.updateMatrixWorld(true);
-    var it = sentado || travado ? null : inter.atualizar(t, st, { x: Math.sin(st.rumo), z: Math.cos(st.rumo) });
+    var it = sentado || travado || visita ? null : inter.atualizar(t, st, { x: Math.sin(st.rumo), z: Math.cos(st.rumo) });
     if (it) { var ao = it.alvo || [it.x, it.y, it.z]; alvoOlhar.set(ao[0], ao[1], ao[2]); player.olharPara(alvoOlhar); } else player.soltarOlhar();
     if (pulo.fase === 2) player.erguer(0.5, 0.5);   // bracinhos sobem no ar
     gelatinaPulo(dt);
@@ -187,6 +193,7 @@
   /* ---------- pulo ---------- */
   var camAlvo = { x: 0, y: 0, z: 0 };
   function posicionarCamera(dt){
+    if (visita && visita.camera) { visita.camera(dt, camera, st); return; }
     camAlvo.x = st.x; camAlvo.z = st.z; camAlvo.y = st.y + st.jy * 0.45;
     if (conversa) cameraConversa(dt); else cam3.atualizar(camAlvo, dt, amb.colisaoCamera);
   }
@@ -371,7 +378,7 @@
 
   /* ---------- salvar a exploração (onde parou) ---------- */
   function salvar(){
-    if (!amb) return;
+    if (!amb || visita || !ativo) return;   // a visita guiada nunca grava (o ponto da exploração livre continua o mesmo); fora do jogo, nada
     salvoEm = t; mexeu = false;
     var c = cam3.estado;
     if (sentado) { var sx = st.x, sz = st.z; st.x = sentado.saida.x; st.z = sentado.saida.z; }  // salva o lugar de pé, não o assento
@@ -396,13 +403,17 @@
     entrar: function(o){
       if (!renderer && !init()) { alert('Seu navegador não conseguiu abrir o 3D (WebGL).'); return; }
       var salvo = o.continuar ? lerSalvo() : null;
+      visita = o.visita || null;   // visita guiada: já começa no 1º ponto do roteiro, sem o Benben à vista
       carregarAmbiente(salvo ? salvo.amb : (o.ambiente || O.ambientes.inicial || 'lab-ia'));
       raioDoCorpo();
-      posicionar(salvo || amb.entrada, salvo);
+      posicionar(salvo || o.ponto || amb.entrada, salvo);
       ativo = true; soltarEntrada();
-      dica.classList.remove('some'); clearTimeout(dicaTimer); dicaTimer = setTimeout(function(){ dica.classList.add('some'); }, 12000);
+      clearTimeout(dicaTimer);
+      if (visita) { dica.classList.add('some'); player.root.visible = false; inter.grupo.visible = false; if (!vr && visita.fov) { camera.fov = visita.fov; camera.updateProjectionMatrix(); } }
+      else { dica.classList.remove('some'); dicaTimer = setTimeout(function(){ dica.classList.add('some'); }, 12000); }
       size();
-      player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
+      player.update(t, 0);
+      if (visita) posicionarCamera(0); else cam3.atualizar(st, 0, amb.colisaoCamera);
       renderer.compile(scene, camera);   // compila os shaders atrás do véu
       renderer.render(scene, camera);
       iniciar();
@@ -424,17 +435,17 @@
     soltar: soltarEntrada,
     /* a mesma ação de E/Enter: levanta se estiver sentado; senão abre o que estiver em foco (mesma validação de alcance e frente) */
     interagir: function(){
-      if (!ativo || !running || travado || (inter && inter.aberto())) return false;
+      if (!ativo || !running || travado || visita || (inter && inter.aberto())) return false;
       if (sentado) { levantar(); return true; }
       if (inter && inter.atual()) { inter.abrir(); return true; }
       return false;
     },
-    pular: function(){ if (ativo && running && !travado) pular(); },
-    girarCamera: function(dx, dy){ if (running && cam3) cam3.girar(dx, dy); },
-    zoomCamera: function(d){ if (running && cam3) cam3.zoom(d); },
+    pular: function(){ if (ativo && running && !travado && !visita) pular(); },
+    girarCamera: function(dx, dy){ if (!running) return; if (visita) { if (visita.girar) visita.girar(dx, dy); } else if (cam3) cam3.girar(dx, dy); },
+    zoomCamera: function(d){ if (running && cam3 && !visita) cam3.zoom(d); },
     /* o que o botão de interação mostra agora: null, ou { rotulo, levantar } */
     interacao: function(){
-      if (!ativo || !running || travado || (inter && inter.aberto())) return null;
+      if (!ativo || !running || travado || visita || (inter && inter.aberto())) return null;
       if (sentado) return { rotulo: 'Levantar', levantar: true };
       var it = inter && inter.atual(); return it ? { rotulo: it.rotulo || 'Interagir', levantar: false } : null;
     },
@@ -445,6 +456,56 @@
       if (!renderer) return null;
       if (dpr != null && MOVEL) { dpr = Math.max(1, Math.min(dpr, window.devicePixelRatio || 1, 2)); if (Math.abs(dpr - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(dpr); size(); } }
       return renderer.getPixelRatio();
+    },
+    /* ---------- visita guiada (src/visita/visita.js) ----------
+       Liga e desliga o modo, leva o jogador de ponto em ponto (sob a cortina ou o véu do VR) e, ao fim, devolve a exploração
+       livre no ponto salvo. Nada aqui grava no localStorage. */
+    visita: {
+      ligar: function(h){
+        if (sentado) levantar();
+        if (inter) { inter.fechar(); inter.limpar(); }
+        soltarPulo(); soltarEntrada(); st.vx = st.vz = 0;
+        visita = h; player.root.visible = false;
+        if (inter) inter.grupo.visible = false;   // sem as bolhas dos pontos de interação: na visita só se observa
+        document.getElementById('aviso').hidden = true; dica.classList.add('some');
+        if (!vr && h.fov) { camera.fov = h.fov; camera.updateProjectionMatrix(); }
+        if (ativo && !running) iniciar();
+      },
+      desligar: function(){
+        if (!visita) return;
+        visita = null;
+        if (inter) inter.grupo.visible = true;
+        if (vr) return;   // em VR o Benben segue oculto (1ª pessoa)
+        player.root.visible = true;
+        camera.fov = FOV; camera.updateProjectionMatrix();
+        cam3.atras(st.rumo); player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
+      },
+      ativa: function(){ return !!visita; },
+      /* monta o ambiente (se for outro) e põe o jogador no ponto { x, y, z, rumo }; síncrono, para rodar com a vista coberta */
+      levar: function(id, ponto){
+        if (!renderer || !O.ambientes.lista[id]) return false;
+        if (inter) inter.fechar();
+        if (sentado) levantar();
+        clearTimeout(fecharPortas);
+        if (!amb || amb.def.id !== id) carregarAmbiente(id);
+        inter.grupo.visible = false;
+        posicionar(ponto, null);
+        player.root.visible = false;
+        player.update(t, 0);
+        renderer.compile(scene, camera);
+        return true;
+      },
+      /* fim da visita → exploração livre: o ponto salvo (ou a entrada do prédio), com a câmera de antes */
+      explorar: function(){
+        if (!renderer) return false;
+        var s = lerSalvo(), id = s ? s.amb : (O.ambientes.inicial || 'lab-ia');
+        if (!amb || amb.def.id !== id) carregarAmbiente(id);
+        posicionar(s || amb.entrada, s);
+        player.update(t, 0);
+        if (vr) player.root.visible = false; else cam3.atualizar(st, 0, amb.colisaoCamera);
+        renderer.compile(scene, camera);
+        return true;
+      }
     },
     /* ---------- modo VR (src/xr/sessao.js) ----------
        h = { passo(dt, amb, st, raio), olho(v3), antesDeDesenhar(dt)?, depoisDeDesenhar(dt)?, pontoSeguro()? } */

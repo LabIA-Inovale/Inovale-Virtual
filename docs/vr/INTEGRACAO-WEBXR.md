@@ -126,6 +126,13 @@ sessão preservada, ponto salvo, saída por B segurado dentro da cabine, volta �
 
 É **emulação**: não mede desempenho do Quest, conforto, legibilidade real nem a mira à mão. A validação física é feita no Meta Quest.
 
+## Visita guiada em VR (08/12/2026)
+
+`src/visita/visita-vr.js` é criado pela sessão (`O.xr.sessao.guia()`) e só age com a visita guiada ativa. Enquanto isso,
+substitui a locomoção, o laser dos pontos e o elevador: o gatilho avança, A/X voltam, o laser só aparece no card. A transição é
+uma vinheta que fecha mais um fade, sem mover a câmera. Os módulos do Kalil ganharam só `raio.ocultar()` e o `entrar(o)` da sessão.
+Ver `docs/continuidade/VISITA-GUIADA.md`.
+
 ## Pendências conhecidas
 
 - Validar no Quest 3S: fps no pior ponto do Hall, legibilidade dos cards, tamanho do painel do elevador, conforto do véu.

@@ -12,7 +12,7 @@
    - "Se arruma": body.em-vr esconde HUD e DOM; teclado, mouse e câmera em 3ª pessoa param (O.jogo.vr). Ao sair, tudo volta.
    - Sair: segurar B (controle direito) por 1,5 s; o anel enche e o controle vibra ao completar. B rápido = ação curta (aoBCurto):
      fecha o card, levanta do assento, sai da cabine do elevador. O botão do sistema (Meta) também encerra a sessão.
-   API: O.xr.sessao = { suportado(), ativa(), entrar(), sair(), tipo(), hz(), medidor(), painelLog(), anel(), locomocao(), maos(),
+   API: O.xr.sessao = { suportado(), ativa(), entrar(o?), sair(), guia(), tipo(), hz(), medidor(), painelLog(), anel(), locomocao(), maos(),
         raio(), elevador(), painel(), aviso(), aoBCurto(fn) } */
 (function(O){
   O.xr = O.xr || {};
@@ -22,6 +22,9 @@
   var P = O.plataforma || {}, headset = !!P.headset, movel = !!P.movel;
   var suportado = false, sessao = null, iniciando = false, tipo = null, rig = null, medidor = null, espaco = null, painelLog = null;
   var botoes = null, anel = null, veu = null, aviso = null, loc = null, maos = null, raioXR = null, elevadorVR = null, painel = null;
+  /* visita guiada (src/visita/visita-vr.js): enquanto ativa, assume o controle (gatilho avança, A/X volta) no lugar da locomoção,
+     do laser e do elevador; fora dela não faz nada */
+  var guia = null;
   /* B (controle direito): segurar SAIR_B s sai do VR; um toque curto (soltar antes de B_CURTO s) faz a ação curta aprovada
      (fechar o card, levantar, sair da cabine). Soltar entre B_CURTO e SAIR_B não faz nada (desistiu de sair).
      O anel aparece depois de ANEL_DESDE s, para o toque curto não piscar nada. */
@@ -54,7 +57,8 @@
   if (navigator.xr && navigator.xr.addEventListener) navigator.xr.addEventListener('devicechange', detectar);
   detectar();
 
-  function entrar(){
+  /* o.montar (opcional): monta o jogo de outro jeito (visita guiada: já no 1º ponto do roteiro); devolve false se não montou */
+  function entrar(o){
     if (!suportado || sessao || iniciando) return;
     if (O.elevador && O.elevador.aberto()) { mensagem('Feche o painel do elevador antes de entrar em VR.'); return; }
     mensagem('');
@@ -65,7 +69,7 @@
     iniciando = true;
     if (!O.jogo.ativo()) {
       /* tela inicial: monta o jogo agora, no ponto salvo (ou na entrada), sem esperar o véu ser pintado */
-      if (!O.app.entrar(O.jogo.temSalvo(), { imediato: true })) {
+      if (!(o && o.montar ? o.montar() : O.app.entrar(O.jogo.temSalvo(), { imediato: true }))) {
         pedido.then(function(s){ s.end(); }, function(){}); iniciando = false; return;
       }
     }
@@ -108,6 +112,8 @@
           aoEntrar: function(){ if (painel) painel.fechar(); } });
         raioXR = O.xr.criarRaio({ rig: rig, maos: maos, botoes: botoes, veu: veu, aviso: aviso, loc: loc, cena: ctx.scene, camera: ctx.camera, elevador: elevadorVR, painel: painel,
           raioCorpo: function(){ var c = O.jogo.vr.contexto(); return c ? c.raio : 0.33; } });
+        if (O.visita && O.visita.criarVR) guia = O.visita.criarVR({ renderer: r, camera: ctx.camera, rig: rig, botoes: botoes, aviso: aviso, maos: maos, cena: ctx.scene,
+          loc: loc, raio: raioXR, painel: painel, elevador: elevadorVR });
         bSaindo = false;
         espaco = r.xr.getReferenceSpace();
         if (espaco && espaco.addEventListener) espaco.addEventListener('reset', aoReset);   // recentrar do sistema
@@ -119,11 +125,13 @@
             ambQuadro = amb; medidor.quadroInicio();
             botoes.ler(dt); vigiarB(s);
             veu.passo(dt); aviso.passo(dt);
-            loc.passo(dt, amb, st, raio);
+            var guiada = !!(guia && guia.ativa());
+            if (guia) guia.passo(dt, guiada);   // transição da visita (roda até clarear, mesmo ao sair dela) e altura da vista
+            if (!guiada) loc.passo(dt, amb, st, raio);   // visita guiada: sem andar, teleporte, pulo, laser do mundo nem elevador
             rig.passo(dt, amb, st, raio);
             maos.passo();
-            raioXR.passo(dt, amb, st);
-            elevadorVR.passo(dt);
+            if (guiada) guia.depois(dt);
+            else { raioXR.passo(dt, amb, st); elevadorVR.passo(dt); }
           },
           pontoSeguro: function(){ return elevadorVR ? elevadorVR.pontoSeguro() : null; },
           olho: rig.olho,
@@ -137,7 +145,7 @@
       });
     }).catch(function(e){ desmontar(ctx); try { s.end(); } catch (x) {} falha(e); });
   }
-  function aoReset(){ if (rig) rig.centrar(); if (loc) loc.medirPostura(); }   // recentralizar do sistema (segurar o botão Meta)
+  function aoReset(){ if (rig) rig.centrar(); if (loc) loc.medirPostura(); if (guia) guia.medirPostura(); }   // recentralizar do sistema (segurar o botão Meta)
 
   /* taxa de quadros: pede a suportada mais próxima de op.hz (0 = não pede). session.frameRate diz a que ficou ativa.
      Sem updateTargetFrameRate (navegador sem a extensão), vale a do navegador e o medidor mostra "padrão". */
@@ -207,6 +215,7 @@
     if (cv && jogoEl && cv.parentNode === jogoEl && jogoEl.firstElementChild !== cv) jogoEl.insertBefore(cv, jogoEl.firstChild);
     O.jogo.vr.desligar();
     document.body.classList.remove('em-vr');
+    if (O.visita && O.visita.aoSairVR) O.visita.aoSairVR();   // a visita guiada segue na tela (ou volta ao menu, se pedido)
     var veuDom = document.getElementById('veu'); if (veuDom && !veuDom.hidden && !veuDom.classList.contains('some')) O.app.esconderVeu();
     sessao = null; iniciando = false; acoesB = [];
     console.info('[Orvalho VR] sessão encerrada');
@@ -217,6 +226,7 @@
     ambVR = null;
     if (painelLog) { painelLog.dispose(); painelLog = null; }
     if (elevadorVR) { elevadorVR.dispose(); elevadorVR = null; }   // antes do rig e da locomoção: dentro da cabine, volta para diante das portas
+    if (guia) { guia.dispose(); guia = null; }
     if (raioXR) { raioXR.dispose(); raioXR = null; }
     if (painel) { painel.dispose(); painel = null; }
     if (maos) { maos.dispose(); maos = null; }
@@ -239,8 +249,8 @@
       : 'Não foi possível entrar em VR (' + txt + '). O passeio continua aqui na tela.');
   }
 
-  if (btnInicio) btnInicio.addEventListener('click', entrar);
-  if (btnHud) btnHud.addEventListener('click', entrar);
+  if (btnInicio) btnInicio.addEventListener('click', function(){ entrar(); });
+  if (btnHud) btnHud.addEventListener('click', function(){ entrar(); });
 
   O.xr.sessao = {
     suportado: function(){ return suportado; },
@@ -257,6 +267,7 @@
     maos: function(){ return maos; },
     raio: function(){ return raioXR; },
     elevador: function(){ return elevadorVR; },
+    guia: function(){ return guia; },
     aviso: function(){ return aviso; },
     /* leva o jogador a um ponto { x, y, z, rumo } do ambiente atual (diagnóstico e testes): a cabeça é recentralizada lá */
     levarA: function(p){

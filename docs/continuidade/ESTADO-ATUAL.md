@@ -1,5 +1,13 @@
 # Estado atual do Orvalho
 
+> **Visita guiada (08/12/2026, branch `feat/visita-guiada`):**
+> - menu inicial com "Exploração livre" (o fluxo de sempre), "Visita guiada" e, com headset, "Visita guiada em VR";
+> - 15 pontos, da fachada ao Lab IA, num roteiro único (`src/dados/visita-guiada.js`) para computador, celular e VR;
+> - sem andar, elevador nem analógicos: olhar ao redor e avançar (botão, setas ou gatilho), voltar (botão, ← ou A/X);
+>   transição por vinheta + fade, sem mover a câmera;
+> - a visita não grava; a exploração livre segue do ponto salvo;
+> - leia `VISITA-GUIADA.md`; validado em emulação (`npm run teste:visita`), ainda não num headset físico.
+
 > **Modo VR / WebXR (08/12/2026, branch `feat/webxr-integracao`):**
 > - porte seletivo do Orvalho-VR (Kalil Massignani da Rosa) para `src/xr/`; documentação em `docs/vr/INTEGRACAO-WEBXR.md` (estado atual) e os originais do Kalil em `docs/vr/`;
 > - "Entrar em VR" só com `immersive-vr` disponível; Quest Browser é `headset` (não exige o PWA); Benben em 1ª pessoa (só os braços, nas mãos), altura dos olhos rastreada;

@@ -25,4 +25,5 @@ Regras essenciais:
 - Rode `npm run teste:tudo` após mudanças no motor, Hall, avatar, câmera ou persistência.
 - VR (WebXR): `src/xr/` (porte do Orvalho-VR, de Kalil Massignani da Rosa; preserve os créditos), documentado em `docs/vr/INTEGRACAO-WEBXR.md`. Rode `npm run teste:vr` após mexer no laço, câmera, elevador, cards ou plataforma. Não altere o repositório Orvalho-VR.
 - Celular e PWA: camada própria (`src/plataforma.js`, `src/mobile/`, `css/mobile.css`, `sw.js`), descrita em `docs/continuidade/MOBILE-PWA.md`. Arquivo novo no `index.html` entra também em `ARQUIVOS` do `sw.js`; rode `npm run teste:mobile`.
+- Visita guiada: roteiro único em `src/dados/visita-guiada.js` (computador, celular e VR), código em `src/visita/`, documentado em `docs/continuidade/VISITA-GUIADA.md`. A visita nunca grava o ponto salvo; não use pontos em `fechadas` nem no interior das salas do 2º andar. Rode `npm run teste:visita` após mexer no roteiro, no laço, na câmera, no save ou no VR.
 - Preserve as alterações existentes no Git; não faça push nem commit sem pedido do usuário.
