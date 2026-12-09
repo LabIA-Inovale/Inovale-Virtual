@@ -103,7 +103,9 @@
     if (!est.ativa || est.transicao) return false;
     i = clamp(i, 0, N - 1);
     if (i === est.i && est.modo !== 'sair') return false;
-    return transicao(transicaoDe(R.pontos[i]), function(){ chegar(i); });
+    var ok = transicao(transicaoDe(R.pontos[i]), function(){ chegar(i); });
+    if (ok) som(i > est.i ? 'visita-avancar' : i < est.i ? 'visita-voltar' : 'visita-transicao');   // src/audio/mundo.js
+    return ok;
   }
   function avancar(){ if (est.modo === 'etapa') return irPara(est.i + 1); return false; }
   function voltar(){
@@ -112,13 +114,17 @@
   }
   function encerrar(){ if (!est.ativa || est.transicao || est.modo !== 'etapa') return false; est.modo = 'sair'; atualizarCard(); return true; }
   function continuar(){ if (est.modo !== 'sair') return false; est.modo = R.pontos[est.i].fim ? 'fim' : 'etapa'; atualizarCard(); return true; }
-  function repetir(){ if (!est.ativa || est.transicao) return false; return transicao(transicaoDe(R.pontos[0]), function(){ chegar(0); }); }
+  function repetir(){ if (!est.ativa || est.transicao) return false; var ok = transicao(transicaoDe(R.pontos[0]), function(){ chegar(0); }); if (ok) som('visita-transicao'); return ok; }
+  /* som da visita (sem narração): cristal de avanço/retorno e o brilho da passagem; a trilha continua */
+  function som(nome){ if (O.somMundo) O.somMundo.evento(nome); }
+  function trilha(m){ if (O.somMusica) O.somMusica.modo(m); }
   /* exploração livre: do ponto salvo (ou da entrada do prédio), como o botão do menu; a visita não gravou nada */
   function explorar(){
     if (!est.ativa || est.transicao) return false;
+    som('visita-transicao');
     return transicao(R.transicao, function(){
       var g = guia();
-      est.ativa = false;
+      est.ativa = false; trilha('livre');
       O.jogo.visita.desligar();
       O.jogo.visita.explorar();
       if (g) g.desativar();
@@ -138,6 +144,7 @@
   /* ---------- início ---------- */
   function preparar(){
     est.ativa = true; est.i = 0; est.modo = 'etapa'; est.transicao = false; est.menuAoSair = false;
+    trilha('visita');   // faixas mais calmas a partir da próxima; a atual segue
     var p = R.pontos[0];
     olhar.yaw = (p.rumo || 0) * RAD; olhar.pitch = (p.inclinacao || 0) * RAD;
     return p;
@@ -164,7 +171,7 @@
     return true;
   }
   function limpar(){
-    est.ativa = false; est.transicao = false; est.menuAoSair = false;
+    est.ativa = false; est.transicao = false; est.menuAoSair = false; trilha('livre');
     if (O.jogo.visita.ativa()) O.jogo.visita.desligar();
     cortina.classList.remove('fechada'); cortina.hidden = true;
     esconderUI();
@@ -209,6 +216,7 @@
   });
   window.addEventListener('keydown', function(e){
     if (!est.ativa || !O.jogo.ativo() || document.body.classList.contains('em-vr')) return;
+    if (e.target && e.target.closest && e.target.closest('.som-painel, .som-creditos')) return;   // controles de áudio
     var emBotao = e.target && e.target.closest && e.target.closest('button, a');
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || (!emBotao && (e.key === ' ' || e.key === 'Enter'))) {
       e.preventDefault(); if (!e.repeat) { if (est.modo === 'etapa') avancar(); }

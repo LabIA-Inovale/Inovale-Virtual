@@ -411,6 +411,8 @@
       erguer: function(L, R){ raiseLT = L; raiseRT = R; },
       andar: function(v, c){ speed = v; wT = Math.min(v / 2.2, 1.5); curva = c || 0; if (v < 0.05) curva = 0; },
       apertar: function(a){ apertoT = clamp(a, 0, 1); },
+      /* pisadas desde que começou a andar (cada meia volta da fase é um pé no chão): os passos do som (src/audio/) */
+      passos: function(){ return Math.floor(ph / Math.PI); },
       sentar: function(v){ sitT = v ? 1 : 0; if (v) { wT = 0; speed = 0; } },
       sentado: function(){ return sitT > 0.5; },
       tall: function(){ return 0; },

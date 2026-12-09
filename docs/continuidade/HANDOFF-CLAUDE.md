@@ -1,5 +1,11 @@
 # Handoff para o Claude
 
+> **Atualização de 09/12/2026 (Claude), identidade sonora:**
+> - áudio em `src/audio/` com efeitos visuais em `src/mundo/feedback.js` (ver `IDENTIDADE-SONORA.md`); licenças em `docs/audio/LICENCAS-AUDIO.md`, só CC0;
+> - a trilha (8 faixas, ~21 min) e os efeitos ficam em `assets/audio/` e são publicados pelo Pages, mas ficam fora do cache de instalação do PWA;
+> - ganchos: `O.som.quadro` depois do render, eventos em `jogo.js`, `npcs.reagir`, `O.jogo.reagirNPC`, `botoes.consumir`, painel de som no VR (grip esquerdo);
+> - antes de acrescentar uma faixa, confira a licença e registre-a nos dois lugares.
+
 > **Atualização de 08/12/2026 (Claude), visita guiada:**
 > - modo novo em `src/visita/` com o roteiro em `src/dados/visita-guiada.js` (ver `VISITA-GUIADA.md`);
 > - ganchos: `O.jogo.visita` (sem andar, interação nem autosave), `O.xr.sessao.guia()`, `raio.ocultar()`;

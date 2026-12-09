@@ -151,6 +151,10 @@ ao Lab IA, sem andar nem usar o elevador: olha-se ao redor (mouse, dedo ou cabe�
 os pontos, a vista escurece e clareia, sem mover a câmera. A visita não grava nada. O roteiro fica num arquivo só,
 `src/dados/visita-guiada.js`; detalhes em `docs/continuidade/VISITA-GUIADA.md`.
 
+## Som e música
+
+Uma trilha instrumental Frutiger Aero (8 faixas em domínio público, CC0) começa no primeiro toque. Benben, personagens, portas, elevador e ambientes têm sons próprios, com áudio espacial. O som pode ser ligado e desligado no menu inicial, e os volumes ficam no botão de som do HUD (no VR, no grip esquerdo). Os créditos estão no próprio jogo. Detalhes em `docs/continuidade/IDENTIDADE-SONORA.md`; licenças em `docs/audio/LICENCAS-AUDIO.md`.
+
 ## Realidade virtual (WebXR)
 
 Num navegador com realidade virtual imersiva (Meta Quest Browser, por exemplo), a tela inicial e o HUD mostram **Entrar em VR**.

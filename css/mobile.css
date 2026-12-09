@@ -288,3 +288,9 @@ html.toque .visita-acoes .btn, html.toque .visita-fim .btn{min-height:56px}
   html.toque .visita-encerrar span{display:none}
   html.toque .visita-progresso{margin-right:52px}
 }
+
+/* painel de som no celular: controles maiores para o dedo, abaixo do HUD */
+html.toque .som-painel{top:calc(max(10px, env(safe-area-inset-top,0px)) + 52px); right:max(12px, env(safe-area-inset-right,0px)); width:min(320px, calc(100% - 24px))}
+html.toque .som-faixa{padding:9px 0}
+html.toque .som-faixa input[type=range]{height:32px}
+html.toque .som-x{width:42px; height:42px}

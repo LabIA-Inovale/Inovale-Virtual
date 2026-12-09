@@ -1,5 +1,12 @@
 # Estado atual do Orvalho
 
+> **Identidade sonora (09/12/2026, branch `feat/identidade-sonora`):**
+> - **trilha:** 8 faixas instrumentais CC0 (~21 min), em ordem aleatória com crossfade; não reinicia ao trocar de andar, abrir card, usar o elevador ou entrar no VR;
+> - **efeitos:** Kenney CC0 mais sons sintetizados originais, com áudio espacial por andar;
+> - **personagens:** reagem à conversa e ao esbarrão (olhar, aceno, surpresa, brilho e som curto, sem voz);
+> - **controles:** chave de som no menu, painel no HUD (mudo e três volumes), créditos musicais, painel no VR (grip esquerdo);
+> - leia `IDENTIDADE-SONORA.md` e `docs/audio/LICENCAS-AUDIO.md`. Validado em emulação e no navegador do computador, não num headset físico.
+
 > **Visita guiada (08/12/2026, branch `feat/visita-guiada`):**
 > - menu inicial com "Exploração livre" (o fluxo de sempre), "Visita guiada" e, com headset, "Visita guiada em VR";
 > - 15 pontos, da fachada ao Lab IA, num roteiro único (`src/dados/visita-guiada.js`) para computador, celular e VR;

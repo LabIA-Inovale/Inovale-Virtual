@@ -16,6 +16,8 @@
 (function(O){
   O.xr = O.xr || {};
   var INDICE = { gatilho: 0, grip: 1, stick: 3, a: 4, x: 4, b: 5, y: 5 };
+  /* consumir(lado, nome) (09/12/2026): a borda "apertou" deste quadro já foi usada (o painel de som do VR usa: o gatilho
+     sobre o painel não chega ao laser do mundo nem à visita guiada) */
 
   O.xr.criarBotoes = function(sessao){
     var est = {}, primeira = {};   // est[lado][nome] = { pressionado, apertou, soltou, seg }
@@ -58,7 +60,8 @@
       var i = a.length >= 4 ? 2 : 0;
       return { x: +a[i] || 0, y: +a[i + 1] || 0 };
     }
-    return { ler: ler, botao: botao, vibrar: vibrar, eixos: eixos, fonte: fonte };
+    function consumir(lado, nome){ var e = est[lado], s = e && e[nome]; if (s) s.apertou = false; }
+    return { ler: ler, botao: botao, vibrar: vibrar, eixos: eixos, fonte: fonte, consumir: consumir };
   };
 
   /* aviso curto preso à vista (atalhos: "MOVIMENTO: TELEPORTE"). Pílula com borda grossa e brilho de gota; redesenha só ao

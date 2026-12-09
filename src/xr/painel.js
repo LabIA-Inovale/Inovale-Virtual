@@ -254,6 +254,7 @@
     }
     function abrirEmpresa(id){
       var e = O.institucional.empresa(id); if (!e || !atual) return;
+      if (O.som) O.som.ui('selecao');   // som da interface (src/audio/): o mesmo da tela
       pilha.push({ c: atual.c, voltar: atual.voltar, rolagem: rolagem });
       atual = { c: O.cards.resolver({ empresa: id }), voltar: atual.c.titulo || 'Voltar' };
       rolagem = 0; focoId = null; desenharTudo();
@@ -261,11 +262,13 @@
     }
     function voltar(){
       var p = pilha.pop(); if (!p) return;
+      if (O.som) O.som.ui('voltar');
       atual = { c: p.c, voltar: p.voltar }; focoId = null; desenharCabecalho(); desenharCorpo(); rolagem = p.rolagem; aplicarRolagem(); desenharRodape();
     }
     function fechar(){
       if (!grupo.visible) return;
       grupo.visible = false; atual = null; pilha = []; focoId = null;
+      if (O.som) O.som.ui('fechar');
       if (tirarB) { tirarB(); tirarB = null; }
       console.info('[Orvalho VR] card fechado');
     }
@@ -277,6 +280,8 @@
         mostrar(O.cards.de(idAmbiente, it), null);
         if (!atual.c.titulo) { atual.c.titulo = it.rotulo || ''; desenharCabecalho(); }
         colocar(); grupo.visible = true; deslizando = 0; foraHa = 0;
+        /* pessoa: a reação dela (olhar, aceno, brilho e som); o resto: o cristal de abrir */
+        if (!(it.npc && O.jogo.reagirNPC && O.jogo.reagirNPC(it.npc)) && O.somMundo) O.somMundo.evento('abrir-card');
         if (!tirarB && O.xr.sessao) tirarB = O.xr.sessao.aoBCurto(function(){ if (!grupo.visible) return false; if (pilha.length) voltar(); else fechar(); return true; });
         console.info('[Orvalho VR] card aberto: ' + (it.id || it.conteudo) + ' · ' + (atual.c.titulo || ''));
       },

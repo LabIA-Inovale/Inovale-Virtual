@@ -13,7 +13,7 @@
    - Sair: segurar B (controle direito) por 1,5 s; o anel enche e o controle vibra ao completar. B rápido = ação curta (aoBCurto):
      fecha o card, levanta do assento, sai da cabine do elevador. O botão do sistema (Meta) também encerra a sessão.
    API: O.xr.sessao = { suportado(), ativa(), entrar(o?), sair(), guia(), tipo(), hz(), medidor(), painelLog(), anel(), locomocao(), maos(),
-        raio(), elevador(), painel(), aviso(), aoBCurto(fn) } */
+        raio(), elevador(), painel(), som(), aviso(), aoBCurto(fn) } */
 (function(O){
   O.xr = O.xr || {};
   var TIPOS = ['local-floor', 'bounded-floor', 'local'];
@@ -22,6 +22,7 @@
   var P = O.plataforma || {}, headset = !!P.headset, movel = !!P.movel;
   var suportado = false, sessao = null, iniciando = false, tipo = null, rig = null, medidor = null, espaco = null, painelLog = null;
   var botoes = null, anel = null, veu = null, aviso = null, loc = null, maos = null, raioXR = null, elevadorVR = null, painel = null;
+  var somVR = null;   // painel de som (src/audio/painel-vr.js): grip esquerdo
   /* visita guiada (src/visita/visita-vr.js): enquanto ativa, assume o controle (gatilho avança, A/X volta) no lugar da locomoção,
      do laser e do elevador; fora dela não faz nada */
   var guia = null;
@@ -108,6 +109,7 @@
         loc = O.xr.criarLocomocao({ renderer: r, camera: ctx.camera, rig: rig, botoes: botoes, veu: veu, aviso: aviso, teste: false });
         maos = O.xr.criarMaos({ renderer: r, rig: rig, botoes: botoes, player: ctx.player, cena: ctx.scene, oculto: false });
         painel = O.xr.criarPainelCards({ cena: ctx.scene, camera: ctx.camera, botoes: botoes });
+        if (O.som && O.som.criarPainelVR) somVR = O.som.criarPainelVR({ cena: ctx.scene, camera: ctx.camera, botoes: botoes, maos: maos, aviso: aviso });
         elevadorVR = O.xr.criarElevadorVR({ rig: rig, loc: loc, veu: veu, aviso: aviso, botoes: botoes, cena: ctx.scene, camera: ctx.camera,
           aoEntrar: function(){ if (painel) painel.fechar(); } });
         raioXR = O.xr.criarRaio({ rig: rig, maos: maos, botoes: botoes, veu: veu, aviso: aviso, loc: loc, cena: ctx.scene, camera: ctx.camera, elevador: elevadorVR, painel: painel,
@@ -130,6 +132,7 @@
             if (!guiada) loc.passo(dt, amb, st, raio);   // visita guiada: sem andar, teleporte, pulo, laser do mundo nem elevador
             rig.passo(dt, amb, st, raio);
             maos.passo();
+            if (somVR) somVR.passo(dt);   // antes do laser e da visita: o gatilho sobre o painel de som é dele
             if (guiada) guia.depois(dt);
             else { raioXR.passo(dt, amb, st); elevadorVR.passo(dt); }
           },
@@ -227,6 +230,7 @@
     if (painelLog) { painelLog.dispose(); painelLog = null; }
     if (elevadorVR) { elevadorVR.dispose(); elevadorVR = null; }   // antes do rig e da locomoção: dentro da cabine, volta para diante das portas
     if (guia) { guia.dispose(); guia = null; }
+    if (somVR) { somVR.dispose(); somVR = null; }
     if (raioXR) { raioXR.dispose(); raioXR = null; }
     if (painel) { painel.dispose(); painel = null; }
     if (maos) { maos.dispose(); maos = null; }
@@ -266,6 +270,7 @@
     locomocao: function(){ return loc; },
     maos: function(){ return maos; },
     raio: function(){ return raioXR; },
+    som: function(){ return somVR; },
     elevador: function(){ return elevadorVR; },
     guia: function(){ return guia; },
     aviso: function(){ return aviso; },

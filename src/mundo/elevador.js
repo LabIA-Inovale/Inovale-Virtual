@@ -52,7 +52,14 @@
         paradas.push({ piso: pa.piso, g: g, fe: fe, fd: fd, volE: volE, volD: volD, alvo: 0, a: 0 });
       });
       return {
-        porta: function(piso, aberta){ paradas.forEach(function(p){ if (p.piso === piso) p.alvo = aberta ? 1 : 0; }); },
+        porta: function(piso, aberta){
+          paradas.forEach(function(p){
+            var alvo = aberta ? 1 : 0;
+            /* som das portas (src/audio/mundo.js): posicional, na parada que mexeu, só quando muda */
+            if (p.piso === piso && p.alvo !== alvo && O.somMundo) O.somMundo.elevador('portas', { x: p.g.position.x, y: p.g.position.y + 1.1, z: p.g.position.z });
+            if (p.piso === piso) p.alvo = alvo;
+          });
+        },
         /* para testes: posição x (mundo) de cada folha e qual metade da arte ela mostra (offset 0 = metade esquerda) */
         folhas: function(piso){ var p = paradas.filter(function(q){ return q.piso === piso; })[0]; if (!p) return []; return [p.fe, p.fd].map(function(f){ var v = new THREE.Vector3(); f.getWorldPosition(v); return { x: +v.x.toFixed(3), metade: f.material.map.offset.x ? 'direita' : 'esquerda' }; }); },
         aberta: function(piso){ var p = paradas.filter(function(q){ return q.piso === piso; })[0]; return p ? p.a : 0; },
@@ -94,11 +101,12 @@
        portas fecham, visor e texto, mover, portas do destino abrem, fim. h = { portas(piso, aberta), mover(destino), fim(),
        texto(t), visor(piso, sentido) }. Devolve os timers (para cancelar). */
     viajar: function(atual, destino, h){
-      var ts = [], sentido = destino > atual ? 'sobe' : 'desce';
+      var ts = [], sentido = destino > atual ? 'sobe' : 'desce', som = O.somMundo;
+      if (O.som) O.som.ui('selecao');   // seleção do pavimento (tela e VR)
       h.texto('Portas fechando…'); h.portas(atual, false);
-      ts.push(setTimeout(function(){ h.texto('Em viagem para o ' + O.elevador.nome(destino) + '…'); h.visor(atual, sentido); }, 650));
+      ts.push(setTimeout(function(){ if (som) som.elevador('viagem'); h.texto('Em viagem para o ' + O.elevador.nome(destino) + '…'); h.visor(atual, sentido); }, 650));
       ts.push(setTimeout(function(){ h.visor(destino, sentido); }, 1250));
-      ts.push(setTimeout(function(){ h.mover(destino); h.portas(destino, true); h.visor(destino, ''); h.texto('Chegamos. Portas abrindo…'); }, 1650));
+      ts.push(setTimeout(function(){ h.mover(destino); if (som) som.elevador('chegada'); h.portas(destino, true); h.visor(destino, ''); h.texto('Chegamos. Portas abrindo…'); }, 1650));
       ts.push(setTimeout(function(){ h.fim(); }, 2100));
       return ts;
     },

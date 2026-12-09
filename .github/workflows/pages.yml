@@ -28,7 +28,7 @@ jobs:
       - name: Montar o site (só os arquivos do jogo)
         run: |
           mkdir -p _site
-          cp -R index.html css src ambientes vendor manifest.webmanifest sw.js icones logos _site/
+          cp -R index.html css src ambientes vendor manifest.webmanifest sw.js icones logos assets _site/
           # versão do service worker = commit publicado: cada publicação vira uma versão nova, com cache próprio
           sed -i "s/__VERSAO__/${GITHUB_SHA::12}/" _site/sw.js
           grep -q "${GITHUB_SHA::12}" _site/sw.js

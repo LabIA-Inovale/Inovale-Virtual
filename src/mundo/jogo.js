@@ -47,6 +47,7 @@
     camera = new THREE.PerspectiveCamera(55, 1, NEAR, 240);
     scene.environment = O.estudio(renderer, { quente: true });
     var key = new THREE.DirectionalLight(0xffffff, 0.35); key.position.set(-2, 3.5, 4); scene.add(key);
+    if (O.feedback) O.feedback.preparar(scene);   // brilhos e ondulações das reações (src/mundo/feedback.js)
     clock = new THREE.Clock();
     cam3 = O.criarCameraTerceira(camera, { altura: 1.30 * ALTURA / 1.70 + 0.05, dist: 2.9, distMin: 1.6, distMax: 4.4 });
     player = O.criarBenBen({ sombra: true, passo: 0.62 });   // passinhos curtos de robô
@@ -64,7 +65,7 @@
     var def = O.ambientes.lista[id];
     amb = O.montarAmbiente(def); scene.add(amb.grupo);
     inter = O.criarInteracao({ camera: camera, canvas: canvas, itens: amb.interativos, conteudo: O.conteudo[id],
-      aoAbrir: function(it){ soltarEntrada(); if (it && it.npc && it.alvo) conversar(it); }, aoFechar: function(){ encerrarConversa(); },
+      aoAbrir: function(it){ soltarEntrada(); if (it && it.npc && it.alvo) conversar(it); somAbrir(it); }, aoFechar: function(){ encerrarConversa(); somEvento('fechar-card'); },
       aoAcao: function(acao){
         if (acao && acao.ambiente) irPara(acao.ambiente);
         else if (acao && acao.elevador && O.elevador) abrirElevador();
@@ -88,6 +89,7 @@
   function ligarControles(){
     window.addEventListener('keydown', function(e){
       if (!ativo || !running || vr || visita) return;   // na visita guiada, as teclas são de src/visita/visita.js
+      if (e.target && e.target.closest && e.target.closest('.som-painel, .som-creditos')) return;   // controles de áudio: as setas são deles
       if (travado) { if (KEYMAP[e.code]) e.preventDefault(); return; }
       if (inter && inter.aberto()) { if (e.key === 'Escape') { e.preventDefault(); inter.fechar(); } return; }
       if (sentado) { // sentado: E, Enter, Espaço, Esc ou qualquer tecla de andar levanta
@@ -147,6 +149,7 @@
     if (pisoResolvido == null) { p.x = st.x; p.z = st.z; pisoResolvido = st.y; st.vx = st.vz = 0; }
     var vReal = Math.hypot(p.x - st.x, p.z - st.z) / Math.max(dt, 1e-4);
     st.x = p.x; st.z = p.z;
+    somContato(Math.hypot(st.vx, st.vz), vReal, dt);
     /* acompanha a rampa dos degraus sem saltos; ao parar, termina exatamente apoiado no piso. */
     st.y += (pisoResolvido - st.y) * (1 - Math.exp(-dt * 18));
     if (Math.abs(st.y - pisoResolvido) < 0.002) st.y = pisoResolvido;
@@ -188,6 +191,7 @@
     else amb.atualizar(t, camera.position, st, posicionarCamera, dt);
     renderer.render(scene, camera);
     if (vr && vr.depoisDeDesenhar) vr.depoisDeDesenhar(dt);
+    somQuadro(dt);
     if (mexeu && t - salvoEm > 1.5) salvar();
   }
   /* ---------- pulo ---------- */
@@ -203,13 +207,13 @@
     pulo.fase = 1; pulo.t = 0; mexeu = true;
   }
   function fisicaPulo(dt){
-    if (pulo.fase === 1) { pulo.t += dt; if (pulo.t >= PREP) { pulo.fase = 2; st.vy = VPULO; } return; }
+    if (pulo.fase === 1) { pulo.t += dt; if (pulo.t >= PREP) { pulo.fase = 2; st.vy = VPULO; somEvento('pulo'); } return; }
     if (pulo.fase !== 2) return;
     st.vy -= GRAV * dt; st.jy += st.vy * dt;
     /* teto: a cabeça (1,3 m) não passa do forro, da laje ou do teto dos nichos */
     var teto = amb.limites && amb.limites.tetoEm ? amb.limites.tetoEm(st.x, st.z, st.y) : 99, folgaTeto = teto - (st.y + ALTURA + 0.05);
     if (st.jy > folgaTeto) { st.jy = Math.max(0, folgaTeto); if (st.vy > 0) st.vy = 0; }
-    if (st.jy <= 0) { st.jy = 0; st.vy = 0; pulo.fase = 0; pulo.pouso = 1; }   // pousou: a gelatina achata
+    if (st.jy <= 0) { somEvento('pouso', { forca: Math.min(1, 0.5 + Math.abs(st.vy) / VPULO * 0.5) }); st.jy = 0; st.vy = 0; pulo.fase = 0; pulo.pouso = 1; }   // pousou: a gelatina achata
   }
   /* gelatina: agacha antes, estica subindo, arredonda no alto, achata ao pousar e balança de volta (só a escala do mundo;
      o kit do avatar não muda) */
@@ -250,7 +254,7 @@
     st.x = a.x; st.z = a.z; st.rumo = a.rumo; st.vx = st.vz = 0;
     st.y = amb.alturaPiso ? (amb.alturaPiso(a.x, a.z, st.y) || 0) : 0;
     player.root.position.set(a.x, st.y + a.altura - 0.06, a.z); player.root.rotation.y = a.rumo;  // tronco apoiado no assento
-    player.sentar(true);
+    player.sentar(true); somEvento('sentar');
     var c = cam3.estado; camAntes = { dist: c.dist, pitch: c.pitch };
     c.dist = Math.min(c.dist, 2.7); c.pitch = 0.38;
     c.yaw = Math.atan2(a.saida.x - a.x, a.saida.z - a.z);                                   // câmera do lado aberto do assento, olhando para o boneco
@@ -259,7 +263,7 @@
   function levantar(){
     if (!sentado) return;
     var a = sentado; sentado = null;
-    player.sentar(false); player.root.position.y = st.y;
+    player.sentar(false); player.root.position.y = st.y; somEvento('levantar');
     /* sai pelo ponto de saída do assento; se estiver ocupado, a colisão empurra para o lugar livre mais perto */
     var p = { x: a.saida.x, z: a.saida.z }; amb.colisao.resolver(p, RAIO, st.y);
     st.x = p.x; st.z = p.z; st.rumo = Math.atan2(a.saida.x - a.x, a.saida.z - a.z);
@@ -351,6 +355,7 @@
     if (!amb || !amb.elevador || travado || !pisoElevador()) return;
     if (sentado) levantar();
     soltarEntrada(); travado = true; if (!running) iniciar();
+    if (O.somMundo) O.somMundo.elevador('botao');
     var atual = pisoElevador().piso;
     clearTimeout(fecharPortas);
     O.elevador.abrir(atual, {
@@ -399,6 +404,40 @@
     return null;
   }
 
+  /* ---------- identidade sonora (src/audio/) e feedback visual: só avisos; o som decide o que tocar ----------
+     Passos: um a cada pisada da animação (fase dos passinhos do Benben), só com deslocamento real (parado, encostado na parede ou
+     no ar não toca). Contato: só o início do bloqueio (empurrar sem sair do lugar), com espera. VR: passos pela distância
+     andada (sem teleporte), mais baixos. */
+  var somAlvo = { pos: new THREE.Vector3(), piso: 0 }, passoAnt = 0, vRealS = 0, bloqueado = false, vrPasso = 0, vrUlt = null;
+  function somEvento(nome, d){ if (O.somMundo) O.somMundo.evento(nome, d); }
+  function somAbrir(it){
+    if (it && it.npc && amb && amb.npcs && amb.npcs.reagir(it.npc, 'interacao', st)) return;   // a reação da pessoa já tem som e brilho
+    somEvento('abrir-card');
+  }
+  function somContato(desejada, real, dt){
+    vRealS += (real - vRealS) * Math.min(1, dt * 12);
+    if (!bloqueado && desejada > 1.0 && real < desejada * 0.3) { bloqueado = true; somEvento('contato', { x: st.x, y: st.y, z: st.z, forca: desejada / CORRER }); }
+    else if (bloqueado && (real > desejada * 0.7 || desejada < 0.3)) bloqueado = false;
+  }
+  function somQuadro(dt){
+    if (O.feedback) O.feedback.quadro(dt, camera, !!vr);
+    if (!O.som) return;
+    if (O.somMundo) O.somMundo.contexto(amb, st);
+    somAlvo.pos.set(st.x, st.y + 1.0, st.z); somAlvo.piso = st.y;
+    O.som.quadro(dt, camera, somAlvo);
+    if (vr) {   // VR: um passo a cada ~0,7 m de locomoção suave; saltos (teleporte, elevador, troca de lugar) não contam
+      var d = vrUlt ? Math.hypot(st.x - vrUlt.x, st.z - vrUlt.z) : 0;
+      if (!vrUlt) vrUlt = { x: st.x, z: st.z };
+      if (d < 0.35) vrPasso += d; vrUlt.x = st.x; vrUlt.z = st.z;
+      if (vrPasso > 0.7) { vrPasso = 0; somEvento('passo', { forca: 0.6 }); }
+      return;
+    }
+    vrUlt = null;
+    var np = player.passos ? player.passos() : 0;
+    if (np > passoAnt && vRealS > 0.45 && pulo.fase === 0 && !sentado && !travado && !visita && !(inter && inter.aberto())) somEvento('passo', { corre: vRealS > 2.3, forca: Math.min(1, 0.55 + vRealS / CORRER * 0.45) });
+    passoAnt = np;
+  }
+
   O.jogo = {
     entrar: function(o){
       if (!renderer && !init()) { alert('Seu navegador não conseguiu abrir o 3D (WebGL).'); return; }
@@ -429,6 +468,8 @@
     sentado: function(){ return !!sentado; },
     irPara: irPara,
     usarElevador: abrirElevador,
+    /* reação de uma pessoa ao Benben (o laser do VR usa; na tela, abrir a conversa já chama) */
+    reagirNPC: function(nome){ return !!(amb && amb.npcs && amb.npcs.reagir(nome, 'interacao', st)); },
     ambienteAtual: function(){ return amb ? amb.def.id : null; },
     /* ---------- camada de toque (src/mobile/toque.js): as mesmas ações do teclado e do mouse ---------- */
     mover: function(x, z, correr){ toque.x = x || 0; toque.z = z || 0; toque.correr = !!correr; },

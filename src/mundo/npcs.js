@@ -223,10 +223,13 @@
     var luzM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     var luz = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), luzM); luz.position.set(-0.02, 0.25, 0.06); g.add(luz);
     b.fig.add(g);
-    var P0 = V3(0.04, 0.8, 0.56), P1 = V3(0.04, 1.42, 0.68), P2 = V3(0.04, 1.1, 0.6), P = V3(), CIC = o.ciclo || 6.5, tmp = V3();
+    var P0 = V3(0.04, 0.8, 0.56), P1 = V3(0.04, 1.42, 0.68), P2 = V3(0.04, 1.1, 0.6), P = V3(), CIC = o.ciclo || 6.5, tmp = V3(), fAnt = 0, tSom = V3();
     function lerp3(a, c, k){ return P.copy(a).lerp(c, k); }
     g.userData.pose = function(b2, t){
       var f = (t + (o.fase || 0)) % CIC, pitch = 0, flash = 0;
+      /* som do obturador no instante do disparo (o mesmo quadro do flash): src/audio/mundo.js */
+      if (fAnt < 3.5 && f >= 3.5 && O.somMundo) { g.getWorldPosition(tSom); O.somMundo.npc('obturador', { x: tSom.x, y: tSom.y, z: tSom.z }, b2.root.position.y); }
+      fAnt = f;
       if (f < 1.3) lerp3(P2, P0, suave(0, 1.0, f));                                   // segura, na altura do peito
       else if (f < 2.3) lerp3(P0, P1, suave(1.3, 2.3, f));                            // ergue até o rosto
       else if (f < 3.5) { lerp3(P1, P1, 0); P.x += 0.008 * Math.sin(f * 7); P.y += 0.006 * Math.sin(f * 5); pitch = 0.02 * Math.sin(f * 3); }   // enquadra
@@ -420,7 +423,9 @@
       colisao.nivel(null);
       var n = { boneco: b, def: d, etiqueta: et, fase: i * 1.7, anims: [], rota: d.rota && d.rota.length > 1 ? prepararRota(d) : null, rumo: rot,
         frente: fr, lado: V3(fr.z, 0, -fr.x), mira: false, colisor: colisor, piso: piso,
-        apoiado: d.sentada || Math.abs(base - piso) > 0.1, impactoX: 0, impactoZ: 0 };
+        apoiado: d.sentada || Math.abs(base - piso) > 0.1, impactoX: 0, impactoZ: 0,
+        /* reações ao Benben (09/12/2026): ver reagir() */
+        reacao: null, contato: false, ultReacao: -9, giro: 0, teclas: [0, 0] };
       /* teclado / tampo: [x, z] no mundo; sem ele, 0,46 m à frente na altura de uma mesa (0,76 m) */
       var tk = d.teclado || [px + fr.x * 0.46, pz + fr.z * 0.46];
       n.teclado = V3(tk[0], (d.y || 0) + (d.alturaMesa || 0.76), tk[1]);
@@ -482,16 +487,71 @@
       var T = tronco(b); T.scale.x *= 1 + 0.17 * k;   // só na largura: a profundidade fica a do kit (folga do encosto)
       b.armL.position.x -= 0.075 * k; b.armR.position.x += 0.075 * k; b.armL.scale.x = b.armL.scale.z = b.armR.scale.x = b.armR.scale.z = 1 + 0.16 * k;
     }
+    /* ---------- reações ao Benben (09/12/2026): centralizadas aqui ----------
+       "interacao": olha para o Benben, acena (quem está de pé e com as mãos livres) ou dá um pulinho, brilho e som cristalino.
+       "esbarrao": surpresa discreta (encolhe e volta, como gelatina), olha um instante, onda no piso e som elástico.
+       Nada empurra a pessoa nem muda o colisor. Cada pessoa tem a sua espera (3 s para esbarrão) e só o INÍCIO do contato
+       conta: ficar encostado não repete. */
+    var tR = V3(), tempo = 0;
+    function cabeca(n){ var p = n.boneco.root.position; return { x: p.x, y: n.piso + 1.45 * (n.def.escala || 1), z: p.z }; }
+    function reagir(n, tipo, jog){
+      if (!n) return false;
+      if (tipo === 'esbarrao' && tempo - n.ultReacao < 3) return false;
+      if (tipo === 'interacao' && n.reacao && n.reacao.tipo === 'interacao' && tempo - n.ultReacao < 1) return false;
+      n.ultReacao = tempo;
+      n.reacao = { tipo: tipo, t0: tempo, dur: tipo === 'interacao' ? 3.2 : 1.4, jog: jog ? { x: jog.x, y: jog.y, z: jog.z } : null };
+      var c = cabeca(n), livre = !n.mira && !n.def.sentada && !n.def.pose;
+      if (tipo === 'interacao') {
+        if (livre || n.def.pose === 'observando' || n.def.pose === 'conversando') n.boneco.wave(1500);
+        if (O.feedback) O.feedback.brilho({ x: c.x, y: c.y + 0.25, z: c.z }, { n: 7 });
+        if (O.somMundo) O.somMundo.evento('npc-interacao', { pos: c, piso: n.piso, nome: n.def.nome });
+      } else {
+        if (O.feedback && jog) O.feedback.onda({ x: (n.colisor.x + jog.x) / 2, y: n.piso, z: (n.colisor.z + jog.z) / 2 }, { max: 0.7, dur: 0.6 });
+        if (O.somMundo) O.somMundo.evento('npc-esbarrao', { pos: c, piso: n.piso, nome: n.def.nome });
+      }
+      return true;
+    }
+    function contato(n, jog){
+      /* na visita guiada o Benben não está no mundo (só a vista): sem esbarrão */
+      if (!jog || Math.abs(jog.y - n.piso) > FAIXA_PISO || (O.jogo && O.jogo.visita && O.jogo.visita.ativa())) { n.contato = false; return; }
+      var d = Math.hypot(n.colisor.x - jog.x, n.colisor.z - jog.z), r = n.colisor.r + (jog.raio || 0.33);
+      if (!n.contato && d < r + 0.06) { n.contato = true; reagir(n, 'esbarrao', jog); }
+      else if (n.contato && d > r + 0.3) n.contato = false;
+    }
+    /* aplica a reação por cima da animação (depois do update e das poses) */
+    function animarReacao(n, b, jog){
+      var R = n.reacao; if (!R) { if (n.giro && !n.rota) { n.giro *= 0.9; if (Math.abs(n.giro) < 0.002) n.giro = 0; b.root.rotation.y = n.rumo + n.giro; } return; }
+      var u = (tempo - R.t0) / R.dur;
+      if (u >= 1) { n.reacao = null; return; }
+      if (R.tipo === 'esbarrao') {
+        var k = u < 0.5 ? Math.sin(Math.PI * u / 0.5) : 0, bal = Math.exp(-u * 5) * Math.sin(u * 26);
+        b.fig.position.y += 0.05 * k; b.fig.scale.y *= 1 - 0.07 * k + 0.03 * bal; b.fig.scale.x *= 1 + 0.05 * k; b.fig.scale.z *= 1 + 0.05 * k;
+      } else if (!n.def.sentada && !n.mira) {
+        var h = u < 0.25 ? Math.sin(Math.PI * u / 0.25) : 0; b.fig.position.y += 0.035 * h;
+      }
+      /* de pé, sem rota e sem as mãos ocupadas: o corpo vira um pouco para o Benben e volta */
+      var j = R.jog || jog;
+      if (j && !n.rota && !n.def.sentada && !n.mira) {
+        var alvo = Math.max(-0.7, Math.min(0.7, angDif(n.rumo, Math.atan2(j.x - b.root.position.x, j.z - b.root.position.z)))) * (u < 0.85 ? 1 : (1 - u) / 0.15);
+        n.giro += (alvo - n.giro) * 0.12; b.root.rotation.y = n.rumo + n.giro;
+      }
+    }
+
     var tP = V3();
     return {
       grupo: grupo,
       /* rótulos dos nomes: null = automático (perto da câmera); [] = nenhum; ['Karen', ...] = só esses */
       rotulos: function(f){ filtroRotulos = f == null ? null : f; },
+      /* reação de uma pessoa (pelo nome do cadastro): 'interacao' (conversa, laser no VR) ou 'esbarrao' */
+      reagir: function(nome, tipo, jog){ return reagir(lista.filter(function(n){ return n.def.nome === nome; })[0], tipo || 'interacao', jog); },
+      reacoes: function(){ return lista.filter(function(n){ return n.reacao; }).map(function(n){ return { nome: n.def.nome, tipo: n.reacao.tipo }; }); },
       lista: function(){ return lista.map(function(n){ return { nome: n.def.nome, x: n.boneco.root.position.x, y: n.boneco.root.position.y, z: n.boneco.root.position.z }; }); },
       atualizar: function(t, dt, cam, jog){
+        tempo = t;
         lista.forEach(function(n){
           var b = n.boneco, d = n.def, tt = t + n.fase, pausa = null;
           var andou = esbarrar(n, jog, dt);
+          contato(n, jog);
           if (n.rota) {
             var r = n.rota, tc = t % r.T, tr = r.trechos[0];
             for (var k = 0; k < r.trechos.length; k++) if (tc >= r.trechos[k].t0 && tc < r.trechos[k].t1) { tr = r.trechos[k]; break; }
@@ -512,6 +572,8 @@
           if (pausa && d.cuida) { var pk = (tc - pausa.t0) / (pausa.t1 - pausa.t0); planta = tP.set(b.root.position.x + Math.sin(n.rumo) * 0.62, (d.y || 0) + 0.78, b.root.position.z + Math.cos(n.rumo) * 0.62); if (pk > 0.12 && pk < 0.9) b.olharPara(planta); else b.soltarOlhar(); }
           else if (n.olhar) b.olharPara(n.olhar);
           else if (d.cuida) b.soltarOlhar();
+          /* reação: olha para o Benben enquanto dura (por cima do olhar de sempre) */
+          if (n.reacao && jog) { var olharAte = n.reacao.tipo === 'interacao' ? 0.95 : 0.8; if ((t - n.reacao.t0) / n.reacao.dur < olharAte) b.olharPara(tR.set(jog.x, jog.y + 1.0, jog.z)); else if (!n.olhar && !d.cuida) b.soltarOlhar(); }
           b.update(tt, dt);
           if (n.mira || d.robusto) { b.armL.scale.set(1, 1, 1); b.armR.scale.set(1, 1, 1); }
           if (d.sentada) b.fig.rotation.x = 0.04;   // trabalhando: levemente para a frente, as costas longe do encosto
@@ -530,6 +592,11 @@
             b.armL.rotation.x = -0.15; b.armL.rotation.z = -0.25;
           } else if (d.pose && POSES[d.pose]) POSES[d.pose](b, tt, n);
           n.anims.forEach(function(f){ f(tt); });
+          animarReacao(n, b, jog);
+          /* teclado: um toque quando cada mão desce na tecla (o mesmo ritmo de POSES.digitando) */
+          if (d.pose === 'digitando' && O.somMundo) {
+            for (var ti = 0; ti < 2; ti++) { var sv = Math.sin(tt * 9 + (ti ? 2.1 : 0)); if (n.teclas[ti] > 0 && sv <= 0 && Math.random() < 0.85) O.somMundo.npc('tecla', { x: n.teclado.x, y: n.teclado.y, z: n.teclado.z }, n.piso, { id: d.nome }); n.teclas[ti] = sv; }
+          }
           if (cam) {
             var dist = cam.distanceTo(b.root.position), mostra = filtroRotulos == null ? dist < 10 : filtroRotulos.indexOf(d.nome) >= 0 && dist < 16;
             n.etiqueta.sprite.material.opacity = filtroRotulos == null ? Math.max(0, Math.min(1, (10 - dist) / 2)) : Math.max(0, Math.min(1, (16 - dist) / 2));
