@@ -307,6 +307,10 @@ html.toque .foto-topo{padding-top:max(8px, env(safe-area-inset-top,0px))}
   .foto-topo .foto-chip{padding:5px 10px 5px 7px; font-size:.82rem}
   .foto-nome{padding:5px 10px; font-size:.85rem}
   .foto-sair{width:40px; height:40px}
+  /* seis botões na coluna esquerda: compactos, abaixo da faixa do topo */
+  html.toque .foto-esq{gap:6px; padding-top:44px}
+  html.toque .foto-esq .foto-op{padding:5px 8px 5px 6px; font-size:.8rem}
+  html.toque .foto-esq .foto-op svg.i{width:26px; height:26px; padding:5px}
   .foto-previa-card img{height:calc(100dvh - 60px)}
 }
 

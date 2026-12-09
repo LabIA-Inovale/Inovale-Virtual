@@ -675,6 +675,9 @@ body.em-foto .hud-top, body.em-foto .hud-dica, body.em-foto .controles-toque, bo
 .modo-foto.retrato .foto-esq{gap:8px}
 .modo-foto.retrato .foto-op{width:auto; padding:8px; flex-direction:column; gap:4px; text-align:center; font-size:.78rem}
 .modo-foto.retrato .foto-op small{display:none}
+.modo-foto.retrato .foto-esq{width:100%; justify-content:center; gap:4px}
+.modo-foto.retrato .foto-esq .foto-op{flex:1 1 0; min-width:0; max-width:92px; padding:7px 2px; font-size:.7rem}
+.modo-foto.retrato .foto-esq .foto-op > span{max-width:100%; line-height:1.1; font-size:.62rem}
 .modo-foto.retrato .foto-dica{display:none}
 /* prévia */
 .foto-previa{position:absolute; inset:0; z-index:4; display:grid; place-items:center; padding:16px; background:radial-gradient(120% 90% at 50% 30%,rgba(120,200,255,.25),rgba(6,40,90,.72));

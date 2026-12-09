@@ -24,18 +24,22 @@
   var previa = $('foto-previa'), img = $('foto-img'), bBaixar = $('foto-baixar'), bComp = $('foto-compartilhar'), bOutra = $('foto-outra'), bVoltar = $('foto-voltar');
   var avisoEl = $('foto-aviso'), bAcess = $('foto-acess'), bCena = $('foto-cena'), bCenaNome = $('foto-cena-nome'), cenasEl = $('foto-cenas'), cenasLista = $('foto-cenas-lista');
   var ARTE = O.fotoArte, POSES = O.fotoPoses;
-  var FOV_QUADRO = 40;   // campo de visão vertical dentro do visor (graus): retrato sem distorcer
-
-  /* enquadramentos prontos: yaw (em volta do Benben, 0 = de frente), pitch (altura da câmera), dist (m), alt (ponto que a
-     câmera mira, acima do piso, m) */
+  /* ---------- câmera de selfie: limites ----------
+     FOV_QUADRO: campo de visão vertical dentro do visor (graus), retrato sem distorcer. FOV_MAX: o máximo que ele abre quando
+     uma parede encurta a distância. Ângulo vertical e distância têm limites; piso e teto também (ver posicionar()). */
+  var FOV_QUADRO = 40, FOV_MAX = 66, P_MIN = -0.04, P_MAX = 0.72, D_MIN = 1.6, D_MAX = 7.5;
+  /* enquadramentos prontos: yaw (em volta do Benben, 0 = de frente), pitch (altura da câmera), k (distância em relação ao
+     retrato, que cabe o Benben inteiro, o chapéu e o nome na faixa livre do 9:16) e foco (onde a câmera mira, em fração da
+     altura do conjunto) */
   var ENQ = [
-    { nome: 'Retrato', yaw: 0, pitch: 0.08, dist: 4.6, alt: 0.85 },
-    { nome: 'Perto', yaw: 0.18, pitch: 0.05, dist: 3.3, alt: 0.95 },
-    { nome: 'Com o cenário', yaw: 0.5, pitch: 0.14, dist: 7.0, alt: 1.0 },
-    { nome: 'Do alto', yaw: -0.3, pitch: 0.5, dist: 4.6, alt: 0.7 }
+    { nome: 'Retrato', yaw: 0, pitch: 0.1, k: 1, foco: 0.5 },
+    { nome: 'Perto', yaw: 0.16, pitch: 0.06, k: 0.66, foco: 0.66 },
+    { nome: 'Com o cenário', yaw: 0.45, pitch: 0.14, k: 1.6, foco: 0.5 },
+    { nome: 'Do alto', yaw: -0.3, pitch: 0.5, k: 1.05, foco: 0.42 }
   ];
   var ativo = false, ocupado = false, enq = 0, pose = 0, poseAnt = 0, poseK = 1, deco = true;
   var alvo = { yaw: 0, pitch: 0.1, dist: 3, alt: 0.72 }, cam = { yaw: 0, pitch: 0.1, dist: 3, alt: 0.72 }, rumoBase = 0, primeiro = true;
+  var limiteVisao = 1, limiteS = 1, desvio = 0, desvioAlvo = 0, subida = 0, subidaAlvo = 0, buscaT = 0, fqAtual = FOV_QUADRO, vista = null;
   var url = null, blob = null, nomeArq = '', distReal = 0, etiqueta = null, origem = null, cena = 'aqui';
   /* cenários: os lugares da visita guiada (pontos já liberados: nada em áreas fechadas nem no interior das salas do 2º andar).
      O Benben anda alguns metros na direção da vista e fica de costas para ela; a câmera, na frente dele, volta ao mirante
@@ -48,7 +52,7 @@
     if (aj.virado) return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista } };
     return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista + Math.PI, vista: vista, avanco: aj.avanco || 3.4 } };
   });
-  var vT = new THREE.Vector3(), vC = new THREE.Vector3(), vOlho = new THREE.Vector3();
+  var vT = new THREE.Vector3(), vC = new THREE.Vector3(), vOlho = new THREE.Vector3(), vBase = new THREE.Vector3(), vTeste = new THREE.Vector3();
 
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function som(n){ if (O.som) O.som.ui(n); }
@@ -66,6 +70,27 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     moldura.width = Math.round(w * dpr); moldura.height = Math.round(h * dpr);
     desenharMoldura();
+    medirVista();
+  }
+  /* A câmera tem o centro óptico no centro do visor (não no centro da tela: no retrato o visor fica acima dos controles).
+     Um "quadro virtual" centrado no visor contém a tela inteira; a tela é uma janela dele (setViewOffset) e a foto é outra
+     janela, exatamente a do visor. Por isso a imagem exportada é a mesma projeção da prévia. */
+  function medirVista(){
+    var c = O.jogo.foto.contexto(); if (!c) return;
+    var cv = c.renderer.domElement, cr = cv.getBoundingClientRect(), qr = quadro.getBoundingClientRect();
+    if (!cr.width || !cr.height || !qr.width) return;
+    var x0 = qr.left - cr.left, y0 = qr.top - cr.top, cx = x0 + qr.width / 2, cy = y0 + qr.height / 2;
+    var FW = 2 * Math.max(cx, cr.width - cx), FH = 2 * Math.max(cy, cr.height - cy);
+    vista = { FW: FW, FH: FH, ox: FW / 2 - cx, oy: FH / 2 - cy, cw: cr.width, ch: cr.height, x0: x0, y0: y0, qw: qr.width, qh: qr.height };
+  }
+  function projetar(camera, fq, recorte){
+    if (!vista) medirVista(); if (!vista) return;
+    var v = vista;
+    camera.aspect = v.FW / v.FH;
+    camera.fov = Math.min(150, 2 * Math.atan(Math.tan(fq * Math.PI / 360) * v.FH / v.qh) * 180 / Math.PI);
+    if (recorte) camera.setViewOffset(v.FW, v.FH, v.ox + v.x0, v.oy + v.y0, v.qw, v.qh);
+    else camera.setViewOffset(v.FW, v.FH, v.ox, v.oy, v.cw, v.ch);
+    camera.updateProjectionMatrix();
   }
   /* ---------- @username sobre a cabeça (o mesmo balão dos NPCs: src/mundo/npcs.js) ---------- */
   function criarEtiqueta(nome){
@@ -97,10 +122,96 @@
   }
 
   /* ---------- ganchos do jogo (chamados a cada quadro por src/mundo/jogo.js) ---------- */
+  /* altura do conjunto (m acima do piso): Benben + chapéu + o nome flutuante */
+  function alturaConjunto(){
+    var c = O.jogo.foto.contexto(), esc = c ? c.player.root.scale.y : 0.565;
+    return (2.3 + (O.acessorios ? O.acessorios.alturaChapeu() : 0) + 0.36 + 0.26) * esc;
+  }
+  /* raio da esfera que contém os cantos do plano próximo do visor (o mesmo critério da câmera convencional) */
+  function raioCamera(camera, fq){
+    var mh = camera.near * Math.tan(fq * Math.PI / 360);
+    return Math.hypot(camera.near, mh * 9 / 16, mh) + 0.03;
+  }
+  /* ponto desejado da câmera para um yaw/pitch/dist, já dentro do piso e do teto do lugar */
+  function posicionar(out, amb, yaw, pitch, dist, r){
+    var dir = rumoBase + yaw, h = dist * Math.cos(pitch);
+    out.set(vT.x + Math.sin(dir) * h, vT.y + dist * Math.sin(pitch), vT.z + Math.cos(dir) * h);
+    var piso = vBase.y + r + 0.06, teto = amb.limites && amb.limites.tetoEm ? amb.limites.tetoEm(out.x, out.z, vBase.y) : 99;
+    out.y = clamp(out.y, piso, Math.max(piso, Math.min(teto, amb.limites && amb.limites.tetoEm ? amb.limites.tetoEm(vT.x, vT.z, vBase.y) : 99) - r - 0.08));
+    return out;
+  }
+  /* Linha de visão: raios do Benben (pés, peito e cabeça) até a câmera contra as malhas visíveis da cena. Pega o que a
+     colisão da câmera não tem (móveis do mobiliário, monitores, NPCs, vidros), e também a câmera dentro de um objeto, porque
+     o raio sai do Benben. A lista de malhas é refeita ao abrir e ao trocar de cenário. */
+  var malhas = null, raios = new THREE.Raycaster(), vR = new THREE.Vector3(), vD = new THREE.Vector3();
+  var ALTURAS_VISAO = [0.18, 0.5, 0.82];   // fração da altura do conjunto
+  function listarMalhas(){
+    var c = O.jogo.foto.contexto(); malhas = [];
+    if (!c) return;
+    c.scene.traverseVisible(function(o){
+      if (!o.isMesh || o.isSprite || o === c.player.root) return;
+      for (var p = o; p; p = p.parent) if (p === c.player.root) return;
+      var m = o.material; if (!m || (Array.isArray(m) ? m.every(function(x){ return !x.visible; }) : !m.visible)) return;
+      if (!o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+      malhas.push(o);
+    });
+  }
+  /* distância livre a partir do Benben na direção de pos (o menor valor entre os raios) */
+  function visaoLivre(pos){
+    if (!malhas) listarMalhas();
+    var d = pos.distanceTo(vT), H = alturaConjunto(), menor = d;
+    for (var i = 0; i < ALTURAS_VISAO.length; i++) {
+      vR.set(vBase.x, vBase.y + H * ALTURAS_VISAO[i], vBase.z);
+      vD.subVectors(pos, vR); var l = vD.length(); if (l < 1e-4) continue; vD.multiplyScalar(1 / l);
+      raios.set(vR, vD); raios.near = 0.32; raios.far = l + 0.05;
+      var hit = raios.intersectObjects(malhas, false)[0];
+      if (hit) menor = Math.min(menor, d * (hit.distance - 0.12) / l);
+    }
+    return Math.max(0, menor);
+  }
+  /* distância livre até o ponto: varredura de colisão da câmera convencional (paredes, vidros, lajes, pilares, guarda-corpos)
+     e linha de visão até o Benben */
+  function livre(col, alvoPos, r, semVisao){
+    var d = alvoPos.distanceTo(vT), l = col && col.varrer ? d * col.varrer(vT, alvoPos, r) : d;
+    return semVisao ? l : Math.min(l, visaoLivre(alvoPos));
+  }
+  /* obstáculo: procura outra posição válida, girando em volta do Benben e, se preciso, subindo a câmera. Fica com a mais
+     próxima do ângulo escolhido que tenha distância suficiente (com histerese, para a imagem não tremer). */
+  var DESVIOS = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25, 1.6, -1.6];
+  function buscarAlternativa(col, amb, r){
+    var precisa = cam.dist * 0.82, melhor = null;
+    function nota(dv, sb){
+      posicionar(vTeste, amb, cam.yaw + dv, clamp(cam.pitch + sb, P_MIN, P_MAX), cam.dist, r);
+      var l = livre(col, vTeste, r), ok = l >= precisa;
+      return { dv: dv, sb: sb, l: l, lim: l / cam.dist, n: (ok ? 100 : 60 * l / precisa) - Math.abs(dv) * 8 - sb * 10 + (dv === desvioAlvo && sb === subidaAlvo ? 3 : 0) };
+    }
+    for (var i = 0; i < DESVIOS.length; i++) {
+      var a = nota(DESVIOS[i], 0); if (!melhor || a.n > melhor.n) melhor = a;
+      if (i === 0 && a.l >= precisa) break;   // o ângulo escolhido está livre
+    }
+    if (melhor.l < precisa) [0, 0.6, -0.6].forEach(function(dv){ var a = nota(dv, 0.32); if (a.n > melhor.n) melhor = a; });
+    desvioAlvo = melhor.dv; subidaAlvo = melhor.sb; limiteVisao = Math.min(1, melhor.lim);
+  }
+  /* na abertura e ao chegar num cenário: o Benben vira para o lado com mais espaço livre (mais perto da direção atual), para
+     a câmera começar de frente para ele */
+  function virarParaEspaco(c){
+    listarMalhas();
+    var amb = c.amb, col = amb && amb.colisaoCamera, r = raioCamera(c.camera, FOV_QUADRO);
+    c.player.root.getWorldPosition(vBase); vT.set(vBase.x, vBase.y + alvo.alt, vBase.z);
+    var base = rumoBase, melhor = null;
+    for (var i = 0; i < 16; i++) {
+      var dv = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; rumoBase = base + dv;
+      var l = livre(col, posicionar(vTeste, amb, 0, alvo.pitch, alvo.dist, r), r);
+      if (l >= alvo.dist * 0.9) { melhor = { dv: dv }; break; }
+      if (!melhor || l > melhor.l) melhor = { dv: dv, l: l };
+    }
+    rumoBase = base + melhor.dv;
+  }
+
   var gancho = {
     antes: function(t, dt, player, camera){
       /* o corpo acompanha a câmera (um pouco de três-quartos quando ela dá a volta) e a cabeça olha para a lente */
-      player.root.rotation.y = rumoBase + cam.yaw * 0.8;
+      player.root.rotation.y = rumoBase + (cam.yaw + desvio) * 0.8;
       camera.getWorldPosition(vOlho); player.olharPara(vOlho);
     },
     depois: function(t, dt, player){
@@ -109,42 +220,62 @@
       POSES.aplicar(player, pose, poseK < 1 ? poseK * poseK * (3 - 2 * poseK) : 1, t);
     },
     camera: function(dt, camera, st, amb){
-      var k = primeiro ? 1 : 1 - Math.exp(-dt * 9); primeiro = false;
-      ['yaw', 'pitch', 'dist', 'alt'].forEach(function(c){ cam[c] += (alvo[c] - cam[c]) * k; });
-      var dir = rumoBase + cam.yaw, h = cam.dist * Math.cos(cam.pitch);
-      vT.set(st.x, st.y + cam.alt, st.z);
-      vC.set(st.x + Math.sin(dir) * h, st.y + cam.alt + cam.dist * Math.sin(cam.pitch), st.z + Math.cos(dir) * h);
-      var col = amb && amb.colisaoCamera;
-      if (col && col.varrer) { var f = col.varrer(vT, vC, 0.14); if (f < 1) vC.lerpVectors(vT, vC, Math.max(0.15, f - 0.004)); }
+      var c = O.jogo.foto.contexto(), col = amb && amb.colisaoCamera, k = primeiro ? 1 : 1 - Math.exp(-dt * 9);
+      ['yaw', 'pitch', 'dist', 'alt'].forEach(function(n){ cam[n] += (alvo[n] - cam[n]) * k; });
+      /* referência: a posição real do Benben na cena */
+      c.player.root.getWorldPosition(vBase);
+      vT.set(vBase.x, vBase.y + cam.alt, vBase.z);
+      var r = raioCamera(camera, fqAtual);
+      buscaT -= dt || 0;
+      if (primeiro || buscaT <= 0) { buscarAlternativa(col, amb, r); buscaT = 0.12; }
+      var kd = primeiro ? 1 : 1 - Math.exp(-dt * 6);
+      desvio += (desvioAlvo - desvio) * kd; subida += (subidaAlvo - subida) * kd;
+      /* encurta na hora quando algo entra na frente; volta a se afastar devagar */
+      limiteS = primeiro || limiteVisao < limiteS ? limiteVisao : limiteS + (limiteVisao - limiteS) * kd;
+      posicionar(vC, amb, cam.yaw + desvio, clamp(cam.pitch + subida, P_MIN, P_MAX), cam.dist, r);
+      if (limiteS < 0.999) vC.lerpVectors(vT, vC, Math.max(0.08, limiteS));
+      var f = col && col.varrer ? col.varrer(vT, vC, r) : 1;
+      if (f < 1) vC.lerpVectors(vT, vC, Math.max(0, f - 0.003));
       camera.position.copy(vC); camera.lookAt(vT);
-      /* parede atrás da câmera: ela chega mais perto e o visor abre o ângulo na mesma proporção (o Benben mantém o tamanho
-         no quadro; até 70°, para não deformar) */
+      /* se ainda assim a câmera ficou mais perto, o visor abre o ângulo na mesma proporção (o Benben mantém o tamanho) */
       distReal = vC.distanceTo(vT);
-      var fq = Math.min(70, 2 * Math.atan(Math.tan(FOV_QUADRO * Math.PI / 360) * cam.dist / Math.max(0.3, distReal)) * 180 / Math.PI);
-      /* o visor mostra fq na vertical, qualquer que seja a altura dele na tela */
-      var cvj = $('jogo-canvas'), H = (cvj && cvj.clientHeight) || window.innerHeight, qh = quadro.offsetHeight || H;
-      var fov = 2 * Math.atan(Math.tan(fq * Math.PI / 360) * H / qh) * 180 / Math.PI;
-      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = Math.min(120, fov); camera.updateProjectionMatrix(); }
+      fqAtual = Math.min(FOV_MAX, 2 * Math.atan(Math.tan(FOV_QUADRO * Math.PI / 360) * cam.dist / Math.max(0.35, distReal)) * 180 / Math.PI);
+      projetar(camera, fqAtual, false);
+      primeiro = false;
     }
   };
 
   /* ---------- abrir e sair ---------- */
-  function aplicarEnq(i){ enq = (i + ENQ.length) % ENQ.length; var e = ENQ[enq]; alvo.yaw = e.yaw; alvo.pitch = e.pitch; alvo.dist = e.dist; alvo.alt = e.alt; bEnqNome.textContent = e.nome; }
+  /* o retrato põe o conjunto (Benben, chapéu e nome) em ~64% da altura do visor 9:16, centrado na faixa livre entre a marca
+     do topo e o cartão da base */
+  function aplicarEnq(i){
+    enq = (i + ENQ.length) % ENQ.length; var e = ENQ[enq], H = alturaConjunto(), t = Math.tan(FOV_QUADRO * Math.PI / 360);
+    var dBase = H / 0.64 / (2 * t);
+    alvo.yaw = e.yaw; alvo.pitch = e.pitch; alvo.dist = clamp(dBase * e.k, D_MIN, D_MAX);
+    alvo.alt = H * e.foco - 0.02 * 2 * alvo.dist * t;
+    desvioAlvo = 0; subidaAlvo = 0; buscaT = 0;
+    bEnqNome.textContent = e.nome;
+  }
+  function restaurar(){
+    var c = O.jogo.foto.contexto(); if (!c) return;
+    aplicarEnq(0); virarParaEspaco(c); primeiro = true; desvio = subida = 0;
+    som('selecao');
+  }
   function trocarPose(i){ poseAnt = pose; pose = (i + POSES.lista.length) % POSES.lista.length; poseK = 0; bPoseNome.textContent = POSES.lista[pose].nome; }
   function abrir(){
     if (ativo) return true;
     if (emVR()) { aviso('O modo foto funciona fora da realidade virtual. Saia do VR para tirar sua selfie com o Benben.'); return false; }
     if (O.jogo.visita && O.jogo.visita.ativa()) { aviso('Termine a visita guiada (ou siga para a exploração livre) para tirar sua selfie com o Benben.'); return false; }
     var c = O.jogo.foto.contexto(); if (!c || !O.jogo.ativo()) return false;
-    rumoBase = c.st.rumo; primeiro = true;
-    aplicarEnq(0); Object.assign(cam, alvo);
+    rumoBase = c.st.rumo; primeiro = true; desvio = subida = 0;
+    aplicarEnq(0); virarParaEspaco(c); Object.assign(cam, alvo);
     if (!O.jogo.foto.ligar(gancho)) return false;
     ativo = true; trocarPose(pose); poseK = 1;
     origem = { ambiente: O.jogo.foto.ambiente(), ponto: { x: c.st.x, y: c.st.y, z: c.st.z, rumo: c.st.rumo } }; cena = 'aqui'; bCenaNome.textContent = 'Onde eu estava';
     porEtiqueta(); ARTE.fontes().then(function(){ if (ativo) porEtiqueta(); });
     document.body.classList.add('em-foto');
     raiz.hidden = false; previa.hidden = true;
-    atualizarNome(); medir();
+    atualizarNome(); medir(); primeiro = true;
     ARTE.fontes().then(desenharMoldura);
     som('abrir');
     bDisparar.focus({ preventScroll: true });
@@ -164,18 +295,16 @@
   /* ---------- captura ---------- */
   function capturarCena(){
     var c = O.jogo.foto.contexto(), r = c.renderer, camera = c.camera, cv = r.domElement;
-    var cr = cv.getBoundingClientRect(), qr = quadro.getBoundingClientRect();
     var pr = r.getPixelRatio(), tam = r.getSize(new THREE.Vector2());
     var out = document.createElement('canvas'); out.width = ARTE.W; out.height = ARTE.H;
     try {
-      camera.setViewOffset(cr.width, cr.height, qr.left - cr.left, qr.top - cr.top, qr.width, qr.height);
-      camera.updateProjectionMatrix();
+      projetar(camera, fqAtual, true);   // a janela do visor no mesmo quadro virtual da prévia
       r.setPixelRatio(1); r.setSize(ARTE.W, ARTE.H, false);
       r.render(c.scene, camera);
       out.getContext('2d').drawImage(cv, 0, 0, ARTE.W, ARTE.H);   // no mesmo quadro do render: não precisa de preserveDrawingBuffer
     } finally {
       r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
-      camera.clearViewOffset(); camera.updateProjectionMatrix();
+      projetar(camera, fqAtual, false);
     }
     return out;
   }
@@ -235,7 +364,7 @@
     if (!c || !ativo) return false;
     fecharCenas(); cena = c.id; bCenaNome.textContent = c.nome;
     return O.jogo.foto.levar(c.ambiente, Object.assign({}, c.ponto), function(){
-      var ctx = O.jogo.foto.contexto(); rumoBase = ctx.st.rumo; primeiro = true; aplicarEnq(enq); Object.assign(cam, alvo);
+      var ctx = O.jogo.foto.contexto(); rumoBase = ctx.st.rumo; primeiro = true; desvio = subida = 0; aplicarEnq(enq); virarParaEspaco(ctx); Object.assign(cam, alvo); medirVista();
       bDisparar.focus({ preventScroll: true });
     });
   }
@@ -252,21 +381,21 @@
   palco.addEventListener('pointermove', function(e){
     var p = ponteiros[e.pointerId]; if (!p) return;
     p.x = e.clientX; p.y = e.clientY;
-    if (nP() >= 2) { var v = vao(); if (pinca > 0 && v > 0) alvo.dist = clamp(alvo.dist * pinca / v, 2.2, 9); pinca = v; return; }
+    if (nP() >= 2) { var v = vao(); if (pinca > 0 && v > 0) alvo.dist = clamp(alvo.dist * pinca / v, D_MIN, D_MAX); pinca = v; return; }
     var dx = e.clientX - ultimo.x, dy = e.clientY - ultimo.y; ultimo = { x: e.clientX, y: e.clientY };
     alvo.yaw = clamp(alvo.yaw - dx * 0.007, -2.6, 2.6);
-    alvo.pitch = clamp(alvo.pitch + dy * 0.004, -0.22, 0.95);
+    alvo.pitch = clamp(alvo.pitch + dy * 0.004, P_MIN, P_MAX);
   });
   function soltar(e){ delete ponteiros[e.pointerId]; pinca = vao(); var r = Object.keys(ponteiros)[0]; if (r) ultimo = { x: ponteiros[r].x, y: ponteiros[r].y }; }
   palco.addEventListener('pointerup', soltar); palco.addEventListener('pointercancel', soltar);
-  palco.addEventListener('wheel', function(e){ if (!ativo) return; e.preventDefault(); alvo.dist = clamp(alvo.dist * Math.exp(e.deltaY * 0.0012), 2.2, 9); }, { passive: false });
+  palco.addEventListener('wheel', function(e){ if (!ativo) return; e.preventDefault(); alvo.dist = clamp(alvo.dist * Math.exp(e.deltaY * 0.0012), D_MIN, D_MAX); }, { passive: false });
 
   /* ---------- botões e teclado ---------- */
   bPose.addEventListener('click', function(){ trocarPose(pose + 1); });
   bEnq.addEventListener('click', function(){ aplicarEnq(enq + 1); });
   bDeco.addEventListener('click', function(){ deco = !deco; bDeco.setAttribute('aria-pressed', deco ? 'true' : 'false'); desenharMoldura(); });
-  bMais.addEventListener('click', function(){ alvo.dist = clamp(alvo.dist * 0.84, 2.2, 9); });
-  bMenos.addEventListener('click', function(){ alvo.dist = clamp(alvo.dist / 0.84, 2.2, 9); });
+  bMais.addEventListener('click', function(){ alvo.dist = clamp(alvo.dist * 0.84, D_MIN, D_MAX); });
+  bMenos.addEventListener('click', function(){ alvo.dist = clamp(alvo.dist / 0.84, D_MIN, D_MAX); });
   bDisparar.addEventListener('click', function(){ disparar(); });
   bSair.addEventListener('click', sair);
   bNome.addEventListener('click', function(){ if (O.perfilUI) O.perfilUI.abrir({ aoFechar: function(){ atualizarNome(); porEtiqueta(); bDisparar.focus({ preventScroll: true }); } }); });
@@ -287,13 +416,15 @@
     if ((k === ' ' && !emBotao) || (k === 'Enter' && !emBotao)) { e.preventDefault(); if (!e.repeat) disparar(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); alvo.yaw = clamp(alvo.yaw + 0.12, -2.6, 2.6); }
     else if (k === 'ArrowRight') { e.preventDefault(); alvo.yaw = clamp(alvo.yaw - 0.12, -2.6, 2.6); }
-    else if (k === 'ArrowUp') { e.preventDefault(); alvo.pitch = clamp(alvo.pitch + 0.06, -0.22, 0.95); }
-    else if (k === 'ArrowDown') { e.preventDefault(); alvo.pitch = clamp(alvo.pitch - 0.06, -0.22, 0.95); }
-    else if (k === '+' || k === '=') alvo.dist = clamp(alvo.dist * 0.88, 2.2, 9);
-    else if (k === '-' || k === '_') alvo.dist = clamp(alvo.dist / 0.88, 2.2, 9);
+    else if (k === 'ArrowUp') { e.preventDefault(); alvo.pitch = clamp(alvo.pitch + 0.06, P_MIN, P_MAX); }
+    else if (k === 'ArrowDown') { e.preventDefault(); alvo.pitch = clamp(alvo.pitch - 0.06, P_MIN, P_MAX); }
+    else if (k === '+' || k === '=') alvo.dist = clamp(alvo.dist * 0.88, D_MIN, D_MAX);
+    else if (k === '-' || k === '_') alvo.dist = clamp(alvo.dist / 0.88, D_MIN, D_MAX);
     else if (k === 'p' || k === 'P') trocarPose(pose + 1);
+    else if (k === 'r' || k === 'R') restaurar();
   });
-  window.addEventListener('resize', function(){ if (ativo) medir(); });
+  window.addEventListener('resize', function(){ if (ativo) { medir(); requestAnimationFrame(medirVista); } });
+  var bRest = $('foto-restaurar'); if (bRest) bRest.addEventListener('click', restaurar);
   if (O.perfil) O.perfil.aoMudar(function(){ if (ativo) { atualizarNome(); porEtiqueta(); } });
   if (O.acessorios) O.acessorios.aoMudar(function(){ if (ativo) porEtiqueta(); });
   /* sair do jogo pelo botão Início fecha o modo */
@@ -303,8 +434,8 @@
   var hud = $('hud-foto'); if (hud) hud.addEventListener('click', abrir);
 
   O.foto = {
-    abrir: abrir, sair: sair, disparar: disparar, irCenario: irCenario, cenas: function(){ return CENAS.map(function(c){ return c.id; }); },
+    abrir: abrir, sair: sair, disparar: disparar, restaurar: restaurar, irCenario: irCenario, cenas: function(){ return CENAS.map(function(c){ return c.id; }); },
     ativo: function(){ return ativo; },
-    estado: function(){ return { ativo: ativo, pose: POSES.lista[pose].id, enquadramento: ENQ[enq].nome, decoracao: deco, camera: Object.assign({ distReal: distReal }, cam), cenario: cena, etiqueta: etiqueta ? { y: etiqueta.position.y } : null, previa: !previa.hidden, arquivo: nomeArq || null, bytes: blob ? blob.size : 0, quadro: { w: quadro.offsetWidth, h: quadro.offsetHeight } }; }
+    estado: function(){ return { ativo: ativo, pose: POSES.lista[pose].id, enquadramento: ENQ[enq].nome, decoracao: deco, camera: Object.assign({ distReal: distReal }, cam), cenario: cena, desvio: desvio, fq: fqAtual, raio: O.jogo.foto.contexto() ? raioCamera(O.jogo.foto.contexto().camera, fqAtual) : 0, vista: vista && Object.assign({}, vista), etiqueta: etiqueta ? { y: etiqueta.position.y } : null, previa: !previa.hidden, arquivo: nomeArq || null, bytes: blob ? blob.size : 0, quadro: { w: quadro.offsetWidth, h: quadro.offsetHeight } }; }
   };
 })(window.Orvalho);
