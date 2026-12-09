@@ -29,25 +29,29 @@ Ganchos pequenos em arquivos existentes:
 
 ## Roteiro atual (15 pontos)
 
-| # | Ponto | Ambiente | Conteúdo (já existente) |
+| # | Ponto | Ambiente | Conteúdo |
 |---|---|---|---|
 | 1 | Área externa (fachada completa) | `hall-inovale` | ficha `polo` |
 | 2 | Entrada principal | `hall-inovale` | card `recepcao`, item "Atendimento" + endereço |
 | 3 | Hall e recepção | `hall-inovale` | card `recepcao`, item "Comece por aqui" |
 | 4 | Palco e espaços de convivência | `hall-inovale` | card `telao` (ficha `eventos`) |
-| 5 | Pin · Café e Restaurante | `hall-inovale` | empresa `pin-cafe-e-restaurante` |
+| 5 | Café e restaurante | `hall-inovale` | texto geral |
 | 6 | Administrativo | `hall-inovale` (1º andar) | card `administrativo` |
 | 7 | Escritório de Projetos | `hall-inovale` (1º andar) | card `administrativo`, item "Escritório de Projetos" |
 | 8 | Incubadora de Empresas | `hall-inovale` (1º andar) | ficha `incubadora` |
 | 9 | Sala Podcast | `hall-inovale` (1º andar) | ficha `podcast` |
-| 10 | Recepção do 2º andar | `segundo-andar` | card `totem`, item "2º andar" |
-| 11 | Empresas residentes do 2º andar | `segundo-andar` | empresas `sancon` e `pronnus-tecnologia` |
-| 12 | Corredor do 3º andar | `terceiro-andar` | card `porta` |
-| 13 | Sala de Treinamento Unoesc | `terceiro-andar` | ficha `unoesc` |
+| 10 | Recepção do 2º andar | `segundo-andar` | texto geral (recepção e circulação) |
+| 11 | Empresas residentes | `segundo-andar` | texto institucional geral (aprovado) |
+| 12 | Corredor do 3º andar | `terceiro-andar` | texto geral (espaços empresariais e institucionais) |
+| 13 | Sala de treinamento | `terceiro-andar` | ficha `unoesc` (só a descrição da sala) |
 | 14 | Laboratório de Inteligência Artificial | `terceiro-andar` | ficha `lab` |
 | 15 | Encerramento (área externa, em diagonal) | `hall-inovale` | "Você concluiu sua visita ao Polo Inovale." |
 
-O "Pink Café" do pedido é o **Pin · Café e Restaurante**, nome da base institucional. A sequência segue a sugestão do pedido.
+**A visita não cita empresas residentes ou incubadas pelo nome** (decisão de 09/12/2026): nenhuma empresa é destacada ou
+favorecida, e a apresentação valoriza os ambientes, a infraestrutura, os serviços e o ecossistema. Os pontos 5, 10, 11 e 12
+usam textos gerais (`conteudo: { texto }`), e o 13 se chama só "Sala de treinamento". Logos, cards e informações das empresas
+continuam iguais na exploração livre. Citações institucionais seguem: a Fundação CETEPI (gestora), a Incubadora Joaçaba
+(programa do Polo) e a parceria do LabIA com o IFC. A sequência segue a sugestão do pedido.
 Escritório de Projetos e Administrativo são vistos do mesmo ponto, perto da entrada do setor, em direções diferentes (as
 estações do Escritório ficam na entrada do Administrativo).
 
