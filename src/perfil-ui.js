@@ -24,7 +24,7 @@
     linha.classList.toggle('novo', !tem);
     linhaTxt.textContent = '';
     if (tem) { linhaTxt.append('Olá, '); var b = document.createElement('b'); b.textContent = '@' + P.nome(); linhaTxt.append(b); linhaBtn.querySelector('span').textContent = 'editar nome'; }
-    else { linhaTxt.textContent = 'Escolha seu nome para entrar no Orvalho.'; linhaBtn.querySelector('span').textContent = 'Escolher meu nome'; }
+    else { linhaTxt.textContent = 'Escolha seu nome para entrar no Inovale Virtual.'; linhaBtn.querySelector('span').textContent = 'Escolher meu nome'; }
   }
   function contar(){ conta.textContent = Array.from(input.value).length + '/' + P.MAX; }
   function medirViewport(){

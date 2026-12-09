@@ -470,14 +470,19 @@
     /* vidro da frente do ACIOC Hub, voltado para o vazio do hall (X46, E15, E16) */
     /* vidro do ACIOC Hub na borda da laje (X46), da esquerda para a direita de quem olha do hall: coluna com a Rede Catarinense
        de Centros de Inovação, Santa Catarina e Badesc; trevo e "coworking ACIOC HUB"; faixa verde-limão com ACIOC e BRDE.
-       Textos pequenos ilegíveis na foto viram linhas cinza (nada é inventado). */
+       Textos pequenos ilegíveis na foto viram linhas cinza (nada é inventado). Desde 10/12/2026 a Rede de Centros aparece com a
+       logo oficial (logos/parceiros/rede-catarinense.webp, a mesma da parede de parceiros) no lugar do desenho com texto. */
     'acioc-vidro': function(){
       var c = canvas(2048, 512), x = c.getContext('2d'); x.clearRect(0, 0, 2048, 512);
       x.fillStyle = 'rgba(232,240,236,.30)'; x.fillRect(0, 0, 2048, 512);
-      /* coluna da esquerda */
-      x.fillStyle = '#9cc63b'; for (var k = 0; k < 6; k++) { x.save(); x.translate(46, 44); x.rotate(k * Math.PI / 3); x.beginPath(); x.ellipse(0, -16, 7, 16, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
-      [[86, 32], [86, 52]].forEach(function(q){ x.fillStyle = 'rgba(70,74,80,.7)'; x.fillRect(q[0], q[1] - 5, 190, 9); });
-      txt(x, 'INOVAÇÃO', 84, 92, '900 46px Figtree, Arial', '#2f3236');
+      /* coluna da esquerda: a logo da Rede de Centros entra quando a imagem carrega (área x 22–506, y 14–136) */
+      var t = tex(c), rede = new Image(); rede.decoding = 'async';
+      rede.onload = function(){
+        var e = Math.min(484 / rede.width, 122 / rede.height), w = rede.width * e, h = rede.height * e;
+        x.imageSmoothingQuality = 'high'; x.drawImage(rede, 22, 14 + (122 - h) / 2, w, h); t.needsUpdate = true;
+      };
+      rede.src = 'logos/parceiros/rede-catarinense.webp';
+      var k;
       x.fillStyle = '#d4202c'; x.fillRect(22, 150, 40, 22); x.fillRect(22, 190, 40, 22); x.fillStyle = '#f4f4f4'; x.fillRect(22, 172, 40, 18);
       x.fillStyle = '#2f8a3e'; x.beginPath(); x.moveTo(22, 150); x.lineTo(52, 181); x.lineTo(22, 212); x.closePath(); x.fill();
       txt(x, 'SANTA', 78, 160, '900 46px Figtree, Arial', '#2f3236'); txt(x, 'CATARINA', 78, 206, '900 46px Figtree, Arial', '#2f3236');
@@ -493,7 +498,7 @@
       txt(x, 'BRDE', 1500, 425, '800 52px Figtree, Arial', '#2b4a26');
       x.fillStyle = '#2b4a26'; x.save(); x.translate(1665, 425); x.rotate(Math.PI / 4); x.fillRect(-18, -18, 36, 36); x.restore();
       x.fillStyle = 'rgba(43,74,38,.6)'; x.fillRect(1710, 400, 170, 8); x.fillRect(1710, 420, 150, 8); x.fillRect(1710, 440, 160, 8);
-      return tex(c);
+      return t;
     },
     /* faixa de patrocinadores na borda da laje do 1º andar, junto à chegada da escada (H06, H13). Da esquerda para a direita
        de quem olha do hall: GRUPO PEGORARO (com o site acima), DEXCON, Dom Fiorelo (com "SC PR MT RS" acima) e STRIK.
@@ -540,8 +545,17 @@
       for (var k = 0; k < 6; k++) { x.fillStyle = k % 2 ? '#d6dbd7' : '#cdd5cf'; round(x, 90 + (k % 3) * 290, 280 + Math.floor(k / 3) * 100, 230, 70, 12); x.fill(); }
       return tex(c);
     },
-    /* faixa na borda da laje, acima do café e do núcleo (X46): texto legível */
-    'rede-centros': function(){ var c = canvas(1024, 128), x = c.getContext('2d'); x.clearRect(0, 0, 1024, 128); txt(x, 'REDE CATARINENSE DE', 20, 36, '700 34px Figtree, Arial', '#3b3d40'); txt(x, 'CENTROS DE INOVAÇÃO', 20, 90, '900 50px Figtree, Arial', '#3b3d40'); return tex(c); },
+    /* faixa na borda da laje, acima do café e do núcleo (X46): a logo oficial da Rede Catarinense de Centros de Inovação
+       (mapa de SC e nome; a mesma da parede de parceiros, logos/parceiros) no lugar do texto simples (10/12/2026).
+       Fundo transparente: a logo fica aplicada direto na face da laje */
+    'rede-centros': function(){
+      var c = canvas(1024, 256), x = c.getContext('2d'), t = tex(c), im = new Image(); im.decoding = 'async';
+      im.onload = function(){
+        var e = Math.min(1000 / im.width, 248 / im.height), w = im.width * e, h = im.height * e;
+        x.clearRect(0, 0, 1024, 256); x.imageSmoothingQuality = 'high'; x.drawImage(im, (1024 - w) / 2, (256 - h) / 2, w, h); t.needsUpdate = true;
+      };
+      im.src = 'logos/parceiros/rede-catarinense.webp'; return t;
+    },
     /* placa laranja no vidro da sala da coordenação administrativa (E23, E27) */
     'inovale-adm': function(){ var c = canvas(512, 96), x = c.getContext('2d'); x.fillStyle = '#f26a21'; x.fillRect(0, 0, 512, 96); txt(x, 'INOVALE', 24, 50, '800 40px Nunito, Arial', '#ffffff'); x.fillStyle = '#ffffff'; x.fillRect(214, 22, 3, 52); txt(x, 'ADMINISTRATIVO', 232, 50, '700 30px Figtree, Arial', '#ffffff'); return tex(c); },
     /* porta branca lisa (sala do servidor, E08) */

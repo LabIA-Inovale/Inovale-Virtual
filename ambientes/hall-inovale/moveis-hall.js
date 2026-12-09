@@ -16,7 +16,7 @@
   MV.PAL['madeira-escura'] = ['#a5764a', '#5a3a1e', '#f3d2a8'];
 
   /* salas do térreo sob a ala leste (09/12/2026): MyVOS na sala em frente ao acesso e BRDE na sala do fim do corredor à
-     esquerda. Marca oficial (logos/empresas) numa placa clara sobre a porta e adesivada numa placa fosca no vidro, ao lado. */
+     esquerda (FinSafe BPO na sala vizinha ao BRDE, 10/12/2026). Marca oficial (logos/empresas) numa placa clara sobre a porta e adesivada numa placa fosca no vidro, ao lado. */
   function logoEmPlaca(src, W, H, borda, fundo){
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), r = Math.round(H * 0.16), m = Math.round(H * 0.14);
     x.beginPath(); x.moveTo(2 + r, 2); x.arcTo(W - 2, 2, W - 2, H - 2, r); x.arcTo(W - 2, H - 2, 2, H - 2, r); x.arcTo(2, H - 2, 2, 2, r); x.arcTo(2, 2, W - 2, 2, r); x.closePath();
@@ -33,6 +33,24 @@
   F.ARTES['myvos-vidro'] = function(){ return logoEmPlaca('logos/empresas/myvos.webp', 512, 194, null, 'rgba(250,251,252,.94)'); };
   F.ARTES['brde-letreiro'] = function(){ return logoEmPlaca('logos/empresas/brde.webp', 512, 154, '#1f9a54'); };
   F.ARTES['brde-vidro'] = function(){ return logoEmPlaca('logos/empresas/brde.webp', 512, 194, null, 'rgba(250,251,252,.94)'); };
+  /* FinSafe BPO (10/12/2026): sala da fachada ao lado do BRDE. A marca oficial (site do Polo) vem num quadro verde-limão
+     (#a7e000): a placa usa o mesmo verde, com um recorte justo da marca (o quadro original tem muita margem) */
+  function logoRecortado(src, W, H, recorte, fundo, borda){
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), r = Math.round(H * 0.16);
+    x.beginPath(); x.moveTo(2 + r, 2); x.arcTo(W - 2, 2, W - 2, H - 2, r); x.arcTo(W - 2, H - 2, 2, H - 2, r); x.arcTo(2, H - 2, 2, 2, r); x.arcTo(2, 2, W - 2, 2, r); x.closePath();
+    x.fillStyle = fundo; x.fill(); if (borda) { x.lineWidth = 4; x.strokeStyle = borda; x.stroke(); }
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function(){
+      var sx = recorte[0], sy = recorte[1], sw = recorte[2], sh = recorte[3], m = Math.round(H * 0.14);
+      var e = Math.min((W - 2 * m) / sw, (H - 2 * m) / sh), w = sw * e, h = sh * e;
+      x.imageSmoothingQuality = 'high'; x.drawImage(im, sx, sy, sw, sh, (W - w) / 2, (H - h) / 2, w, h); t.needsUpdate = true;
+    };
+    im.src = src; return t;
+  }
+  var FINSAFE = 'logos/empresas/finsafe.webp', FINSAFE_RECORTE = [50, 36, 170, 126], FINSAFE_VERDE = '#a7e000';
+  F.ARTES['finsafe-letreiro'] = function(){ return logoRecortado(FINSAFE, 512, 154, FINSAFE_RECORTE, FINSAFE_VERDE, '#0f3b2e'); };
+  F.ARTES['finsafe-vidro'] = function(){ return logoRecortado(FINSAFE, 512, 194, FINSAFE_RECORTE, FINSAFE_VERDE); };
 
   MV.TEXTURAS['logo-inovale'] = function(){ return F.logoInovale({ sub: 'CENTRO DE INOVAÇÃO VALE DO RIO DO PEIXE' }); };
   MV.TEXTURAS.inspire = F.inspire;
@@ -98,6 +116,29 @@
   T['carro-branco'] = carroEstacionado('branco');
   T['carro-grafite'] = carroEstacionado('cinza');
   T['carro-vermelho'] = carroEstacionado('vermelho');
+
+  /* placa "Inovale" na calçada da fachada (10/12/2026): totem baixo de sinalização, da altura do Benben (1,30 m), com a marca
+     oficial do Polo (logos/polo-inovale.webp) numa face clara, filete laranja no topo e base de concreto. Só cenário: sem
+     colisão (fica fora da calçada coberta, onde o Benben anda). Frente = +z */
+  MV.TEXTURAS['placa-inovale'] = function(){
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 400; var x = c.getContext('2d');
+    x.fillStyle = '#f3f5f6'; x.fillRect(0, 0, 1024, 400);
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function(){
+      var e = Math.min(900 / im.width, 300 / im.height), w = im.width * e, h = im.height * e;
+      x.imageSmoothingQuality = 'high'; x.drawImage(im, (1024 - w) / 2, (400 - h) / 2, w, h); t.needsUpdate = true;
+    };
+    im.src = 'logos/polo-inovale.webp'; return t;
+  };
+  T['placa-inovale'] = { sombra: [2.0, 0.8], partes: function(){
+    return [
+      parte(Q(1.78, 0.12, 0.5, 0.04), 'cinza', 0.008, [M(0, 0.06, 0)]),                 // base de concreto
+      parte(Q(1.6, 1.12, 0.2, 0.06), 'preto', 0.012, [M(0, 0.68, 0)]),                  // totem grafite (topo em 1,24 m)
+      parte(Q(1.6, 0.06, 0.21, 0.02), 'laranja', 0, [M(0, 1.27, 0)]),                   // filete laranja da marca (topo em 1,30 m)
+      parte(new THREE.PlaneGeometry(1.44, 0.56), 'placa-inovale', 0, [M(0, 0.72, 0.104)])   // face com a marca
+    ];
+  } };
 
   /* ---------- entorno (só cenário: o Benben não sai da calçada coberta) ---------- */
   /* meio-fio de concreto: 1 m, repetido em fila */

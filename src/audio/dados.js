@@ -64,7 +64,7 @@
     },
     /* o que não vem de arquivo (créditos): */
     originais: 'Sons cristalinos da interface, carrilhão do elevador, portas, obturador da câmera, vento, pássaros, ambientes internos, ' +
-      'equipamentos do Lab e reações dos personagens: sintetizados em tempo real para o Orvalho (composição original, sem amostras).',
+      'equipamentos do Lab e reações dos personagens: sintetizados em tempo real para o Inovale Virtual (composição original, sem amostras).',
     /* músicas pesquisadas e NÃO usadas (registro da verificação) */
     recusadas: [
       { titulo: 'New Look (Wii U Mii Maker Lofi Mix)', autor: 'Secret Potion (selo Nostalgiacore, distribuição Danmark Music Group)',

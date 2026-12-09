@@ -127,7 +127,7 @@ html.toque .aviso svg.i{width:20px; height:20px; color:var(--edge-aqua); stroke-
 /* telas baixas (celular deitado): HUD e botões mais compactos */
 @media (max-height:480px){
   html.toque .hud-top{padding:max(10px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) 0 max(12px, env(safe-area-inset-left,0px))}
-  html.toque .hud-brand{padding:6px 14px 6px 10px; font-size:.95rem}
+  html.toque .hud-brand{padding:6px 14px 6px 10px; font-size:.95rem; white-space:nowrap}
   html.toque .hud-acts .gbtn{width:42px; height:42px}
   .toque-base{width:118px; height:118px; left:calc(20px + env(safe-area-inset-left,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .toque-pino{width:52px; height:52px; margin:-26px 0 0 -26px}

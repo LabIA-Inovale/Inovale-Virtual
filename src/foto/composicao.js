@@ -1,7 +1,7 @@
 /* Composição da selfie (09/12/2026): a arte por cima da cena, desenhada em canvas, sem depender do 3D.
    A mesma função desenha a moldura na prévia ao vivo (o visor do modo foto, em qualquer tamanho) e na imagem final
    (1080 × 1920, 9:16). Assim o que se vê no visor é o que sai no arquivo.
-   Layout: topo com a marca discreta do Orvalho; centro livre para o Benben (o @username vai na cena, flutuando sobre a
+   Layout: topo com a marca discreta do Inovale Virtual; centro livre para o Benben (o @username vai na cena, flutuando sobre a
    cabeça dele, como o nome dos NPCs: src/foto/modo-foto.js); base com um cartão compacto "Selfie com o Benben" e a
    assinatura do Polo. Molduras de campanha futuras: acrescente um tema em TEMAS.
    API: O.fotoArte = { W, H, PERSONAGEM, desenhar(ctx, w, h, dados), compor(cenaCanvas, dados) → canvas, fontes() → Promise,
@@ -10,7 +10,7 @@
   var W = 1080, H = 1920, PERSONAGEM = 'Benben';
   var NAVY = '#0b3a6e', INK = '#0c2c4a', INK2 = '#3c5d7a';
   var TEMAS = {
-    padrao: { frase: 'Selfie com o ' + PERSONAGEM, assinatura: 'Orvalho · Polo Inovale · Joaçaba (SC)' }
+    padrao: { frase: 'Selfie com o ' + PERSONAGEM, assinatura: 'Inovale Virtual · Polo Inovale · Joaçaba (SC)' }
   };
   var D = 'Nunito, "Varela Round", system-ui, sans-serif', B = 'Figtree, "Segoe UI", system-ui, sans-serif';
 
@@ -64,8 +64,8 @@
     var my = 112 * k;
     gota(x, 104 * k, my, 26 * k);
     x.textAlign = 'left'; x.fillStyle = '#ffffff'; x.font = '900 ' + Math.round(46 * k) + 'px ' + D;
-    x.shadowColor = 'rgba(0,30,70,.45)'; x.shadowBlur = 10 * k; x.fillText('Orvalho', 146 * k, my + 2 * k);
-    var lw = x.measureText('Orvalho').width;
+    x.shadowColor = 'rgba(0,30,70,.45)'; x.shadowBlur = 10 * k; x.fillText('Inovale Virtual', 146 * k, my + 2 * k);
+    var lw = x.measureText('Inovale Virtual').width;
     x.font = '700 ' + Math.round(26 * k) + 'px ' + B; x.fillStyle = 'rgba(255,255,255,.88)';
     x.fillText('POLO INOVALE', 146 * k + lw + 22 * k, my + 4 * k);
     x.shadowBlur = 0; x.shadowColor = 'transparent';
