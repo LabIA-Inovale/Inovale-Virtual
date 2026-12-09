@@ -1,12 +1,12 @@
 /* Caixas no mundo para selecionar malhas; células locais para selecionar triângulos dos lotes grandes.
    As caixas servem só para descartar candidatos. O resultado vem da interseção com os triângulos originais. */
 (function(O){
-  var indices = new WeakMap(), MIN_TRIANGULOS = 512, TRIANGULOS_POR_QUADRO = 4096;
+  var indices = new WeakMap(), MIN_TRIANGULOS = 512, TRIANGULOS_POR_QUADRO = 4096, BLOCO = 192 * 3;
 
-  function indiceLocal(o){
+  function indiceLocal(o, g){
     if (o.isSkinnedMesh || Array.isArray(o.material) || o.getVertexPosition !== THREE.Mesh.prototype.getVertexPosition ||
         (!o.isInstancedMesh && o.raycast !== THREE.Mesh.prototype.raycast)) return null;
-    var g = o.geometry, pos = g.attributes.position, faces = g.index;
+    var pos = g.attributes.position, faces = g.index;
     var total = faces ? faces.count : pos.count;
     if (total < MIN_TRIANGULOS * 3 || g.drawRange.start !== 0 || g.drawRange.count < total ||
         g.morphAttributes.position || pos.isInterleavedBufferAttribute || !(pos.array instanceof Float32Array) ||
@@ -49,8 +49,25 @@
       maximo.set(Math.max(maximo.x, ax, bx, cx), Math.max(maximo.y, ay, by, cy), Math.max(maximo.z, az, bz, cz));
     }
     i.cursor = fim;
-    if (fim === i.total) i.grade = null;
+    if (fim === i.total) i.grade = i.blocos = null;
     return (fim - inicio) / 3;
+  }
+
+  /* Enquanto a grade fina é preenchida, descarta blocos inteiros do restante.
+     Os lotes guardam peças vizinhas juntas e o limite é calculado pelos vértices
+     originais. Assim a primeira órbita continua exata sem rever todo o lote a cada raio. */
+  function blocosRestantes(i){
+    var blocos = [], pos = i.pos.array, faces = i.faces && i.faces.array;
+    for (var inicio = i.cursor; inicio < i.total; inicio += BLOCO) {
+      var fim = Math.min(inicio + BLOCO, i.total), caixa = new THREE.Box3(), min = caixa.min, max = caixa.max;
+      for (var k = inicio; k < fim; k++) {
+        var p = (faces ? faces[k] : k) * 3, x = pos[p], y = pos[p + 1], z = pos[p + 2];
+        min.set(Math.min(min.x, x), Math.min(min.y, y), Math.min(min.z, z));
+        max.set(Math.max(max.x, x), Math.max(max.y, y), Math.max(max.z, z));
+      }
+      blocos.push({ inicio: inicio, fim: fim, caixa: caixa });
+    }
+    return blocos;
   }
 
   O.criarObstaculosFoto = function(cena, jogador){
@@ -68,7 +85,7 @@
     });
 
     function visivel(o){
-      for (var p = o; p; p = p.parent) if (!p.visible && !p.userData.originalDaCelula) return false;
+      for (var p = o; p; p = p.parent) if (!p.visible && !p.userData.originalDaCelula && !p.userData.ocultoRender) return false;
       var m = o.material;
       return m && (Array.isArray(m) ? m.some(function(x){ return x.visible; }) : m.visible);
     }
@@ -80,7 +97,7 @@
       registros.forEach(function(r){
         var o = r.objeto, houveMudanca = false, proximo = false;
         if (visivel(o)) {
-          var inst = o.isInstancedMesh, geo = o.geometry, versao = inst ? o.instanceMatrix.version : -1;
+          var inst = o.isInstancedMesh, geo = o.userData.originalLOD || o.geometry, versao = inst ? o.instanceMatrix.version : -1;
           var usaCaixa = !o.isSkinnedMesh;
           var pos = geo.attributes.position, versaoPos = pos.version, versaoFaces = geo.index ? geo.index.version : -1;
           houveMudanca = !usaCaixa || !r.existe || r.geometria !== geo || r.material !== o.material || r.lado !== o.material.side ||
@@ -105,7 +122,7 @@
           }
           proximo = !usaCaixa || r.caixa.intersectsSphere(area);
           if (proximo) {
-            var indice = indiceLocal(o);
+            var indice = indiceLocal(o, geo);
             if (r.indice !== indice) houveMudanca = true;
             r.indice = indice;
             if (indice && restante > 0 && indice.cursor < indice.total) restante -= indexar(indice, restante);
@@ -145,8 +162,14 @@
         if (!cruza(raioLocal, cel.caixa, Math.sqrt(longe2))) continue;
         for (var j = 0; j < cel.tris.length; j++) testar(cel.tris[j]);
       }
-      /* A parte ainda sem índice continua exata enquanto as células são preenchidas. */
-      for (var t = i.cursor; t < i.total; t += 3) testar(t);
+      if (i.cursor < i.total) {
+        var blocos = i.blocos || (i.blocos = blocosRestantes(i));
+        for (var b = 0; b < blocos.length; b++) {
+          var bloco = blocos[b];
+          if (bloco.fim <= i.cursor || !cruza(raioLocal, bloco.caixa, Math.sqrt(longe2))) continue;
+          for (var t = Math.max(i.cursor, bloco.inicio); t < bloco.fim; t += 3) testar(t);
+        }
+      }
       return achou ? Math.sqrt(longe2) * escala : Infinity;
     }
 
@@ -165,11 +188,14 @@
         var r = perto[i], o = r.objeto;
         if (!o.layers.test(raios.layers) || (!o.isSkinnedMesh && !cruza(raios.ray, r.caixa, raios.far))) continue;
         if (!r.instancias) {
-          d = Math.min(d, testarMalha(o, r.indice, r.mundo, raios));
+          if (r.geometria !== o.geometry && !r.indice) {
+            proxy.geometry = r.geometria; proxy.material = o.material; proxy.matrixWorld.copy(r.mundo);
+            d = Math.min(d, testarMalha(proxy, null, r.mundo, raios));
+          } else d = Math.min(d, testarMalha(o, r.indice, r.mundo, raios));
           raios.far = Math.min(longe, d);
           continue;
         }
-        proxy.geometry = o.geometry; proxy.material = o.material;
+        proxy.geometry = r.geometria; proxy.material = o.material;
         for (var j = 0; j < r.instancias.length; j++) {
           var item = r.instancias[j];
           if (!cruza(raios.ray, item.caixa, raios.far)) continue;

@@ -251,7 +251,7 @@
 
   var EIXOS_CAMERA = ['yaw', 'pitch', 'dist', 'alt'];
   var gancho = {
-    suspenso: function(){ return !!pedidoFoto || !previa.hidden; },
+    suspenso: function(){ return !!pedidoFoto || !previa.hidden || !!(O.personalizar && O.personalizar.aberto()); },
     reprojetar: function(camera){ projetar(camera, fqAtual, false); },
     antes: function(t, dt, player, camera){
       /* o corpo acompanha a câmera (um pouco de três-quartos quando ela dá a volta) e a cabeça olha para a lente */
@@ -366,6 +366,7 @@
   var cameraFoto = new THREE.PerspectiveCamera(), tamanhoFoto = new THREE.Vector2(), canvasFoto = null;
   function capturarCena(dados){
     var c = O.jogo.foto.contexto(), r = c.renderer, pr = r.getPixelRatio();
+    if (r.getContext().isContextLost()) throw new Error('O 3D está sendo recuperado');
     r.getSize(tamanhoFoto);
     cameraFoto.copy(c.camera, false);
     projetar(cameraFoto, fqAtual, true);
@@ -377,6 +378,7 @@
       r.setDrawingBufferSize(ARTE.W, ARTE.H, 1);
       O.jogo.foto.filtrar(true);
       r.render(c.scene, cameraFoto);
+      if (r.getContext().isContextLost()) throw new Error('O 3D foi interrompido durante a captura');
       return ARTE.compor(r.domElement, dados, canvasFoto);
     } finally {
       r.setDrawingBufferSize(tamanhoFoto.x, tamanhoFoto.y, pr);

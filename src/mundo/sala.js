@@ -10,11 +10,20 @@
     var col = O.criarColisao(), colCam = O.criarColisaoCamera();
     var lixo = { geo: [], mat: [], tex: [] };
     var animados = [];
+    var detalhes = null, ocultacao = null, distantes = [], paredesOpacas = [];
     var lin = G.lin;
 
     function guarda(o){ if (o.isMaterial) lixo.mat.push(o); else if (o.isTexture) lixo.tex.push(o); else lixo.geo.push(o); return o; }
     function volumeCamera(r, y0, y1){
       colCam.caixa((r[0] + r[2]) / 2, (y0 + y1) / 2, (r[1] + r[3]) / 2, r[2] - r[0], y1 - y0, r[3] - r[1]);
+    }
+    function oclusor(ax, az, bx, bz, y0, y1){
+      if (y1 - y0 < 1.1) return;
+      var z = Math.abs(bz - az) < 0.0001, x = Math.abs(bx - ax) < 0.0001;
+      if (z && Math.abs(bx - ax) > 1.1) paredesOpacas.push({ normal: 'z', lateral: 'x', plano: az,
+        u0: Math.min(ax, bx) + 0.04, u1: Math.max(ax, bx) - 0.04, y0: y0 + 0.04, y1: y1 - 0.04 });
+      else if (x && Math.abs(bz - az) > 1.1) paredesOpacas.push({ normal: 'x', lateral: 'z', plano: ax,
+        u0: Math.min(az, bz) + 0.04, u1: Math.max(az, bz) - 0.04, y0: y0 + 0.04, y1: y1 - 0.04 });
     }
     function std(hex, o){ var m = new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.62, metalness: 0 }); if (o) m.setValues(o); return guarda(m); }
     /* peça avulsa de gelatina (para molduras e detalhes que não se repetem) */
@@ -104,6 +113,8 @@
         var m = new THREE.Mesh(bg, mat);
         m.position.copy(Ld.pos((u0 + u1) / 2, (v0 + v1) / 2, -T / 2)); m.rotation.y = Ld.rot; grupo.add(m);
         colCam.caixa(m.position.x, m.position.y, m.position.z, u1 - u0, v1 - v0, T, m.rotation.y);
+        var a = Ld.pos(u0, 0, -T / 2), b = Ld.pos(u1, 0, -T / 2);
+        oclusor(a.x, a.z, b.x, b.z, v0, v1);
       }
       var vaos = (p.vaos || []).map(function(v){
         var a = uDe(p, v.de, Lw), b = uDe(p, v.ate, Lw);
@@ -456,6 +467,7 @@
         mat = std(p.cor || '#eef2f5', { roughness: 0.85, side: THREE.DoubleSide });
         if (p.textura === 'madeira') mat.map = guarda(F.madeira([Lp / 3.6, h / 1.2]));
         if (p.tipo === 'parede') {
+          oclusor(ax, az, p.b[0], bz, p.y0, p.y1);
           if (p.esp) { var bx = new THREE.Mesh(guarda(new THREE.BoxGeometry(Lp, h, p.esp)), mat); bx.rotation.y = ang; bx.position.set(cx, p.y0 + h / 2, cz); grupo.add(bx); }
           else plano(Lp, h, p.y0 + h / 2, mat);
           return;
@@ -742,7 +754,7 @@
       for (var i = 0; i < pos.count; i++) { var cc = bot.clone().lerp(top, Math.pow(pos.getY(i), 0.7)).convertSRGBToLinear(); cols.push(cc.r, cc.g, cc.b); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
       var hm = new THREE.Mesh(geo, guarda(new THREE.MeshLambertMaterial({ vertexColors: true })));
-      hm.scale.set(c.r, c.h, c.r * (c.achata || 1)); hm.position.set(c.x, c.y, c.z); grupo.add(hm);
+      hm.scale.set(c.r, c.h, c.r * (c.achata || 1)); hm.position.set(c.x, c.y, c.z); grupo.add(hm); distantes.push(hm);
     });
     /* nuvens: bolhas brancas agrupadas, andando devagar */
     var nuvemMat = guarda(new THREE.MeshLambertMaterial({ color: lin('#ffffff'), emissive: lin('#dceeff'), emissiveIntensity: 0.55 }));
@@ -937,6 +949,15 @@
       }
       return cx.getBoundingSphere(new THREE.Sphere());
     }
+    function caixaDasInstancias(geo, mesh){
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      var cx = new THREE.Box3(), local = new THREE.Box3(), m = new THREE.Matrix4();
+      for (var k = 0; k < mesh.count; k++) {
+        mesh.getMatrixAt(k, m);
+        cx.union(local.copy(geo.boundingBox).applyMatrix4(m));
+      }
+      return cx.expandByScalar(0.05);
+    }
     function montarCelulas(mesh, tela){
       if (celulasPorMovel.has(mesh)) return celulasPorMovel.get(mesh);
       if (tela && (mesh.count < 12 || mesh.material.transparent || mesh.material.transmission)) return null;
@@ -1058,6 +1079,46 @@
     });
 
     instMoveis.forEach(function(mesh){ montarCelulas(mesh, true); });
+    /* As malhas descartadas após a fusão não precisam manter buffers até sair do piso. */
+    var geosEmUso = new Set();
+    grupo.traverse(function(o){ if (o.geometry) geosEmUso.add(o.geometry); });
+    lixo.geo = lixo.geo.filter(function(g){
+      if (geosEmUso.has(g)) return true;
+      g.dispose(); return false;
+    });
+    grupo.updateMatrix(); grupo.matrixAutoUpdate = false;
+    grupo.children.forEach(function(o){
+      if (o.isMesh) { o.updateMatrix(); o.matrixAutoUpdate = false; }
+    });
+
+    function atualizarDetalhes(camera, nivel){
+      if (npcs) npcs.detalhe(nivel);
+      if (!emVR) vidroMat.forceSinglePass = nivel === 2;   // só os panos de vidro sem espessura
+      if (!detalhes && nivel) {
+        detalhes = O.criarDetalhes();
+        ocultacao = O.criarOcultacao(paredesOpacas);
+        if (npcs) npcs.grupo.children.forEach(function(n){
+          detalhes.adicionar(n, null, null, [9, 6.8], [7.5, 5.7]);
+        });
+        instMoveis.forEach(function(m){
+          var lote = celulasPorMovel.get(m);
+          if (lote && lote.tela) lote.celulas.forEach(function(c){
+            detalhes.adicionar(c.mesh, c.esfera, m.geometry, [8, 4.8], [6.8, 3.9]);
+            ocultacao.incluir(c.mesh, caixaDasInstancias(m.geometry, c.mesh));
+          });
+          else {
+            var caixa = caixaDasInstancias(m.geometry, m);
+            ocultacao.incluir(m, caixa);
+            detalhes.adicionar(m, caixa.getBoundingSphere(new THREE.Sphere()), m.geometry, [9, 5.5], [7.8, 4.6]);
+          }
+        });
+        distantes.forEach(function(m){ detalhes.adicionar(m, null, null, [45, 30], [38, 26]); });
+      }
+      if (detalhes) {
+        ocultacao.atualizar(camera, nivel);
+        detalhes.atualizar(camera.position, nivel);
+      }
+    }
 
     return {
       def: def, grupo: grupo, colisao: col, colisaoCamera: colCam, npcs: npcs,
@@ -1085,6 +1146,7 @@
       fechadaEm: fechadaEm,
       /* modo VR (src/xr/sessao.js): ver "otimizações só do VR" acima */
       modoVR: modoVR,
+      detalhes: atualizarDetalhes,
       visibilidadeVR: visibilidadeVR,
       /* para testes: quantas células de móveis o VR montou e quantas estão visíveis agora */
       celulasVR: function(){ var n = 0, v = 0; (celulasVR || []).forEach(function(t){ t.celulas.forEach(function(c){ n++; if (c.mesh.visible) v++; }); }); return { total: n, visiveis: v, ativo: emVR }; },
@@ -1104,6 +1166,7 @@
         for (var i = 0; i < animados.length; i++) animados[i](t, camPos, jogador);
       },
       dispose: function(){
+        if (detalhes) detalhes.dispose();
         if (npcs) npcs.dispose();
         grupo.traverse(function(o){ if (o.isInstancedMesh) o.dispose(); });
         lixo.geo.forEach(function(g){ g.dispose(); }); lixo.mat.forEach(function(m){ m.dispose(); }); lixo.tex.forEach(function(t){ t.dispose(); });

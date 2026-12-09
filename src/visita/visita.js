@@ -149,7 +149,7 @@
     olhar.yaw = (p.rumo || 0) * RAD; olhar.pitch = (p.inclinacao || 0) * RAD;
     return p;
   }
-  function opcoesEntrada(p, imediato){ return { imediato: imediato, ambiente: p.ambiente, ponto: pontoDe(p), visita: camVisita }; }
+  function opcoesEntrada(p, imediato){ return { imediato: imediato, ambiente: p.ambiente, ponto: pontoDe(p), visita: camVisita, aoFalhar: limpar }; }
   function iniciar(){
     if (O.jogo.ativo() || est.ativa) return false;
     var p = preparar();

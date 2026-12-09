@@ -16,7 +16,8 @@
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(25, 1, 0.1, 50);
     camera.position.fromArray(o.cam); camera.lookAt(o.target[0], o.target[1], o.target[2]);
-    scene.environment = O.estudio(renderer);
+    try { scene.environment = O.estudio(renderer); }
+    catch (e) { renderer.dispose(); return null; }
     var key = new THREE.DirectionalLight(0xffffff, 0.5); key.position.set(-2, 3.5, 4); scene.add(key);
 
     var still = O.still;

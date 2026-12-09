@@ -740,3 +740,13 @@ body.em-visita #hud-foto, body.em-vr #hud-foto{display:none}
 .foto-op, .foto-disparo, .foto-zoom, .foto-cena-op, .pers-opt, .prov.pers .color-opt, .prov.pers .gbtn, .perfil-acoes .btn{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
 .prov.pers .prov-pane, .foto-cenas-lista, .perfil-back{overscroll-behavior:contain}
 .foto-previa-card img{height:min(calc(100dvh - 90px), 640px); width:auto}
+
+/* Diagnóstico opcional e recuperação do renderer. */
+.diag-grafico{margin-top:10px; border-top:1px solid #aacae0; padding-top:8px; font:700 .85rem/1.35 var(--f-body)}
+.diag-grafico summary{cursor:pointer; min-height:34px; align-content:center}
+.diag-grafico pre{margin:6px 0 10px; padding:8px; border-radius:10px; background:rgba(255,255,255,.7);
+  font:600 .72rem/1.5 var(--f-num); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}
+.diag-grafico small{display:block; margin-top:4px; color:var(--ink-soft)}
+.jogo-contexto{position:fixed; inset:0; z-index:79; display:grid; place-items:center; padding:16px; background:#102b50b8}
+.jogo-contexto .glass{width:min(100%,430px); padding:20px; border-radius:18px}
+.jogo-contexto p{margin:0 0 14px}
