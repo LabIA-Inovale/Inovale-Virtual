@@ -161,6 +161,12 @@
     sicredi: { nome: 'Sala de Reunião Sicredi', categoria: 'Centro de Inovação · 3º andar', logo: 'logos/empresas/sicredi.webp', marca: 'Sicredi',
       descricao: 'Sala de reunião equipada com mesa, projetor e internet.',
       itens: [['Capacidade divulgada', '8 pessoas']], site: locacao, rotuloSite: 'Consultar locação da sala', fonte: locacao },
+    /* BRDE: sala no térreo, no fim do corredor à esquerda do acesso às salas 1, 2 e 3 (indicação do responsável, 09/12/2026).
+       Texto e marca do site oficial do banco, consultado em 09/12/2026; não está na lista de residentes do Polo, por isso é ficha */
+    brde: { nome: 'BRDE', categoria: 'Centro de Inovação · térreo', logo: 'logos/empresas/brde.webp', marca: 'BRDE',
+      segmento: 'Banco Regional de Desenvolvimento do Extremo Sul',
+      descricao: 'Instituição financeira pública de fomento, fundada em 1961 pelos estados do Rio Grande do Sul, de Santa Catarina e do Paraná, que a controlam. É referência em financiamentos de longo prazo para investimentos e tem agência em Florianópolis.',
+      site: 'https://www.brde.com.br/', fonte: 'https://www.brde.com.br/quem-somos/o-brde/', consulta: '2026-12-09' },
     benben: { nome: 'Benben', categoria: 'Polo Inovale · LabIA', logo: polo.logo, marca: polo.marca, segmento: 'Robótica e demonstração tecnológica',
       descricao: 'O Polo apresentou o robô Benben na Data World Xperience 2026, em Florianópolis. No Orvalho, ele acompanha a exploração do Centro.',
       fonte: SITE + '/blog/polo-inovale-participou-da-data-world-xperience-2026-em-florianopolis' },

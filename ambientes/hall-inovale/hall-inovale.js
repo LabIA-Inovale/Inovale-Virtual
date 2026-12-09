@@ -559,6 +559,8 @@
       { id: 'telao', x: 41.6, y: 2.2, z: 6.25, raio: 4.2, rotulo: 'Hall de eventos', conteudo: 'telao' },
       { id: 'expositores', x: 46.4, y: 1.2, z: 14.9, raio: 1.5, rotulo: 'Maquete do prédio', conteudo: 'expositores', alvo: [46.4, 1.0, 15.6] },   // alvo = a própria maquete: a "frente" vale mesmo encostado nela (a bolha fica na mesma altura)
       { id: 'nexo', x: 41.0, y: 1.3, z: 14.7, raio: 1.7, rotulo: 'Sala Nexo', conteudo: 'nexo' },
+      { id: 'myvos', x: 48.75, y: 1.3, z: 13.5, raio: 1.6, rotulo: 'Sala MyVOS', conteudo: 'myvos' },                // diante da porta de vidro (x 49)
+      { id: 'brde', x: 47.05, y: 1.3, z: 5.25, raio: 1.5, rotulo: 'Sala BRDE', conteudo: 'brde' },                  // diante da porta de vidro (z 5)
       { id: 'cafeteria', x: 4.3, y: 1.2, z: 13.25, raio: 2.4, rotulo: 'Cafeteria Pin', conteudo: 'cafeteria' },
       { id: 'escada', x: 43.2, y: 1.4, z: 3.1, raio: 1.9, rotulo: '1º andar', conteudo: 'escada' },
       /* pessoas: (x, z) é o ponto de atendimento, que o jogador alcança; "alvo" é onde a pessoa está (cabeça) */
