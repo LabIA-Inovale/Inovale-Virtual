@@ -74,3 +74,6 @@ docs/segundo-andar/*.png
 *.aac
 *.flac
 *.ogg
+# exceção: a trilha e os efeitos do jogo (só CC0, registrados em docs/audio/LICENCAS-AUDIO.md e src/audio/dados.js)
+!assets/audio/music/*.mp3
+!assets/audio/sfx/*.mp3

@@ -554,3 +554,59 @@ body.em-vr .visita, body.em-vr .visita-cortina{display:none !important}
 .visita-cortina.fechada::before{transform:scale(1); opacity:1}
 .visita-cortina.fechada::after{opacity:1}
 @media (max-width:520px){ .visita-encerrar span{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)} .visita-k{padding-right:52px} }
+
+/* ---------- identidade sonora (src/audio/interface.js) ---------- */
+/* menu inicial: chave de som e créditos, discretas, abaixo das opções de entrada */
+.home-som{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:16px 0 0}
+.som-chave{display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 8px; border-radius:999px; cursor:pointer;
+  border:2.5px solid var(--edge-aqua); color:var(--ink); font:800 .85rem/1 var(--f-display);
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%), linear-gradient(180deg,#f2fffe,#c8f3f1);
+  box-shadow:inset 0 2px 0 #fff, 2px 2px 0 var(--edge-aqua); transition:transform .12s, box-shadow .12s}
+.som-chave svg.i{width:22px; height:22px; padding:3px; border-radius:50%; background:linear-gradient(180deg,#7ae6ec,#16bcc4); color:#fff; stroke:#fff}
+.som-chave:active{transform:translate(2px,2px); box-shadow:inset 0 2px 0 #fff, 0 0 0 var(--edge-aqua)}
+.som-chave.mudo{border-color:#6c7f90; box-shadow:inset 0 2px 0 #fff, 2px 2px 0 #6c7f90; background:linear-gradient(180deg,#fbfdff,#e3ebf1); color:var(--ink-soft)}
+.som-chave.mudo svg.i{background:linear-gradient(180deg,#b7c4cf,#7d8f9e)}
+.som-chave:focus-visible,.som-link:focus-visible{outline:3px solid var(--sky); outline-offset:2px}
+.som-link{display:inline-flex; align-items:center; gap:6px; border:0; background:none; padding:4px 2px; cursor:pointer;
+  font:600 .8rem/1 var(--f-body); color:var(--sky-deep); text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(10,95,180,.35)}
+.som-link svg.i{width:15px; height:15px}
+@media (max-width:760px){ .home-som{justify-content:center} }
+body.em-vr .home-som{opacity:.75}
+
+/* HUD: o ícone mostra quando está mudo */
+#hud-som.mudo{opacity:.8}
+#hud-som.mudo svg.i{color:#6c7f90}
+
+/* painel de som: popover de vidro sob o HUD, sem cobrir a cena */
+.som-painel{position:absolute; z-index:7; top:calc(max(14px, env(safe-area-inset-top,0px)) + 58px); right:max(16px, env(safe-area-inset-right,0px));
+  width:min(300px, calc(100% - 32px)); padding:14px 16px 14px; border-radius:22px; border:3px solid var(--edge); box-shadow:4px 4px 0 var(--edge);
+  background:radial-gradient(130% 70% at 30% 0%,rgba(255,255,255,.96),rgba(255,255,255,.55) 60%), linear-gradient(180deg,#f6fbff,#d8f0ff);
+  color:var(--ink); animation:prov-pop .22s cubic-bezier(.2,.9,.3,1.15)}
+.som-painel[hidden]{display:none}
+.som-cab{display:flex; align-items:center; justify-content:space-between; margin:0 0 10px}
+.som-cab h2{margin:0; font:900 1.2rem/1 var(--f-display); color:var(--ink)}
+.som-x{width:34px; height:34px}
+.som-x svg.i{width:16px; height:16px}
+.som-painel .som-chave{width:100%; justify-content:flex-start; padding:8px 14px 8px 8px; margin:0 0 10px}
+.som-faixa{display:grid; grid-template-columns:5.6em 1fr 3em; align-items:center; gap:8px; padding:6px 0; font:700 .85rem/1 var(--f-body)}
+.som-faixa output{font:700 .75rem/1 var(--f-num); color:var(--ink-soft); text-align:right}
+.som-faixa input[type=range]{width:100%; margin:0; accent-color:var(--aqua); cursor:pointer; height:24px}
+.som-painel.mudo .som-faixa{opacity:.55}
+.som-agora{display:flex; align-items:center; gap:8px; margin:8px 0 10px; padding:8px 10px; border-radius:14px; border:2px solid #cdeeed; background:rgba(255,255,255,.7);
+  font:600 .78rem/1.3 var(--f-body); color:var(--ink-soft)}
+.som-agora svg.i{flex:none; width:16px; height:16px; color:var(--aqua-deep)}
+.som-acoes{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.som-acoes .btn svg.i{width:16px; height:16px}
+
+/* créditos musicais: o mesmo card acrílico dos painéis, acima do menu e do jogo */
+.som-creditos-back{position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:24px 16px;
+  background:radial-gradient(120% 90% at 50% 30%,rgba(120,200,255,.2),rgba(6,40,90,.45)); animation:prov-fade .2s ease-out}
+.som-creditos-back[hidden]{display:none}
+.som-creditos{width:min(560px,100%)}
+.som-creditos h3{font:800 1rem/1.2 var(--f-display); margin:16px 0 8px; color:var(--ink)}
+.som-creditos .som-lista li{display:grid; grid-template-columns:1fr; gap:2px}
+.som-creditos .som-lista span{font-size:.85rem; color:var(--ink-soft)}
+.som-creditos .som-lista small{font:600 .72rem/1.3 var(--f-num)}
+.som-creditos .som-lista a{color:var(--aqua-deep); text-underline-offset:2px}
+.som-nota{font-size:.85rem}
+@media (prefers-reduced-motion:reduce){ .som-painel,.som-creditos-back{animation:none} }

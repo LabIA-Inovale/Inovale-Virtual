@@ -7,9 +7,13 @@
      pular-espera) ou quando o app é aberto de novo. Ao ativar, apaga os caches das versões antigas.
    - Fontes do Google: cache separado (usa o guardado e atualiza por trás), com limite de entradas. Sem conexão e sem
      cache, o CSS cai nas fontes do sistema.
-   - localStorage (avatar, onde o boneco parou, preferências) não passa por aqui: atualizar não apaga nada. */
+   - localStorage (avatar, onde o boneco parou, preferências) não passa por aqui: atualizar não apaga nada.
+   - Áudio (09/12/2026, docs/continuidade/IDENTIDADE-SONORA.md): NADA de áudio entra na instalação (a trilha tem ~15 MB).
+     Músicas (assets/audio/music/) vão direto para a rede, sem respondWith: o navegador faz pedidos parciais (Range) e toca
+     em streaming. Efeitos curtos (assets/audio/sfx/) ficam num cache próprio à medida que tocam (orvalho-audio-v1). Sem
+     rede, o jogo funciona: os sons sintetizados (src/audio/sintese.js) e os efeitos já guardados continuam; a música espera. */
 var VERSAO = '__VERSAO__';   // o workflow de publicação troca pelo commit publicado; servindo localmente fica assim
-var PREFIXO = 'orvalho-app-', CACHE = PREFIXO + VERSAO, FONTES = 'orvalho-fontes-v1', MAX_FONTES = 40;
+var PREFIXO = 'orvalho-app-', CACHE = PREFIXO + VERSAO, FONTES = 'orvalho-fontes-v1', MAX_FONTES = 40, AUDIO = 'orvalho-audio-v1';
 /* arquivos do jogo (os mesmos do index.html; testes/mobile.js confere que nenhum ficou de fora) */
 var ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
@@ -18,6 +22,8 @@ var ARQUIVOS = [
   'src/plataforma.js', 'src/orvalho.js',
   'src/boneco/paleta.js', 'src/boneco/gelatina.js', 'src/boneco/estudio.js', 'src/boneco/boneco.js', 'src/boneco/benben.js', 'src/boneco/vitrine.js',
   'src/dados/institucional.js',
+  /* identidade sonora: só o código (poucos KB); os arquivos de áudio NÃO entram aqui (ver o cabeçalho) */
+  'src/audio/dados.js', 'src/audio/sintese.js', 'src/audio/motor.js', 'src/audio/musica.js', 'src/audio/mundo.js', 'src/mundo/feedback.js',
   'src/mundo/colisao.js', 'src/mundo/fisica-moveis.js', 'src/mundo/formas.js', 'src/mundo/moveis.js', 'src/mundo/cabelos.js', 'src/mundo/npcs.js',
   'src/mundo/sala.js', 'src/mundo/camera.js', 'src/mundo/interacao.js', 'src/mundo/elevador.js', 'src/mundo/jogo.js',
   'ambientes/lab-ia/lab-ia.js', 'ambientes/lab-ia/conteudo.js',
@@ -30,6 +36,7 @@ var ARQUIVOS = [
   'src/xr/log.js', 'src/xr/opcoes.js', 'src/xr/rig.js', 'src/xr/desempenho.js', 'src/xr/botoes.js', 'src/xr/veu.js',
   'src/xr/locomocao.js', 'src/xr/maos.js', 'src/xr/painel.js', 'src/xr/raio.js', 'src/xr/elevador.js', 'src/xr/sessao.js',
   'src/dados/visita-guiada.js', 'src/visita/visita.js', 'src/visita/visita-vr.js',
+  'src/audio/interface.js', 'src/audio/painel-vr.js',
   /* logotipos oficiais (parede de parceiros e cards das empresas) */
   'logos/polo-inovale.webp',
   'logos/parceiros/acioc.webp',
@@ -106,6 +113,16 @@ self.addEventListener('message', function(e){
   else if (d.tipo === 'versao' && e.ports && e.ports[0]) e.ports[0].postMessage({ versao: VERSAO, cache: CACHE });
 });
 
+/* efeitos curtos: guardados quando tocam pela primeira vez; sem rede e sem cópia, falha (o jogo segue sem aquele som) */
+function efeito(req, url){
+  var chave = url.origin + url.pathname;
+  return caches.open(AUDIO).then(function(cache){
+    return cache.match(chave).then(function(r){
+      return r || fetch(req).then(function(rsp){ if (rsp && rsp.ok && rsp.status === 200) cache.put(chave, rsp.clone()); return rsp; });
+    });
+  });
+}
+
 function fontes(req){
   return caches.open(FONTES).then(function(cache){
     return cache.match(req).then(function(guardada){
@@ -126,6 +143,8 @@ self.addEventListener('fetch', function(e){
   var url = new URL(req.url);
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(fontes(req)); return; }
   if (url.origin !== self.location.origin || !req.url.startsWith(ESCOPO)) return;
+  if (url.pathname.indexOf('/assets/audio/music/') >= 0) return;            // trilha: rede, streaming com Range
+  if (url.pathname.indexOf('/assets/audio/') >= 0) { e.respondWith(efeito(req, url)); return; }
   e.respondWith(caches.open(CACHE).then(function(cache){
     /* abrir o app (ou qualquer página do escopo) entrega o index.html desta versão */
     if (req.mode === 'navigate') return cache.match(abs('index.html')).then(function(r){ return r || fetch(req); });

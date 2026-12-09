@@ -106,6 +106,7 @@
         sentadoEm = a; tSentado = 0;
         st.x = a.x; st.z = a.z; var h = amb.alturaPiso ? amb.alturaPiso(a.x, a.z, st.y) : 0; if (h != null) st.y = h;
         st.rumo = a.rumo; rig.centrar(); rig.fixar(true); ctx.loc.travar(true);
+        if (O.somMundo) O.somMundo.evento('sentar');
         var op = O.xr.opcoes.ler();
         if (op.postura !== 'sentado') rig.assento(Math.min(0, (a.altura + OLHOS_SENTADO) - rig.olhosNoRig()));
         if (!tirarB) tirarB = O.xr.sessao.aoBCurto(function(){ if (!sentadoEm) return false; levantar(amb, st); return true; });
@@ -117,6 +118,7 @@
       sentadoEm = null;
       ctx.veu.cobrir(0.25, function(){
         rig.assento(0); rig.fixar(false); ctx.loc.travar(false);
+        if (O.somMundo) O.somMundo.evento('levantar');
         var p = { x: a.saida.x, z: a.saida.z }; amb.colisao.resolver(p, ctx.raioCorpo(), st.y);
         st.x = p.x; st.z = p.z; st.rumo = Math.atan2(a.saida.x - a.x, a.saida.z - a.z); rig.centrar();
         if (tirarB) { tirarB(); tirarB = null; }
