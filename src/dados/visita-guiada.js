@@ -11,14 +11,15 @@
      pessoa; a cabeça nunca é girada;
    - inclinacao (opcional, só na tela): graus acima (+) ou abaixo (−) do horizonte na chegada. Em VR não se aplica;
    - titulo: nome do ambiente, como o Orvalho já o chama;
-   - conteudo: de onde vem a descrição, sempre do conteúdo institucional que já existe (nada é escrito aqui):
+   - conteudo: de onde vem a descrição (do conteúdo institucional que já existe, ou um texto geral aprovado):
        { ficha: 'polo' }                         ficha de src/dados/institucional.js
-       { empresa: 'sancon' }                     empresa da base institucional
-       { empresas: ['sancon', ...] }             várias empresas, cada uma com o nome e a descrição
        { ambiente: 'hall-inovale', id: 'telao' } o card de um ponto de interação (O.conteudo), resolvido pelos mesmos cards
        ... , item: 'Rótulo'                      uma linha dos itens desse card no lugar do texto
        ... , comLocal: true                      mostra também o "local" do card (ex.: o endereço)
-       { texto: '...' }                          texto próprio (só o encerramento, com a mensagem pedida);
+       { texto: '...' }                          texto próprio (descrições gerais dos pavimentos e o encerramento)
+       { empresa: id } / { empresas: [...] }     existem no motor, mas NÃO são usados: a visita não cita empresas
+                                                 residentes ou incubadas pelo nome (decisão de 09/12/2026). Logos e cards
+                                                 das empresas continuam na exploração livre;
    - pontos fora da área de navegação (a área externa, além da calçada) valem: no VR a cabeça fica livre ali (sem colisão);
    - transicao (opcional): { escurecer, clarear } em segundos; sem ela valem os valores de `transicao` abaixo;
    - fim (opcional): o último ponto mostra o encerramento (repetir, exploração livre, menu inicial). */
@@ -41,9 +42,9 @@
       { id: 'palco', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Palco e espaços de convivência',
         posicao: { x: 32.0, y: 0, z: 1.74 }, rumo: 70, inclinacao: 5,
         conteudo: { ambiente: 'hall-inovale', id: 'telao' } },
-      { id: 'pin', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Pin · Café e Restaurante',
+      { id: 'cafe', ambiente: 'hall-inovale', pavimento: 'Térreo', titulo: 'Café e restaurante',
         posicao: { x: 9.27, y: 0, z: 8.18 }, rumo: -40, inclinacao: 0,
-        conteudo: { empresa: 'pin-cafe-e-restaurante' } },
+        conteudo: { texto: 'O térreo conta com café e restaurante, com refeições e espaço para encontros de quem trabalha no Polo e de quem o visita.' } },
       { id: 'administrativo', ambiente: 'hall-inovale', pavimento: '1º andar', titulo: 'Administrativo',
         posicao: { x: 44.6, y: 4.2, z: 15.3 }, rumo: 72, inclinacao: -3,
         conteudo: { ambiente: 'hall-inovale', id: 'administrativo' } },
@@ -58,14 +59,14 @@
         conteudo: { ficha: 'podcast' } },
       { id: 'recepcao-segundo', ambiente: 'segundo-andar', pavimento: '2º andar', titulo: 'Recepção do 2º andar',
         posicao: { x: 4.4, y: 0, z: 3.9 }, rumo: 165, inclinacao: 0,
-        conteudo: { ambiente: 'hall-inovale', id: 'totem', item: '2º andar' } },
-      { id: 'empresas-segundo', ambiente: 'segundo-andar', pavimento: '2º andar', titulo: 'Empresas residentes do 2º andar',
+        conteudo: { texto: 'A recepção e a circulação do 2º andar dão acesso às salas das empresas residentes, aos banheiros e à copa.' } },
+      { id: 'empresas-segundo', ambiente: 'segundo-andar', pavimento: '2º andar', titulo: 'Empresas residentes',
         posicao: { x: 3.0, y: 0, z: 3.6 }, rumo: -140, inclinacao: 0,
-        conteudo: { empresas: ['sancon', 'pronnus-tecnologia'] } },
+        conteudo: { texto: 'Este pavimento abriga empresas que integram o ecossistema do Polo Inovale, promovendo o desenvolvimento de soluções, a colaboração e a inovação regional.' } },
       { id: 'corredor-terceiro', ambiente: 'terceiro-andar', pavimento: '3º andar', titulo: 'Corredor do 3º andar',
         posicao: { x: 12.5, y: 0, z: 7.6 }, rumo: 90, inclinacao: 0,
-        conteudo: { ambiente: 'terceiro-andar', id: 'porta' } },
-      { id: 'unoesc', ambiente: 'terceiro-andar', pavimento: '3º andar', titulo: 'Sala de Treinamento Unoesc',
+        conteudo: { texto: 'O 3º andar reúne espaços empresariais e institucionais do ecossistema do Polo Inovale. O corredor conecta esses espaços ao hall de estar e ao elevador do Centro de Inovação.' } },
+      { id: 'treinamento', ambiente: 'terceiro-andar', pavimento: '3º andar', titulo: 'Sala de treinamento',
         posicao: { x: 31.6, y: 0, z: 7.0 }, rumo: 120, inclinacao: -2,
         conteudo: { ficha: 'unoesc' } },
       { id: 'lab-ia', ambiente: 'terceiro-andar', pavimento: '3º andar', titulo: 'Laboratório de Inteligência Artificial',
