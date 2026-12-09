@@ -441,6 +441,12 @@
       { arte: 'incendio', x: 16.0, y: 1.65, z: 14.96, w: 0.5, h: 0.21, rot: PI },
       { arte: 'saida', x: 40.3, y: 2.55, z: 14.9, w: 0.36, h: 0.14, rot: PI },                                // sobre o vidro da Nexo (D02, H15)
       { arte: 'saida', x: 14.75, y: 2.62, z: 0.08, w: 0.36, h: 0.14 },
+      /* salas sob a ala leste (09/12/2026): MyVOS na sala em frente ao acesso (vidro x 49, porta z 13,05–13,95) e BRDE na sala
+         do fim do corredor à esquerda (vidro z 5, porta x 46,6–47,5). Letreiro sobre a porta e marca no vidro (MyVOS: à direita da porta; BRDE: diante do corredor) */
+      { arte: 'myvos-letreiro', x: 48.93, y: 2.55, z: 13.5, w: 0.8, h: 0.24, rot: -PI / 2 },
+      { arte: 'myvos-vidro', x: 48.97, y: 1.78, z: 14.95, w: 0.76, h: 0.29, rot: -PI / 2, transparente: true },
+      { arte: 'brde-letreiro', x: 47.05, y: 2.55, z: 5.07, w: 0.8, h: 0.24 },
+      { arte: 'brde-vidro', x: 45.45, y: 1.78, z: 5.03, w: 0.76, h: 0.29, transparente: true },
       /* ===== 1º andar ===== */
       { arte: 'rede-centros', x: 13.6, y: 3.7, z: 11.69, w: 5.0, h: 0.62, rot: PI, transparente: true },        // faixa na laje (X46)
       /* parede de parceiros: face da laje e da mureta junto à chegada da escada (onde ficava a faixa das fotos H06 e H13),

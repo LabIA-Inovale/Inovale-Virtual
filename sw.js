@@ -62,6 +62,7 @@ var ARQUIVOS = [
   'logos/empresas/aurum-engenharia.webp',
   'logos/empresas/b-side-social.webp',
   'logos/empresas/brm-grupo.webp',
+  'logos/empresas/brde.webp',
   'logos/empresas/busqme.webp',
   'logos/empresas/diben.webp',
   'logos/empresas/farenzena.webp',
