@@ -1,6 +1,7 @@
 /* Fluxo de telas: tela inicial → jogo (e de volta).
-   O Benben é o único personagem: não há escolha de corpo, cores, acessórios nem provador. A moldura da tela inicial mostra
-   o Benben em 3D (clicar faz ele acenar) e "Entrar" vai direto para o jogo.
+   O Benben é o único personagem: não há escolha de corpo nem de cores. A personalização é só de acessórios (chapéus e
+   óculos: src/personalizar.js). A moldura da tela inicial mostra o Benben em 3D, já com os acessórios (clicar faz ele
+   acenar), e o nome do visitante é pedido antes de entrar (src/perfil-ui.js).
    Migração: quem tinha um boneco salvo (chaves orvalho-avatar-*) entra com o Benben; o ponto da exploração (orvalho-jogo:
    ambiente, posição, altura e câmera) continua valendo. As chaves antigas ficam intocadas e são apenas ignoradas. */
 (function(O){
@@ -13,8 +14,11 @@
   var win = btn.querySelector('.av-win'), avCanvas = win.querySelector('canvas'), avImg = win.querySelector('img');
   /* celular/tablet no navegador: a tela de instalação ocupa o lugar desta (src/mobile/instalacao.js); sem 3D nem jogo aqui */
   var exigeInstalacao = !!(O.plataforma && O.plataforma.exigeInstalacao);
-  var avatar = exigeInstalacao ? null : O.Doll(avCanvas, { modelo: 'benben', cam: [0, 1.5, 6.3], target: [0, 1.2, 0], raiseBox: win, reach: 260 });
+  var avatar = exigeInstalacao ? null : O.Doll(avCanvas, { modelo: 'benben', cam: [0, 1.5, 6.3], target: [0, 1.2, 0], raiseBox: win, reach: 260, fit: true });
   if (avatar) {
+    /* acessórios (src/boneco/acessorios.js): o Benben da moldura veste a escolha salva; a câmera abre espaço para o chapéu */
+    avatar.set({}, true);
+    if (O.acessorios) O.acessorios.aoMudar(function(){ avatar.set({}, true); });
     avCanvas.hidden = false; avImg.hidden = true;
     avatar.start();
     btn.addEventListener('pointerenter', avatar.hover);

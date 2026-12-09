@@ -40,6 +40,7 @@ function chromiumPath() {
   };
   try {
     browser = await chromium.launch({ executablePath: chromiumPath(), headless: !process.argv.includes('--janela'), args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+    require('./navegador').comNome(browser);   // o nome é obrigatório para entrar
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('pageerror', erro => erros.push(erro.message));
     page.on('console', mensagem => { if (mensagem.type() === 'error') erros.push(mensagem.text()); });

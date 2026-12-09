@@ -40,6 +40,18 @@ async function rendererGl(browser) {
 }
 const ehSoftware = r => /swiftshader|llvmpipe|software|basic render/i.test(r || '');
 
+/* Desde 09/12/2026 o nome do visitante é obrigatório para entrar (src/perfil-ui.js). Os testes entram com um nome de teste
+   (só se a página ainda não tiver um): comNome(browser) faz cada contexto e página novos começarem assim. */
+const PERFIL_TESTE = "try{if(!localStorage.getItem('orvalho-perfil'))localStorage.setItem('orvalho-perfil',JSON.stringify({nome:'Teste',perguntado:true}))}catch(e){}";
+function comNome(browser) {
+  if (browser.__comNome) return browser;
+  const nc = browser.newContext.bind(browser), np = browser.newPage.bind(browser);
+  browser.newContext = async (...a) => { const c = await nc(...a); await c.addInitScript(PERFIL_TESTE); return c; };
+  browser.newPage = async (...a) => { const p = await np(...a); await p.addInitScript(PERFIL_TESTE); return p; };
+  browser.__comNome = true;
+  return browser;
+}
+
 /* abre o Chromium; headless = false abre janela. Devolve o browser e imprime o modo de WebGL em uso */
 async function abrir(chromium, headless) {
   const exe = chromiumPath();
@@ -47,7 +59,7 @@ async function abrir(chromium, headless) {
     try {
       const b = await chromium.launch({ executablePath: exe, headless, args: GPU_ARGS });
       const r = await rendererGl(b);
-      if (!ehSoftware(r)) { console.log(`[navegador] GPU=1 · WebGL pela GPU: ${r}`); b.__modo = { gpu: true, renderer: r }; return b; }
+      if (!ehSoftware(r)) { console.log(`[navegador] GPU=1 · WebGL pela GPU: ${r}`); b.__modo = { gpu: true, renderer: r }; return comNome(b); }
       console.log(`[navegador] GPU=1, mas o WebGL saiu por software (${r}); seguindo por software.`);
       await b.close();
     } catch (e) { console.log(`[navegador] GPU=1 não abriu (${e.message.split('\n')[0]}); seguindo por software.`); }
@@ -56,7 +68,7 @@ async function abrir(chromium, headless) {
   const r = await rendererGl(b);
   console.log(`[navegador] modo padrão · WebGL: ${r}`);
   b.__modo = { gpu: false, renderer: r };
-  return b;
+  return comNome(b);
 }
 
-module.exports = { abrir, chromiumPath, rendererGl, querGpu };
+module.exports = { abrir, chromiumPath, rendererGl, querGpu, comNome, PERFIL_TESTE };

@@ -309,3 +309,17 @@ html.toque .foto-topo{padding-top:max(8px, env(safe-area-inset-top,0px))}
   .foto-sair{width:40px; height:40px}
   .foto-previa-card img{height:calc(100dvh - 60px)}
 }
+
+/* personalizar Benben no celular deitado: o mesmo encaixe do provador, sem o trilho; miniaturas menores */
+@media (max-height:520px) and (orientation:landscape){
+  html.toque .prov.pers .prov-screen.pers-tela{grid-template-columns:1fr}
+  html.toque .prov.pers .prov-win{height:calc(100% - 38px)}
+  html.toque .pers-resumo{margin-top:6px; padding:5px 8px; font-size:.7rem}
+  html.toque .pers-grade{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  html.toque .pers-opt .pers-mini{width:60px; height:60px}
+  html.toque .pers-opt.nenhum::after{top:7px; width:60px; height:60px}
+  html.toque .pers-cores{margin-top:10px}
+  html.toque .prov .pers-paleta{grid-template-columns:repeat(10,minmax(24px,32px)); gap:6px; max-width:none}
+  html.toque .prov.pers .prov-bar .acts .btn span{font-size:.82rem}
+  html.toque .foto-cenas{max-height:calc(100% - 16px); padding:10px}
+}

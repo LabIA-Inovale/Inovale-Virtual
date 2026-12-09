@@ -1,5 +1,8 @@
 /* Modo foto: "Selfie com o Benben" (09/12/2026).
-   Entrada: botão "Selfie com o Benben" no menu inicial (entra no jogo e abre o modo) e o botão de câmera do HUD.
+   Entrada: só dentro da exploração livre, pelo botão de câmera do HUD (não fica no menu inicial).
+   - O @username flutua sobre a cabeça do Benben, como o nome dos NPCs (um sprite na cena: sai na foto), acima do chapéu.
+   - "Acessórios" abre a personalização do Benben (src/personalizar.js) sem sair do modo; "Cenário" leva o Benben a um
+     dos lugares da visita guiada (src/dados/visita-guiada.js) ou de volta ao ponto onde o modo foi aberto.
    - O jogo segue rodando (O.jogo.foto): o Benben fica parado, vira para a câmera, olha para ela e faz a pose escolhida;
      a câmera de selfie orbita em volta dele, sem atravessar paredes (a mesma varredura da câmera de sempre).
    - Visor 9:16 no centro da tela, com a moldura da campanha desenhada por cima (src/foto/composicao.js): o que se vê é o
@@ -11,7 +14,7 @@
    Controles: arrastar gira em volta do Benben (horizontal) e sobe/desce a câmera (vertical); roda do mouse, pinça ou
    +/− aproximam; "Enquadrar" alterna enquadramentos prontos; "Trocar pose"; "Moldura" liga/desliga as bolhas e o filete.
    Teclado: espaço/Enter fotografa, setas giram, + e − aproximam, P troca a pose, Esc sai.
-   API: O.foto = { abrir(), sair(), ativo(), disparar() → Promise, estado() } */
+   API: O.foto = { abrir(), sair(), ativo(), disparar() → Promise, irCenario(id), estado() } */
 (function(O){
   var $ = function(id){ return document.getElementById(id); };
   var raiz = $('foto'); if (!raiz) return;
@@ -19,7 +22,7 @@
   var bPose = $('foto-pose'), bPoseNome = $('foto-pose-nome'), bEnq = $('foto-enq'), bEnqNome = $('foto-enq-nome'), bDeco = $('foto-deco');
   var bMais = $('foto-mais'), bMenos = $('foto-menos'), bDisparar = $('foto-disparar'), bSair = $('foto-sair'), bNome = $('foto-nome');
   var previa = $('foto-previa'), img = $('foto-img'), bBaixar = $('foto-baixar'), bComp = $('foto-compartilhar'), bOutra = $('foto-outra'), bVoltar = $('foto-voltar');
-  var avisoEl = $('foto-aviso');
+  var avisoEl = $('foto-aviso'), bAcess = $('foto-acess'), bCena = $('foto-cena'), bCenaNome = $('foto-cena-nome'), cenasEl = $('foto-cenas'), cenasLista = $('foto-cenas-lista');
   var ARTE = O.fotoArte, POSES = O.fotoPoses;
   var FOV_QUADRO = 40;   // campo de visão vertical dentro do visor (graus): retrato sem distorcer
 
@@ -33,7 +36,18 @@
   ];
   var ativo = false, ocupado = false, enq = 0, pose = 0, poseAnt = 0, poseK = 1, deco = true;
   var alvo = { yaw: 0, pitch: 0.1, dist: 3, alt: 0.72 }, cam = { yaw: 0, pitch: 0.1, dist: 3, alt: 0.72 }, rumoBase = 0, primeiro = true;
-  var url = null, blob = null, nomeArq = '', distReal = 0;
+  var url = null, blob = null, nomeArq = '', distReal = 0, etiqueta = null, origem = null, cena = 'aqui';
+  /* cenários: os lugares da visita guiada (pontos já liberados: nada em áreas fechadas nem no interior das salas do 2º andar).
+     O Benben anda alguns metros na direção da vista e fica de costas para ela; a câmera, na frente dele, volta ao mirante
+     e enquadra o mesmo fundo que a visita mostra (O.jogo.foto.levar). */
+  var AJUSTE = { 'recepcao-segundo': { virado: true }, encerramento: { nome: 'Área externa' } };
+  var CENAS_IDS = ['encerramento', 'entrada', 'hall', 'palco', 'cafe', 'administrativo', 'incubadora', 'recepcao-segundo', 'corredor-terceiro', 'treinamento', 'lab-ia'];
+  var CENAS = ((O.visitaGuiada && O.visitaGuiada.pontos) || []).filter(function(p){ return CENAS_IDS.indexOf(p.id) >= 0; }).sort(function(a, b){ return CENAS_IDS.indexOf(a.id) - CENAS_IDS.indexOf(b.id); }).map(function(p){
+    var vista = (p.rumo || 0) * Math.PI / 180, aj = AJUSTE[p.id] || {};
+    /* virado: salas pequenas; o Benben fica no mirante olhando para dentro e a câmera vai para o lado aberto da sala */
+    if (aj.virado) return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista } };
+    return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista + Math.PI, vista: vista, avanco: aj.avanco || 3.4 } };
+  });
   var vT = new THREE.Vector3(), vC = new THREE.Vector3(), vOlho = new THREE.Vector3();
 
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
@@ -52,6 +66,30 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     moldura.width = Math.round(w * dpr); moldura.height = Math.round(h * dpr);
     desenharMoldura();
+  }
+  /* ---------- @username sobre a cabeça (o mesmo balão dos NPCs: src/mundo/npcs.js) ---------- */
+  function criarEtiqueta(nome){
+    var c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    var x = c.getContext('2d');
+    x.fillStyle = 'rgba(25,35,48,.82)'; x.beginPath(); x.roundRect(18, 18, 476, 92, 42); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5; x.stroke();
+    var tam = 56; x.font = '800 ' + tam + 'px Figtree, Arial';
+    while (tam > 28 && x.measureText(nome).width > 430) { tam -= 2; x.font = '800 ' + tam + 'px Figtree, Arial'; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(nome, 256, 66);
+    var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false }));
+    sp.name = 'etiqueta-foto'; sp.renderOrder = 5; sp.scale.set(1.75, 0.4375, 1);
+    return sp;
+  }
+  function tirarEtiqueta(){ if (!etiqueta) return; if (etiqueta.parent) etiqueta.parent.remove(etiqueta); etiqueta.material.map.dispose(); etiqueta.material.dispose(); etiqueta = null; }
+  function porEtiqueta(){
+    var c = O.jogo.foto.contexto(); if (!c) return;
+    tirarEtiqueta();
+    etiqueta = criarEtiqueta('@' + O.perfil.nome());
+    /* unidades do modelo (o root do Benben tem a escala do mundo): topo da cúpula 2,30 + o chapéu + folga */
+    var extra = O.acessorios ? O.acessorios.alturaChapeu() : 0;
+    etiqueta.position.set(0, 2.3 + extra + 0.36, 0);
+    c.player.root.add(etiqueta);
   }
   function desenharMoldura(){
     var x = moldura.getContext('2d'); x.clearRect(0, 0, moldura.width, moldura.height);
@@ -102,20 +140,20 @@
     aplicarEnq(0); Object.assign(cam, alvo);
     if (!O.jogo.foto.ligar(gancho)) return false;
     ativo = true; trocarPose(pose); poseK = 1;
+    origem = { ambiente: O.jogo.foto.ambiente(), ponto: { x: c.st.x, y: c.st.y, z: c.st.z, rumo: c.st.rumo } }; cena = 'aqui'; bCenaNome.textContent = 'Onde eu estava';
+    porEtiqueta(); ARTE.fontes().then(function(){ if (ativo) porEtiqueta(); });
     document.body.classList.add('em-foto');
     raiz.hidden = false; previa.hidden = true;
     atualizarNome(); medir();
     ARTE.fontes().then(desenharMoldura);
     som('abrir');
     bDisparar.focus({ preventScroll: true });
-    /* primeira selfie sem nome escolhido: pergunta (pode pular; fica "Visitante") */
-    if (!O.perfil.definido() && !O.perfil.perguntado() && O.perfilUI) O.perfilUI.abrir({ aoFechar: function(){ atualizarNome(); desenharMoldura(); bDisparar.focus({ preventScroll: true }); } });
     console.info('[Orvalho foto] modo foto aberto');
     return true;
   }
   function sair(){
     if (!ativo) return;
-    fecharPrevia();
+    fecharPrevia(); fecharCenas(); tirarEtiqueta();
     ativo = false; raiz.hidden = true; document.body.classList.remove('em-foto');
     O.jogo.foto.desligar();
     som('fechar');
@@ -179,6 +217,29 @@
       text: 'Tirei uma selfie com o ' + ARTE.PERSONAGEM + ' no Orvalho, do Polo Inovale!' }).catch(function(){});
   }
 
+  /* ---------- cenário ---------- */
+  function montarCenas(){
+    cenasLista.textContent = '';
+    [{ id: 'aqui', nome: 'Onde eu estava', piso: 'Ponto onde abri o modo foto' }].concat(CENAS).forEach(function(c){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'foto-cena-op'; b.dataset.id = c.id;
+      b.setAttribute('role', 'option'); b.setAttribute('aria-selected', c.id === cena);
+      var n = document.createElement('b'), p = document.createElement('small'); n.textContent = c.nome; p.textContent = c.piso;
+      b.append(n, p); b.addEventListener('click', function(){ irCenario(c.id); });
+      cenasLista.appendChild(b);
+    });
+  }
+  function abrirCenas(){ montarCenas(); cenasEl.hidden = false; bCena.setAttribute('aria-expanded', 'true'); var s = cenasLista.querySelector('[aria-selected="true"]'); if (s) { s.focus({ preventScroll: true }); s.scrollIntoView({ block: 'nearest' }); } }
+  function fecharCenas(){ if (cenasEl.hidden) return; cenasEl.hidden = true; bCena.setAttribute('aria-expanded', 'false'); }
+  function irCenario(id){
+    var c = id === 'aqui' ? (origem && { id: 'aqui', nome: 'Onde eu estava', ambiente: origem.ambiente, ponto: origem.ponto }) : CENAS.filter(function(x){ return x.id === id; })[0];
+    if (!c || !ativo) return false;
+    fecharCenas(); cena = c.id; bCenaNome.textContent = c.nome;
+    return O.jogo.foto.levar(c.ambiente, Object.assign({}, c.ponto), function(){
+      var ctx = O.jogo.foto.contexto(); rumoBase = ctx.st.rumo; primeiro = true; aplicarEnq(enq); Object.assign(cam, alvo);
+      bDisparar.focus({ preventScroll: true });
+    });
+  }
+
   /* ---------- gestos no visor ---------- */
   var ponteiros = {}, ultimo = null, pinca = 0;
   function nP(){ return Object.keys(ponteiros).length; }
@@ -208,17 +269,20 @@
   bMenos.addEventListener('click', function(){ alvo.dist = clamp(alvo.dist / 0.84, 2.2, 9); });
   bDisparar.addEventListener('click', function(){ disparar(); });
   bSair.addEventListener('click', sair);
-  bNome.addEventListener('click', function(){ if (O.perfilUI) O.perfilUI.abrir({ aoFechar: function(){ atualizarNome(); desenharMoldura(); } }); });
+  bNome.addEventListener('click', function(){ if (O.perfilUI) O.perfilUI.abrir({ aoFechar: function(){ atualizarNome(); porEtiqueta(); bDisparar.focus({ preventScroll: true }); } }); });
+  bAcess.addEventListener('click', function(){ fecharCenas(); if (O.personalizar) O.personalizar.abrir({ aoFechar: function(){ if (ativo) { porEtiqueta(); bAcess.focus({ preventScroll: true }); } } }); });
+  bCena.addEventListener('click', function(){ if (cenasEl.hidden) abrirCenas(); else fecharCenas(); });
+  $('foto-cenas-x').addEventListener('click', function(){ fecharCenas(); bCena.focus({ preventScroll: true }); });
   bBaixar.addEventListener('click', baixar);
   bComp.addEventListener('click', compartilhar);
   bOutra.addEventListener('click', function(){ fecharPrevia(); bDisparar.focus({ preventScroll: true }); });
   bVoltar.addEventListener('click', sair);
   window.addEventListener('keydown', function(e){
-    if (!ativo || (O.perfilUI && O.perfilUI.aberto())) return;
+    if (!ativo || (O.perfilUI && O.perfilUI.aberto()) || (O.personalizar && O.personalizar.aberto())) return;
     if (e.target && e.target.closest && e.target.closest('input, textarea, .som-painel')) return;
     var k = e.key;
-    if (k === 'Escape') { e.preventDefault(); if (!previa.hidden) fecharPrevia(); else sair(); return; }
-    if (!previa.hidden) return;
+    if (k === 'Escape') { e.preventDefault(); if (!cenasEl.hidden) { fecharCenas(); bCena.focus({ preventScroll: true }); } else if (!previa.hidden) fecharPrevia(); else sair(); return; }
+    if (!previa.hidden || !cenasEl.hidden) return;
     var emBotao = e.target && e.target.closest && e.target.closest('button');
     if ((k === ' ' && !emBotao) || (k === 'Enter' && !emBotao)) { e.preventDefault(); if (!e.repeat) disparar(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); alvo.yaw = clamp(alvo.yaw + 0.12, -2.6, 2.6); }
@@ -230,26 +294,17 @@
     else if (k === 'p' || k === 'P') trocarPose(pose + 1);
   });
   window.addEventListener('resize', function(){ if (ativo) medir(); });
-  if (O.perfil) O.perfil.aoMudar(function(){ if (ativo) { atualizarNome(); desenharMoldura(); } });
+  if (O.perfil) O.perfil.aoMudar(function(){ if (ativo) { atualizarNome(); porEtiqueta(); } });
+  if (O.acessorios) O.acessorios.aoMudar(function(){ if (ativo) porEtiqueta(); });
   /* sair do jogo pelo botão Início fecha o modo */
   var casa = $('hud-casa'); if (casa) casa.addEventListener('click', function(){ if (ativo) sair(); }, true);
 
   /* ---------- entradas ---------- */
   var hud = $('hud-foto'); if (hud) hud.addEventListener('click', abrir);
-  var menu = $('btn-foto');
-  if (menu) menu.addEventListener('click', function(){
-    if (!O.app || !O.app.entrar(O.jogo.temSalvo())) return;
-    var t0 = performance.now();
-    (function esperar(){
-      var veu = $('veu');
-      if (O.jogo.ativo() && veu.hidden) { abrir(); return; }
-      if (performance.now() - t0 < 60000) setTimeout(esperar, 120);
-    })();
-  });
 
   O.foto = {
-    abrir: abrir, sair: sair, disparar: disparar,
+    abrir: abrir, sair: sair, disparar: disparar, irCenario: irCenario, cenas: function(){ return CENAS.map(function(c){ return c.id; }); },
     ativo: function(){ return ativo; },
-    estado: function(){ return { ativo: ativo, pose: POSES.lista[pose].id, enquadramento: ENQ[enq].nome, decoracao: deco, camera: Object.assign({ distReal: distReal }, cam), previa: !previa.hidden, arquivo: nomeArq || null, bytes: blob ? blob.size : 0, quadro: { w: quadro.offsetWidth, h: quadro.offsetHeight } }; }
+    estado: function(){ return { ativo: ativo, pose: POSES.lista[pose].id, enquadramento: ENQ[enq].nome, decoracao: deco, camera: Object.assign({ distReal: distReal }, cam), cenario: cena, etiqueta: etiqueta ? { y: etiqueta.position.y } : null, previa: !previa.hidden, arquivo: nomeArq || null, bytes: blob ? blob.size : 0, quadro: { w: quadro.offsetWidth, h: quadro.offsetHeight } }; }
   };
 })(window.Orvalho);

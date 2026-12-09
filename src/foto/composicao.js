@@ -1,8 +1,9 @@
 /* Composição da selfie (09/12/2026): a arte por cima da cena, desenhada em canvas, sem depender do 3D.
    A mesma função desenha a moldura na prévia ao vivo (o visor do modo foto, em qualquer tamanho) e na imagem final
    (1080 × 1920, 9:16). Assim o que se vê no visor é o que sai no arquivo.
-   Layout: topo com a marca discreta do Orvalho e o @username numa pílula Aero; centro livre para o Benben; base com o
-   cartão "Selfie com o Benben" e a assinatura do Polo. Molduras de campanha futuras: acrescente um tema em TEMAS.
+   Layout: topo com a marca discreta do Orvalho; centro livre para o Benben (o @username vai na cena, flutuando sobre a
+   cabeça dele, como o nome dos NPCs: src/foto/modo-foto.js); base com um cartão compacto "Selfie com o Benben" e a
+   assinatura do Polo. Molduras de campanha futuras: acrescente um tema em TEMAS.
    API: O.fotoArte = { W, H, PERSONAGEM, desenhar(ctx, w, h, dados), compor(cenaCanvas, dados) → canvas, fontes() → Promise,
         nomeArquivo(nome, data), areaLivre(h) } */
 (function(O){
@@ -41,7 +42,7 @@
     while (s > min && x.measureText(texto).width > larg) { s -= 2; x.font = peso + ' ' + s + 'px ' + fam; }
     return s;
   }
-  function dataBR(d){ return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function dataBR(d){ try { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d); } catch (e) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); } }
 
   /* desenha a moldura num contexto de w × h (proporção 9:16). dados: { nome, data, tema, decoracao } */
   function desenhar(x, w, h, dados){
@@ -50,10 +51,10 @@
     x.save();
     x.textBaseline = 'middle';
     /* leitura: céu um pouco mais escuro no topo e na base, sem pesar no centro */
-    var gt = x.createLinearGradient(0, 0, 0, h * 0.27); gt.addColorStop(0, 'rgba(4,36,84,.55)'); gt.addColorStop(1, 'rgba(4,36,84,0)');
-    x.fillStyle = gt; x.fillRect(0, 0, w, h * 0.27);
-    var gb = x.createLinearGradient(0, h * 0.7, 0, h); gb.addColorStop(0, 'rgba(4,36,84,0)'); gb.addColorStop(1, 'rgba(4,36,84,.5)');
-    x.fillStyle = gb; x.fillRect(0, h * 0.7, w, h * 0.3);
+    var gt = x.createLinearGradient(0, 0, 0, h * 0.16); gt.addColorStop(0, 'rgba(4,36,84,.5)'); gt.addColorStop(1, 'rgba(4,36,84,0)');
+    x.fillStyle = gt; x.fillRect(0, 0, w, h * 0.16);
+    var gb = x.createLinearGradient(0, h * 0.8, 0, h); gb.addColorStop(0, 'rgba(4,36,84,0)'); gb.addColorStop(1, 'rgba(4,36,84,.4)');
+    x.fillStyle = gb; x.fillRect(0, h * 0.8, w, h * 0.2);
     if (deco) {
       bolha(x, w * 0.9, h * 0.21, 70 * k, 0.9); bolha(x, w * 0.83, h * 0.255, 26 * k, 0.8); bolha(x, w * 0.08, h * 0.66, 46 * k, 0.7);
       /* moldura fina */
@@ -68,20 +69,14 @@
     x.font = '700 ' + Math.round(26 * k) + 'px ' + B; x.fillStyle = 'rgba(255,255,255,.88)';
     x.fillText('POLO INOVALE', 146 * k + lw + 22 * k, my + 4 * k);
     x.shadowBlur = 0; x.shadowColor = 'transparent';
-    /* @username numa pílula, acima da área do Benben */
-    var nome = '@' + (dados.nome || 'Visitante');
-    var fs = caber(x, nome, '900', 92 * k, 46 * k, w - 260 * k, D);
-    var tw = x.measureText(nome).width, pw = Math.max(380 * k, tw + 110 * k), ph = fs + 62 * k, pl = (w - pw) / 2, pt = 196 * k;
-    cartao(x, pl, pt, pw, ph, ph / 2, k);
-    x.textAlign = 'center'; x.fillStyle = INK; x.font = '900 ' + fs + 'px ' + D; x.fillText(nome, w / 2, pt + ph / 2 + 3 * k);
-    /* base: frase da campanha e assinatura */
-    var bh = 236 * k, bl = 70 * k, bw = w - 140 * k, bt = h - bh - 92 * k;
-    cartao(x, bl, bt, bw, bh, 56 * k, k);
-    var fsF = caber(x, tema.frase, '900', 76 * k, 44 * k, bw - 120 * k, D);
-    x.fillStyle = INK; x.font = '900 ' + fsF + 'px ' + D; x.fillText(tema.frase, w / 2, bt + 92 * k);
-    x.font = '600 ' + Math.round(31 * k) + 'px ' + B; x.fillStyle = INK2;
+    /* base: cartão compacto com a frase da campanha e a assinatura (o @username vai na cena, sobre a cabeça do Benben) */
     var ass = tema.assinatura + (dados.data ? '  ·  ' + dataBR(dados.data) : '');
-    caber(x, ass, '600', 31 * k, 22 * k, bw - 100 * k, B); x.fillText(ass, w / 2, bt + 166 * k);
+    var fsF = caber(x, tema.frase, '900', 50 * k, 34 * k, w - 260 * k, D), twF = x.measureText(tema.frase).width;
+    var fsA = caber(x, ass, '600', 23 * k, 17 * k, w - 260 * k, B), twA = x.measureText(ass).width;
+    var bw = Math.min(w - 120 * k, Math.max(twF, twA) + 96 * k), bh = 138 * k, bl = (w - bw) / 2, bt = h - bh - 84 * k;
+    cartao(x, bl, bt, bw, bh, 40 * k, k * 0.75);
+    x.textAlign = 'center'; x.fillStyle = INK; x.font = '900 ' + fsF + 'px ' + D; x.fillText(tema.frase, w / 2, bt + 54 * k);
+    x.font = '600 ' + fsA + 'px ' + B; x.fillStyle = INK2; x.fillText(ass, w / 2, bt + 102 * k);
     x.restore();
   }
 

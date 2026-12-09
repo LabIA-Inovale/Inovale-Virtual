@@ -98,6 +98,8 @@
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></symbol>
+  <symbol id="i-oculos" viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.6"/><circle cx="17.5" cy="14" r="3.6"/><path d="M10.1 13.4c1.2-.9 2.6-.9 3.8 0M2.9 13 4.5 7.5M21.1 13 19.5 7.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></symbol>
   <symbol id="i-baixar-img" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
   <symbol id="i-correr" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></symbol>
   <symbol id="i-pular" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></symbol>
@@ -169,17 +171,17 @@
       <div class="actions">
         <button type="button" class="btn leaf" id="btn-entrar"><svg class="i"><use href="#i-play"/></svg><span>Exploração livre</span></button>
         <button type="button" class="btn" id="btn-continuar" hidden><svg class="i"><use href="#i-chev"/></svg><span>Continuar exploração</span></button>
+        <!-- personalização do Benben (src/personalizar.js): só acessórios (chapéus e óculos) -->
+        <button type="button" class="btn ghost" id="btn-personalizar"><svg class="i"><use href="#i-hanger"/></svg><span>Personalizar Benben</span></button>
         <!-- visita guiada (src/visita/): um roteiro de pontos, sem andar; avança com um botão -->
         <button type="button" class="btn" id="btn-visita"><svg class="i"><use href="#i-rota"/></svg><span>Visita guiada</span></button>
         <!-- modo VR (WebXR, src/xr/): só aparece se o navegador oferecer immersive-vr -->
         <button type="button" class="btn vr" id="btn-vr" hidden><svg class="i"><use href="#i-vr"/></svg><span>Entrar em VR</span></button>
         <button type="button" class="btn vr" id="btn-visita-vr"><svg class="i"><use href="#i-rota"/></svg><span>Visita guiada em VR</span></button>
-        <!-- modo foto (src/foto/): entra no jogo e abre a selfie com o Benben -->
-        <button type="button" class="btn foto" id="btn-foto"><svg class="i"><use href="#i-camera"/></svg><span>Selfie com o Benben</span></button>
       </div>
-      <!-- perfil local (src/perfil.js): o nome que aparece na selfie -->
+      <!-- perfil local (src/perfil.js): o nome é obrigatório para entrar; aparece sobre a cabeça do Benben nas selfies -->
       <div class="home-perfil" id="home-perfil">
-        <span id="home-perfil-txt">Como quer aparecer na sua selfie com o Benben?</span>
+        <span id="home-perfil-txt">Escolha seu nome para entrar no Orvalho.</span>
         <button type="button" class="som-link" id="home-perfil-btn"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg><span>Escolher meu nome</span></button>
       </div>
       <!-- identidade sonora (src/audio/): a trilha começa no primeiro toque, se o som estiver ligado -->
@@ -292,6 +294,8 @@
       <div class="foto-lado foto-esq">
         <button type="button" class="foto-op" id="foto-pose"><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg><span>Trocar pose<small id="foto-pose-nome">Aceno</small></span></button>
         <button type="button" class="foto-op" id="foto-enq"><svg class="i" aria-hidden="true"><use href="#i-frame"/></svg><span>Enquadrar<small id="foto-enq-nome">Retrato</small></span></button>
+        <button type="button" class="foto-op" id="foto-acess"><svg class="i" aria-hidden="true"><use href="#i-hat"/></svg><span>Acessórios<small>chapéus e óculos</small></span></button>
+        <button type="button" class="foto-op" id="foto-cena" aria-haspopup="listbox" aria-expanded="false" aria-controls="foto-cenas"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Cenário<small id="foto-cena-nome">Onde eu estava</small></span></button>
         <button type="button" class="foto-op" id="foto-deco" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Moldura<small>bolhas e filete</small></span></button>
       </div>
       <div class="foto-quadro" id="foto-quadro"><canvas id="foto-moldura" aria-hidden="true"></canvas><div class="foto-flash" id="foto-flash"></div></div>
@@ -308,9 +312,13 @@
     </div>
     <p class="foto-dica">Arraste para girar · role ou faça pinça para aproximar</p>
     <p class="foto-aviso" id="foto-aviso" role="status" hidden></p>
+    <div class="foto-cenas acrylic" id="foto-cenas" hidden>
+      <div class="foto-cenas-cab"><b>Cenário da selfie</b><button type="button" class="gbtn" id="foto-cenas-x" aria-label="Fechar a lista de cenários"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="foto-cenas-lista" id="foto-cenas-lista" role="listbox" aria-label="Cenários"></div>
+    </div>
     <div class="foto-previa" id="foto-previa" hidden>
       <div class="foto-previa-card acrylic aqua" role="dialog" aria-labelledby="foto-previa-t">
-        <img id="foto-img" alt="Prévia da sua selfie com o Benben">
+        <img id="foto-img" width="1080" height="1920" alt="Prévia da sua selfie com o Benben">
         <div class="foto-previa-txt">
           <p class="kicker"><span class="dot"></span><span>Modo foto</span></p>
           <h2 id="foto-previa-t">Sua selfie com o Benben está pronta!</h2>
@@ -338,18 +346,54 @@
 
 <!-- nome do visitante (src/perfil-ui.js): menu inicial e modo foto -->
 <div class="perfil-back" id="perfil" hidden>
-  <form class="perfil-card painel acrylic" id="perfil-form" role="dialog" aria-modal="true" aria-labelledby="perfil-t" autocomplete="off">
+  <form class="perfil-card painel acrylic" id="perfil-form" role="dialog" aria-modal="true" aria-labelledby="perfil-t" autocomplete="off" novalidate>
     <button type="button" class="gbtn x" id="perfil-x" aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
-    <p class="kicker"><span class="dot"></span><span>Seu nome na selfie</span></p>
+    <p class="kicker"><span class="dot"></span><span>Seu nome no Orvalho</span></p>
     <h2 id="perfil-t">Como podemos te chamar?</h2>
-    <p>O nome aparece na sua selfie com o Benben. Ele fica salvo só neste aparelho e pode ser trocado quando quiser.</p>
-    <label class="perfil-campo"><span aria-hidden="true">@</span><input id="perfil-input" type="text" inputmode="text" maxlength="40" placeholder="Visitante" enterkeyhint="done" spellcheck="false" aria-describedby="perfil-conta"></label>
+    <p id="perfil-txt">Ele aparece sobre a cabeça do Benben nas suas selfies. Fica salvo só neste aparelho e pode ser trocado quando quiser.</p>
+    <label class="perfil-campo"><span aria-hidden="true">@</span><input id="perfil-input" type="text" inputmode="text" maxlength="40" name="nome" placeholder="ex.: Ana Clara…" enterkeyhint="done" spellcheck="false" required aria-describedby="perfil-conta perfil-erro"></label>
     <small class="perfil-conta" id="perfil-conta">0/20</small>
+    <p class="perfil-erro" id="perfil-erro" role="alert" hidden>Escreva um nome (letras ou números) para continuar.</p>
     <div class="perfil-acoes">
-      <button type="submit" class="btn leaf"><svg class="i"><use href="#i-check"/></svg><span>Salvar nome</span></button>
-      <button type="button" class="btn sm ghost" id="perfil-pular"><span>Agora não</span></button>
+      <button type="submit" class="btn leaf"><svg class="i"><use href="#i-check"/></svg><span id="perfil-salvar-txt">Salvar nome</span></button>
     </div>
   </form>
+</div>
+
+<!-- personalizar Benben (src/personalizar.js): o desenho do antigo provador, só com acessórios -->
+<div class="prov-back" id="pers" hidden>
+  <div class="prov pers" role="dialog" aria-modal="true" aria-labelledby="pers-t">
+    <div class="prov-stage">
+      <div class="prov-win" id="pers-win"><canvas id="pers-canvas" aria-label="Prévia 3D do Benben com os acessórios escolhidos" role="img"></canvas><span class="prov-hint">arraste para girar</span></div>
+      <p class="pers-resumo" id="pers-resumo" aria-live="polite">Benben original, sem acessórios</p>
+    </div>
+    <div class="prov-frame">
+      <div class="prov-tab" role="tablist" aria-label="Tipo de acessório">
+        <button type="button" role="tab" id="pers-aba-chapeu" aria-selected="true" aria-controls="pers-pane"><svg class="i" aria-hidden="true"><use href="#i-hat"/></svg>Chapéus</button>
+        <button type="button" role="tab" id="pers-aba-oculos" aria-selected="false" aria-controls="pers-pane"><svg class="i" aria-hidden="true"><use href="#i-oculos"/></svg>Óculos</button>
+      </div>
+      <button type="button" class="gbtn prov-x" id="pers-x" aria-label="Fechar sem salvar" title="Fechar sem salvar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="prov-screen pers-tela">
+        <div class="prov-pane" id="pers-pane" role="tabpanel">
+          <h2 id="pers-t">Personalizar Benben</h2>
+          <p class="sub">Um chapéu, uns óculos e as cores deles. O Benben continua o mesmo: só os acessórios mudam.</p>
+          <div class="opt-grid pers-grade" id="pers-grade" role="radiogroup" aria-label="Chapéus"></div>
+          <div class="ui-sec pers-cores"><h3 id="pers-cor-t">Cor do chapéu</h3><div class="color-grid pers-paleta" id="pers-paleta" role="radiogroup" aria-labelledby="pers-cor-t"></div></div>
+        </div>
+      </div>
+      <div class="prov-bar">
+        <div class="ctrls">
+          <button type="button" class="gbtn big" id="pers-girar-esq" aria-label="Girar para a esquerda"><svg class="i"><use href="#i-reset"/></svg></button>
+          <button type="button" class="gbtn big pers-espelho" id="pers-girar-dir" aria-label="Girar para a direita"><svg class="i"><use href="#i-reset"/></svg></button>
+        </div>
+        <label class="spin"><span>girar</span><input type="range" id="pers-giro" min="-180" max="180" step="1" value="20" aria-label="Girar o Benben"></label>
+        <div class="acts">
+          <button type="button" class="btn sm ghost" id="pers-remover"><svg class="i"><use href="#i-x"/></svg><span>Remover acessórios</span></button>
+          <button type="button" class="btn sm leaf" id="pers-salvar"><svg class="i"><use href="#i-check"/></svg><span>Salvar personalização</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- créditos musicais (gerados de src/audio/dados.js) -->
@@ -392,6 +436,7 @@
 <script src="src/boneco/estudio.js"></script>
 <script src="src/boneco/boneco.js"></script>
 <script src="src/boneco/benben.js"></script>
+<script src="src/boneco/acessorios.js"></script>
 <script src="src/boneco/vitrine.js"></script>
 <!-- identidade sonora (src/audio/, docs/audio/): registro de licenças, síntese, motor, trilha e sons do mundo -->
 <script src="src/audio/dados.js"></script>
@@ -434,6 +479,7 @@
 <script src="src/audio/interface.js"></script>
 <!-- modo foto: perfil, composição, poses e o modo (depois do app e do jogo) -->
 <script src="src/perfil-ui.js"></script>
+<script src="src/personalizar.js"></script>
 <script src="src/foto/composicao.js"></script>
 <script src="src/foto/poses.js"></script>
 <script src="src/foto/modo-foto.js"></script>
