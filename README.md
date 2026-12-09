@@ -6,7 +6,7 @@ O Lab de IA fica no **3º andar** (ático), que também é explorável: corredor
 
 No **2º andar** só a recepção diante do elevador e o corredor dos banheiros são visitáveis (fachadas da SANCON, da sala 204 · Pronnus e da Safira; nenhuma sala por dentro). Veja `docs/continuidade/EXPANSAO-SEGUNDO-ANDAR.md`.
 
-**Jogar online:** <https://virtual.poloinovale.com.br/> · **Repositório:** <https://github.com/millerinds/Inovale-Virtual>
+**Jogar online:** <https://virtual.poloinovale.com.br/> · **Repositório:** <https://github.com/LabIA-Inovale/Inovale-Virtual>
 
 ## Tecnologias
 
@@ -113,7 +113,7 @@ Para rodar a mesma suíte contra o site publicado: `ORVALHO_URL=https://virtual.
 
 ## Trabalho em equipe (Juan e Kalil)
 
-O repositório é `millerinds/Inovale-Virtual` (antes `millerinds/Orvalho`); a branch principal é `main`. Cada mudança nasce numa branch própria e chega à `main` por pull request revisado.
+O repositório é `LabIA-Inovale/Inovale-Virtual` (antes `millerinds/Orvalho`); a branch principal é `main`. Cada mudança nasce numa branch própria e chega à `main` por pull request revisado.
 
 ```sh
 git switch main && git pull                 # começa sempre da main atualizada
@@ -131,7 +131,7 @@ gh pr create --fill                         # ou abra o PR pelo site do GitHub
 
 ## Publicação (GitHub Pages)
 
-`.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente, na aba **Actions**). Ele copia só os arquivos do jogo (`index.html`, `css/`, `src/`, `ambientes/`, `vendor/`, e do PWA `manifest.webmanifest`, `sw.js` e `icones/`) para o site e publica no Pages. Leva cerca de 1 minuto. O andamento aparece em **Actions** e o endereço é <https://millerinds.github.io/Orvalho/>. Todos os caminhos são relativos, então o jogo funciona no subdiretório `/Orvalho/`. Não há backend: a persistência fica no navegador de cada visitante.
+`.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente, na aba **Actions**). Ele copia só os arquivos do jogo (`index.html`, `css/`, `src/`, `ambientes/`, `vendor/`, e do PWA `manifest.webmanifest`, `sw.js` e `icones/`) para o site e publica no Pages. Leva cerca de 1 minuto. O andamento aparece em **Actions** e o endereço é <https://virtual.poloinovale.com.br/> (domínio personalizado; ver `docs/continuidade/PUBLICACAO.md`). Todos os caminhos são relativos, então o jogo funciona na raiz ou em qualquer subdiretório. Não há backend: a persistência fica no navegador de cada visitante.
 
 ## Como criar outro ambiente
 
