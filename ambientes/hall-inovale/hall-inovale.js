@@ -357,7 +357,7 @@
     ],
     anexos: [
       /* calçada coberta diante da entrada (H02: o forro da marquise continua do lado de fora): o jogo começa aqui */
-      { r: [12.4, -4.6, 17.1, 0.0], pe: 3.3, semParedes: true },
+      { r: [12.4, -4.6, 17.1, 0.0], pe: 3.3, semParedes: true, externo: true },
       { r: [20.4, 15.0, 24.2, 19.5], pe: 3.0, textura: 'madeira',
         portas: [{ lado:'x0',de:15.8,ate:16.7,arte:'banheiro-feminino' },{ lado:'x1',de:15.8,ate:16.7,arte:'banheiro-masculino' },{ lado:'x0',de:17.35,ate:18.25,arte:'banheiro-pcd' }] },
       /* corredor até a porta de vidro dos fundos, com as duas venezianas (H11, D02) */

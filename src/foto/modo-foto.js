@@ -42,6 +42,7 @@
   var limiteS = 1, desvio = 0, desvioAlvo = 0, subida = 0, subidaAlvo = 0, fqAtual = FOV_QUADRO, vista = null;
   var buscaT = 0, candidato = 0, melhor = 0, melhorNota = 0, ajusteManual = 0;
   var url = null, blob = null, nomeArq = '', distReal = 0, etiqueta = null, origem = null, cena = 'aqui';
+  var trocandoCena = false, sairAoChegar = false;
   /* cenários: os lugares da visita guiada (pontos já liberados: nada em áreas fechadas nem no interior das salas do 2º andar).
      O Benben anda alguns metros na direção da vista e fica de costas para ela; a câmera, na frente dele, volta ao mirante
      e enquadra o mesmo fundo que a visita mostra (O.jogo.foto.levar). */
@@ -50,8 +51,9 @@
   var CENAS = ((O.visitaGuiada && O.visitaGuiada.pontos) || []).filter(function(p){ return CENAS_IDS.indexOf(p.id) >= 0; }).sort(function(a, b){ return CENAS_IDS.indexOf(a.id) - CENAS_IDS.indexOf(b.id); }).map(function(p){
     var vista = (p.rumo || 0) * Math.PI / 180, aj = AJUSTE[p.id] || {};
     /* virado: salas pequenas; o Benben fica no mirante olhando para dentro e a câmera vai para o lado aberto da sala */
-    if (aj.virado) return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista } };
-    return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, ponto: { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: vista + Math.PI, vista: vista, avanco: aj.avanco || 3.4 } };
+    var ponto = { x: p.posicao.x, y: p.posicao.y, z: p.posicao.z, rumo: aj.virado ? vista : vista + Math.PI };
+    if (!aj.virado) { ponto.vista = vista; ponto.avanco = aj.avanco || 3.4; }
+    return { id: p.id, nome: aj.nome || p.titulo, piso: p.pavimento, ambiente: p.ambiente, externo: p.externo, ponto: ponto };
   });
   var vT = new THREE.Vector3(), vC = new THREE.Vector3(), vOlho = new THREE.Vector3(), vBase = new THREE.Vector3(), vTeste = new THREE.Vector3();
 
@@ -353,12 +355,23 @@
   }
   function sair(){
     if (!ativo) return;
+    if (trocandoCena) { sairAoChegar = true; return; }
+    sairAoChegar = false;
+    var paraHall = CENAS.some(function(c){ return c.id === cena && c.externo; }) || foraDoPredio(O.jogo.foto.contexto());
     fecharPrevia(); fecharCenas(); tirarEtiqueta();
     ativo = false; obstaculos = pedidoFoto = null;
     canvasFoto = null; raiz.hidden = true; document.body.classList.remove('em-foto');
-    O.jogo.foto.desligar();
+    O.jogo.foto.desligar(paraHall);
     som('fechar');
     console.info('[Orvalho foto] modo foto fechado');
+  }
+  function foraDoPredio(c){
+    var amb = c.amb, p = c.st;
+    if (amb.alturaPiso(p.x, p.z, p.y) == null) return true;
+    return (amb.def.anexos || []).some(function(a){
+      var r = a.r;
+      return a.externo && Math.abs(p.y - (a.y || 0)) < 0.5 && p.x >= r[0] && p.x <= r[2] && p.z >= r[1] && p.z <= r[3];
+    });
   }
   function atualizarNome(){ bNome.querySelector('span').textContent = '@' + O.perfil.nome(); }
 
@@ -449,12 +462,17 @@
   function fecharCenas(){ if (cenasEl.hidden) return; cenasEl.hidden = true; bCena.setAttribute('aria-expanded', 'false'); }
   function irCenario(id){
     var c = id === 'aqui' ? (origem && { id: 'aqui', nome: 'Onde eu estava', ambiente: origem.ambiente, ponto: origem.ponto }) : CENAS.filter(function(x){ return x.id === id; })[0];
-    if (!c || !ativo) return false;
+    if (!c || !ativo || trocandoCena) return false;
     fecharCenas(); cena = c.id; bCenaNome.textContent = c.nome;
-    return O.jogo.foto.levar(c.ambiente, Object.assign({}, c.ponto), function(){
+    trocandoCena = true;
+    var ok = O.jogo.foto.levar(c.ambiente, Object.assign({}, c.ponto), function(){
+      trocandoCena = false;
+      if (sairAoChegar) { sair(); return; }
       var ctx = O.jogo.foto.contexto(); rumoBase = ctx.st.rumo; primeiro = true; desvio = subida = 0; aplicarEnq(enq); virarParaEspaco(ctx); Object.assign(cam, alvo); medirVista();
       bDisparar.focus({ preventScroll: true });
     });
+    if (!ok) trocandoCena = false;
+    return ok;
   }
 
   /* ---------- gestos no visor ---------- */
