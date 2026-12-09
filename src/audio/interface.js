@@ -112,7 +112,7 @@
   /* ---------- sons dos botões (delegação; captura: antes de o botão mudar a tela) ---------- */
   function somDoBotao(b){
     if (b.disabled || b.getAttribute('aria-disabled') === 'true') return null;
-    if (b.closest('#som-painel, #som-creditos, #home-som, #toque, .elevador-andares')) return null;   // têm o seu som (ou nenhum)
+    if (b.closest('#som-painel, #som-creditos, #home-som, #toque, .elevador-andares, #pers, #perfil')) return null;   // têm o seu som (ou nenhum)
     if (b.id === 'painel-x' || b.id === 'aviso' || b.id === 'avatar-btn' || b.id === 'hud-som' || b.id === 'foto-disparar' || b.id === 'hud-foto' || b.id === 'foto-sair' || b.id === 'foto-voltar') return null;   // o modo foto toca os dele
     if (b.classList.contains('card-marca')) return 'selecao';
     if (b.classList.contains('card-voltar') || b.classList.contains('elevador-fechar')) return 'voltar';

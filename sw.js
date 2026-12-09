@@ -37,7 +37,7 @@ var ARQUIVOS = [
   'src/xr/locomocao.js', 'src/xr/maos.js', 'src/xr/painel.js', 'src/xr/raio.js', 'src/xr/elevador.js', 'src/xr/sessao.js',
   'src/dados/visita-guiada.js', 'src/visita/visita.js', 'src/visita/visita-vr.js',
   'src/audio/interface.js', 'src/audio/painel-vr.js',
-  'src/perfil.js', 'src/perfil-ui.js', 'src/foto/composicao.js', 'src/foto/poses.js', 'src/foto/modo-foto.js',
+  'src/perfil.js', 'src/perfil-ui.js', 'src/personalizar.js', 'src/boneco/acessorios.js', 'src/foto/composicao.js', 'src/foto/poses.js', 'src/foto/modo-foto.js',
   /* logotipos oficiais (parede de parceiros e cards das empresas) */
   'logos/polo-inovale.webp',
   'logos/parceiros/acioc.webp',

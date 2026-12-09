@@ -529,6 +529,25 @@
         if (canvas) canvas.focus();
       },
       ativa: function(){ return !!foto; },
+      /* cenário da selfie: leva o Benben a um ponto (no mesmo ambiente na hora; em outro, pela troca de ambiente com véu).
+         O ponto vira o lugar da exploração ao sair do modo foto (é para lá que a pessoa foi). */
+      levar: function(id, ponto, aoChegar){
+        if (!foto || !O.ambientes.lista[id]) return false;
+        /* ponto.vista + ponto.avanco: o ponto é um mirante (ex.: da visita guiada); o Benben anda até `avanco` m na direção
+           da vista (menos, se houver parede) e fica de costas para ela, então a câmera, na frente dele, volta ao mirante */
+        function avancar(){
+          if (!ponto.avanco) return;
+          var dx = Math.sin(ponto.vista), dz = Math.cos(ponto.vista), o = new THREE.Vector3(st.x, st.y + 0.7, st.z);
+          var f = amb.colisaoCamera && amb.colisaoCamera.varrer ? amb.colisaoCamera.varrer(o, new THREE.Vector3(o.x + dx * ponto.avanco, o.y, o.z + dz * ponto.avanco), 0.45) : 1;
+          var k = Math.max(0, ponto.avanco * f - 0.7);
+          posicionar({ x: st.x + dx * k, y: st.y, z: st.z + dz * k, rumo: ponto.rumo });
+        }
+        function pronto(){ avancar(); player.update(t, 0); salvar(); if (inter) inter.grupo.visible = false; player.root.visible = true; if (aoChegar) aoChegar(); }
+        if (amb && amb.def.id === id) { posicionar(ponto); pronto(); }
+        else irPara(id, ponto, pronto);
+        return true;
+      },
+      ambiente: function(){ return amb ? amb.def.id : null; },
       contexto: function(){ return renderer ? { renderer: renderer, scene: scene, camera: camera, player: player, st: st, amb: amb, t: t } : null; }
     },
     visita: {

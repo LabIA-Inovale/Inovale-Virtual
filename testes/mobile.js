@@ -126,6 +126,7 @@ async function colocar(page, x, z, ax, az, y){
   SITE = montarSite('v1-teste');
   const srv = await servidor(), URL0 = `http://127.0.0.1:${srv.address().port}/Orvalho/`;
   const browser = await chromium.launch({ executablePath: chromiumPath(), headless: !process.argv.includes('--janela'), args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  require('./navegador').comNome(browser);   // o nome é obrigatório para entrar
   const SAIDA = path.join(__dirname, 'mobile'); fs.mkdirSync(SAIDA, { recursive: true });
   async function contexto(perfil, scripts = []){
     const c = await browser.newContext(perfil);

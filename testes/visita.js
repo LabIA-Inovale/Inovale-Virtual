@@ -115,6 +115,7 @@ async function clicarBotaoVR(pg, acao) {
   const GPU = /^(1|sim|true)$/i.test(process.env.GPU || '');
   const browser = await chromium.launch({ executablePath: chromiumPath(), headless: !process.argv.includes('--janela'),
     args: GPU ? ['--use-gl=angle', '--use-angle=' + ({ darwin: 'metal', win32: 'd3d11' }[process.platform] || 'gl'), '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  require('./navegador').comNome(browser);   // o nome é obrigatório para entrar
   const roteiro = [], SO = process.env.SO || '';   // SO=computador|celular|vr roda só uma parte
   let N = 0;
   try {
