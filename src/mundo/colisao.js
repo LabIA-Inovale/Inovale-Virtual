@@ -112,11 +112,14 @@
   /* Volumes visíveis, independentes da navegação. A varredura expande caixas e cilindros pelo raio da câmera
      e devolve a fração livre do percurso, inclusive na vertical. */
   O.criarColisaoCamera = function(){
-    var volumes = [];
+    var volumes = [], revisao = 0;
 
     function caixa(x, y, z, w, h, d, ang){
       var v = { y: y, hy: h / 2, hx: w / 2, hz: d / 2, posicionar: function(px, pz, a){
-        this.x = px; this.z = pz; this.c = Math.cos(a || 0); this.s = Math.sin(a || 0);
+        a = a || 0;
+        if (this.x === px && this.z === pz && this.ang === a) return;
+        revisao++; this.ang = a;
+        this.x = px; this.z = pz; this.c = Math.cos(a); this.s = Math.sin(a);
         this.mx = Math.abs(this.c) * this.hx + Math.abs(this.s) * this.hz;
         this.mz = Math.abs(this.s) * this.hx + Math.abs(this.c) * this.hz;
       } };
@@ -125,7 +128,8 @@
 
     return {
       caixa: caixa,
-      pilar: function(x, y, z, r, h){ volumes.push({ x: x, y: y, z: z, r: r, mx: r, mz: r, hy: h / 2 }); },
+      revisao: function(){ return revisao; },
+      pilar: function(x, y, z, r, h){ revisao++; volumes.push({ x: x, y: y, z: z, r: r, mx: r, mz: r, hy: h / 2 }); },
       parede: function(ax, az, bx, bz, y0, y1, esp){
         var dx = bx - ax, dz = bz - az, w = Math.hypot(dx, dz);
         if (w > 0.001 && y1 > y0) caixa((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2, w, y1 - y0, esp || 0.025, Math.atan2(-dz, dx));

@@ -916,18 +916,12 @@
       return (def.fechadas || []).some(function(f){ return dentroR(f.r, x, z); });
     }
 
-    /* ---------- otimizações só do VR (src/xr/sessao.js liga ao entrar e desliga ao sair; o computador e o celular não mudam) ----------
-       Portadas do Orvalho-VR (Kalil Massignani da Rosa), medidas no Quest 3S: lá o limite são as chamadas de desenho, e a r149
-       desenha cada uma duas vezes (um olho por vez, sem multiview).
-       - Células: as instâncias de cada móvel são repartidas em blocos de CELULA m por pavimento, cada um com a esfera das SUAS
-         instâncias, e o recorte pela câmera passa a valer (a InstancedMesh original fica com o recorte desligado, porque a r149
-         recortaria pela esfera da geometria na origem). As células são montadas na primeira entrada em VR neste ambiente e
-         reaproveitadas depois; a geometria de cada uma é um invólucro que compartilha atributos e índice com a original.
-         Fora do VR, as células somem e a malha original volta, exatamente como antes.
-       - Contornos (casca escura) dos móveis só até `contorno` m da cabeça; móveis de OUTRO pavimento além de `dist` m somem
-         (no próprio pavimento nada some: o térreo aberto do Hall continua inteiro); pessoas idem.
-       - Vidros transparentes de dupla face numa passada só (forceSinglePass, que existe na r149): metade das chamadas desses vidros. */
+    /* Células de móveis portadas do Orvalho-VR (Kalil Massignani da Rosa).
+       Na tela, só os lotes opacos bastante repetidos e espalhados são repartidos. No VR, continuam
+       valendo as células e os limites de distância originais para o contorno e o outro pavimento.
+       Cada célula compartilha os atributos da geometria e tem a esfera de todas as suas instâncias. */
     var CELULA = 8, celulasVR = null, vidrosVR = [], emVR = false;
+    var celulasPorMovel = new Map();
     function involucro(geo){
       var g = new THREE.BufferGeometry();
       g.setIndex(geo.index);
@@ -943,34 +937,39 @@
       }
       return cx.getBoundingSphere(new THREE.Sphere());
     }
-    function montarCelulas(){
-      celulasVR = [];
+    function montarCelulas(mesh, tela){
+      if (celulasPorMovel.has(mesh)) return celulasPorMovel.get(mesh);
+      if (tela && (mesh.count < 12 || mesh.material.transparent || mesh.material.transmission)) return null;
       var m = new THREE.Matrix4(), p = new THREE.Vector3();
-      instMoveis.forEach(function(mesh){
-        var geo = mesh.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere();
-        var casca = mesh.children[0] && mesh.children[0].isInstancedMesh ? mesh.children[0] : null, mapa = {};
-        for (var k = 0; k < mesh.count; k++) {
-          mesh.getMatrixAt(k, m); p.setFromMatrixPosition(m);
-          var ch = Math.floor(p.x / CELULA) + ',' + Math.floor(p.z / CELULA) + ',' + (p.y > 3 ? 1 : 0);
-          (mapa[ch] = mapa[ch] || []).push(m.clone());
-        }
-        var cels = Object.keys(mapa).map(function(ch){
-          var ms = mapa[ch], g = guarda(involucro(geo)), c = new THREE.InstancedMesh(g, mesh.material, ms.length), cc = null;
-          ms.forEach(function(mm, i){ c.setMatrixAt(i, mm); });
-          c.instanceMatrix.needsUpdate = true;
-          g.boundingSphere = esferaDasInstancias(geo.boundingSphere, c, 0.05);   // folga para o contorno empurrado pela normal
-          c.frustumCulled = true; c.name = mesh.name + '-celula'; c.renderOrder = mesh.renderOrder; c.visible = false;
-          if (casca) { cc = new THREE.InstancedMesh(g, casca.material, ms.length); cc.instanceMatrix = c.instanceMatrix; cc.frustumCulled = true; c.add(cc); }
-          grupo.add(c);
-          return { mesh: c, casca: cc, esfera: g.boundingSphere, andar: ms[0].elements[13] > 3 ? 1 : 0 };
-        });
-        celulasVR.push({ original: mesh, celulas: cels });
+      var geo = mesh.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere();
+      var casca = mesh.children[0] && mesh.children[0].isInstancedMesh ? mesh.children[0] : null, mapa = {};
+      for (var k = 0; k < mesh.count; k++) {
+        mesh.getMatrixAt(k, m); p.setFromMatrixPosition(m);
+        var ch = Math.floor(p.x / CELULA) + ',' + Math.floor(p.z / CELULA) + ',' + (p.y > 3 ? 1 : 0);
+        (mapa[ch] = mapa[ch] || []).push(m.clone());
+      }
+      var chaves = Object.keys(mapa);
+      if (tela && chaves.length < 2) return null;
+      var cels = chaves.map(function(ch){
+        var ms = mapa[ch], g = guarda(involucro(geo)), c = new THREE.InstancedMesh(g, mesh.material, ms.length), cc = null;
+        ms.forEach(function(mm, i){ c.setMatrixAt(i, mm); });
+        c.instanceMatrix.needsUpdate = true;
+        g.boundingSphere = esferaDasInstancias(geo.boundingSphere, c, 0.05);   // inclui o contorno
+        c.frustumCulled = true; c.name = mesh.name + '-celula'; c.renderOrder = mesh.renderOrder; c.visible = tela;
+        c.userData.soRender = true;    // a câmera de selfie consulta a geometria original de cada instância
+        if (casca) { cc = new THREE.InstancedMesh(g, casca.material, ms.length); cc.instanceMatrix = c.instanceMatrix; cc.frustumCulled = true; c.add(cc); }
+        grupo.add(c);
+        return { mesh: c, casca: cc, esfera: g.boundingSphere, andar: ms[0].elements[13] > 3 ? 1 : 0 };
       });
+      if (tela) { mesh.visible = false; mesh.userData.originalDaCelula = true; }
+      var lote = { original: mesh, celulas: cels, tela: tela };
+      celulasPorMovel.set(mesh, lote);
+      return lote;
     }
     function modoVR(on){
       on = !!on; if (on === emVR) return; emVR = on;
       if (on) {
-        if (!celulasVR) montarCelulas();
+        if (!celulasVR) celulasVR = instMoveis.map(function(mesh){ return montarCelulas(mesh, false); });
         vidrosVR = [];
         grupo.traverse(function(o){ if (!o.material) return; [].concat(o.material).forEach(function(mt){
           if (mt.transparent && mt.side === THREE.DoubleSide && !mt.forceSinglePass && vidrosVR.indexOf(mt) < 0) { mt.forceSinglePass = true; vidrosVR.push(mt); } }); });
@@ -979,8 +978,8 @@
         if (npcs) npcs.grupo.children.forEach(function(n){ n.visible = true; });
       }
       (celulasVR || []).forEach(function(t){
-        t.original.visible = !on;
-        t.celulas.forEach(function(c){ c.mesh.visible = on; if (c.casca) c.casca.visible = true; });
+        t.original.visible = !on && !t.tela;
+        t.celulas.forEach(function(c){ c.mesh.visible = on || t.tela; if (c.casca) c.casca.visible = true; });
       });
     }
     var vNpc = new THREE.Vector3();
@@ -999,7 +998,23 @@
       });
     }
 
-    /* agrupa as peças avulsas de gelatina (molduras, portas, longarinas...) numa malha por paleta e espessura de contorno */
+    /* Lotes opacos grandes usam células de 8 m. Cada peça entra inteira na célula do seu centro:
+       o volume da malha mesclada inclui as peças que cruzarem a borda. Mantém UVs, normais e materiais. */
+    function lotesEspaciais(geos, opaco){
+      if (!opaco || geos.length < 8 || geos.reduce(function(n, g){
+        return n + (g.index ? g.index.count : g.attributes.position.count);
+      }, 0) < 45000) return [geos];
+      var celulas = new Map(), centro = new THREE.Vector3();
+      geos.forEach(function(g){
+        g.computeBoundingBox(); g.boundingBox.getCenter(centro);
+        var chave = Math.floor(centro.x / CELULA) + ',' + Math.floor(centro.z / CELULA) + ',' + (centro.y > 3 ? 1 : 0);
+        if (!celulas.has(chave)) celulas.set(chave, []);
+        celulas.get(chave).push(g);
+      });
+      return Array.from(celulas.values());
+    }
+
+    /* agrupa as peças avulsas de gelatina por paleta, espessura de contorno e, nos lotes grandes, célula */
     var lotes = {};
     grupo.children.slice().forEach(function(m){
       if (!m.isMesh || !m.userData.lote || m.isInstancedMesh) return;
@@ -1009,26 +1024,40 @@
       grupo.remove(m);
     });
     Object.keys(lotes).forEach(function(k){
-      var l = lotes[k], geo = guarda(F.mesclar(l.geos)); geo.computeBoundingBox();
-      var mt = guarda(G.jelly({ top: Math.min(2.2, geo.boundingBox.max.y), bot: Math.max(0, geo.boundingBox.min.y) })), mesh = new THREE.Mesh(geo, mt), om = null;
-      if (l.esp) om = guarda(G.outline(mesh, l.esp));
-      G.pintar(mt, pal(l.nome), om); grupo.add(mesh);
+      var l = lotes[k], caixa = new THREE.Box3();
+      var malhas = lotesEspaciais(l.geos, true).map(function(partes){
+        var g = guarda(F.mesclar(partes)); g.computeBoundingBox(); caixa.union(g.boundingBox);
+        return g;
+      });
+      /* A iluminação da gelatina continua referida à altura do lote inteiro, inclusive nos pedaços. */
+      var mt = guarda(G.jelly({ top: Math.min(2.2, caixa.max.y), bot: Math.max(0, caixa.min.y) }));
+      malhas.forEach(function(geo){
+        var mesh = new THREE.Mesh(geo, mt), om = null;
+        if (l.esp) { geo.boundingSphere.radius += l.esp; om = guarda(G.outline(mesh, l.esp)); }
+        G.pintar(mt, pal(l.nome), om); mesh.userData.loteEspacial = true; grupo.add(mesh);
+      });
     });
 
-    /* agrupa malhas avulsas que usam o mesmo material (blocos de parede, rodapés, vidros, nichos...) numa só */
+    /* Agrupa malhas avulsas pelo material. O lote transparente mantém a ordem e o volume anteriores. */
     var porMat = {};
     grupo.children.slice().forEach(function(m){
       if (!m.isMesh || m.isInstancedMesh || m.children.length || !m.geometry.index && !m.geometry.attributes.position) return;
-      if (m.material === ceu.material) return;
+      if (m.material === ceu.material || m.userData.loteEspacial) return;
       var k = m.material.uuid + '|' + m.renderOrder;
       (porMat[k] = porMat[k] || []).push(m);
     });
     Object.keys(porMat).forEach(function(k){
       var ms = porMat[k]; if (ms.length < 2) return;
-      var geos = ms.map(function(m){ m.updateMatrix(); var g = m.geometry.clone(); if (!g.index) g = g.toNonIndexed(); return g.applyMatrix4(m.matrix); });
+      var geos = ms.map(function(m){ m.updateMatrix(); return m.geometry.clone().applyMatrix4(m.matrix); });
       ms.forEach(function(m){ grupo.remove(m); });
-      var mm = new THREE.Mesh(guarda(F.mesclar(geos)), ms[0].material); mm.renderOrder = ms[0].renderOrder; grupo.add(mm);
+      var mat = ms[0].material;
+      lotesEspaciais(geos, !mat.transparent && !mat.transmission).forEach(function(partes){
+        var mm = new THREE.Mesh(guarda(F.mesclar(partes)), mat);
+        mm.renderOrder = ms[0].renderOrder; grupo.add(mm);
+      });
     });
+
+    instMoveis.forEach(function(mesh){ montarCelulas(mesh, true); });
 
     return {
       def: def, grupo: grupo, colisao: col, colisaoCamera: colCam, npcs: npcs,
@@ -1076,6 +1105,7 @@
       },
       dispose: function(){
         if (npcs) npcs.dispose();
+        grupo.traverse(function(o){ if (o.isInstancedMesh) o.dispose(); });
         lixo.geo.forEach(function(g){ g.dispose(); }); lixo.mat.forEach(function(m){ m.dispose(); }); lixo.tex.forEach(function(t){ t.dispose(); });
       }
     };

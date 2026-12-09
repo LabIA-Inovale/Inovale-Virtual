@@ -573,11 +573,7 @@ body.em-vr .visita, body.em-vr .visita-cortina{display:none !important}
 @media (max-width:760px){ .home-som{justify-content:center} }
 body.em-vr .home-som{opacity:.75}
 
-/* HUD: o ícone mostra quando está mudo */
-#hud-som.mudo{opacity:.8}
-#hud-som.mudo svg.i{color:#6c7f90}
-
-/* painel de som: popover de vidro sob o HUD, sem cobrir a cena */
+/* Painel de configurações em vidro sob o HUD. */
 .som-painel{position:absolute; z-index:7; top:calc(max(14px, env(safe-area-inset-top,0px)) + 58px); right:max(16px, env(safe-area-inset-right,0px));
   width:min(300px, calc(100% - 32px)); padding:14px 16px 14px; border-radius:22px; border:3px solid var(--edge); box-shadow:4px 4px 0 var(--edge);
   background:radial-gradient(130% 70% at 30% 0%,rgba(255,255,255,.96),rgba(255,255,255,.55) 60%), linear-gradient(180deg,#f6fbff,#d8f0ff);
@@ -587,6 +583,10 @@ body.em-vr .home-som{opacity:.75}
 .som-cab h2{margin:0; font:900 1.2rem/1 var(--f-display); color:var(--ink)}
 .som-x{width:34px; height:34px}
 .som-x svg.i{width:16px; height:16px}
+.qualidade-grafica{display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:8px;
+  margin:0 0 10px; font:800 .86rem/1.2 var(--f-body)}
+.qualidade-grafica select{min-width:0; min-height:40px; padding:6px 8px; border-radius:12px; border:2px solid var(--edge);
+  background:linear-gradient(180deg,#fff,#def4ff); color:var(--ink); font:700 1rem/1.2 var(--f-body); cursor:pointer}
 .som-painel .som-chave{width:100%; justify-content:flex-start; padding:8px 14px 8px 8px; margin:0 0 10px}
 .som-faixa{display:grid; grid-template-columns:5.6em 1fr 3em; align-items:center; gap:8px; padding:6px 0; font:700 .85rem/1 var(--f-body)}
 .som-faixa output{font:700 .75rem/1 var(--f-num); color:var(--ink-soft); text-align:right}

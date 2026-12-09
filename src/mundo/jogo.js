@@ -9,13 +9,12 @@
   var RAIO = 0.30;                               // recalculado pelo tronco do modelo em raioDoCorpo()
   var BRACO = 0.17;                              // quanto os braços passam do tronco (recalculado em init())
   var CHAVE = 'orvalho-jogo';
-  /* telas de celular têm 2,5–3,5 pixels por ponto: desenhar todos multiplica o custo por pixel. No celular e no tablet o teto
-     começa em 1,5 e o ajuste adaptativo (src/mobile/desempenho.js) pode mudar entre 1 e 2; no computador continua 2. */
-  var MOVEL = !!(O.plataforma && O.plataforma.movel), DPR_MAX = MOVEL ? 1.5 : 2;
+  var MOVEL = !!(O.plataforma && O.plataforma.movel);
 
   var canvas = document.getElementById('jogo-canvas');
   var dica = document.getElementById('hud-dica'), hudSala = document.getElementById('hud-sala');
   var renderer = null, scene, camera, cam3, amb, player, inter, clock;
+  var limiteBuffer = 4096, maxAnisotropia = 1, texturasCenario = [], texturasBenben = [];
   var running = false, ativo = false, t = 0;
   /* modo VR (src/xr/, porte do Orvalho-VR de Kalil Massignani da Rosa): ligado, a cabeça rastreada move o jogador, a câmera em
      3ª pessoa fica parada e o Benben some (a vista é a de primeira pessoa). O resto (piso, colisão, portas, NPCs, save) é o mesmo. */
@@ -24,7 +23,7 @@
      nem autosave (o ponto da exploração livre fica intacto); fora do VR a câmera é a do roteiro (visita.camera), em 1ª pessoa.
      h = { camera(dt, camera, st), girar(dx, dy) } */
   var visita = null, FOV = 55;
-  var foto = null;   // modo foto (src/foto/modo-foto.js): câmera de selfie, Benben parado e posando
+  var foto = null, fotoPrecisaDesenhar = false;   // modo foto (src/foto/modo-foto.js): câmera de selfie, Benben parado e posando
   /* y é a altura do piso atual (0 no térreo, 4,2 m no 1º andar e valores intermediários na escada). */
   var st = { x: 0, y: 0, z: 0, rumo: 0, vx: 0, vz: 0, jy: 0, vy: 0, raio: RAIO };
   /* pulo: jy = altura acima do piso (o piso continua vindo de alturaPiso), vy = velocidade vertical.
@@ -41,7 +40,10 @@
   function init(){
     try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); }
     catch (e) { console.error('[Orvalho] WebGL indisponível', e); return false; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
+    var gl = renderer.getContext(), lados = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    limiteBuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE), lados[0], lados[1]);
+    maxAnisotropia = renderer.capabilities.getMaxAnisotropy() || 1;
+    O.desempenho.limiteAnisotropia(maxAnisotropia);
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
     renderer.xr.enabled = true;                   // só age com uma sessão WebXR ativa (src/xr/sessao.js); fora dela nada muda
     scene = new THREE.Scene();
@@ -52,6 +54,7 @@
     clock = new THREE.Clock();
     cam3 = O.criarCameraTerceira(camera, { altura: 1.30 * ALTURA / 1.70 + 0.05, dist: 2.9, distMin: 1.6, distMax: 4.4 });
     player = O.criarBenBen({ sombra: true, passo: 0.62 });   // passinhos curtos de robô
+    texturasBenben = texturasDeDetalhe(player.root);
     ESCALA = ALTURA / player.alturaTotal();
     BRACO = (player.larguraBracos() - player.raioTronco()) * ESCALA;
     player.root.scale.setScalar(ESCALA);
@@ -65,6 +68,8 @@
     if (amb) { scene.remove(amb.grupo); amb.dispose(); scene.remove(inter.grupo); inter.dispose(); }
     var def = O.ambientes.lista[id];
     amb = O.montarAmbiente(def); scene.add(amb.grupo);
+    texturasCenario = texturasDeDetalhe(amb.grupo);
+    filtrarDetalhes();
     inter = O.criarInteracao({ camera: camera, canvas: canvas, itens: amb.interativos, conteudo: O.conteudo[id],
       aoAbrir: function(it){ soltarEntrada(); if (it && it.npc && it.alvo) conversar(it); somAbrir(it); }, aoFechar: function(){ encerrarConversa(); somEvento('fechar-card'); },
       aoAcao: function(acao){
@@ -77,12 +82,39 @@
     hudSala.textContent = def.nome.replace('Laboratório', 'Lab');
     if (!player.root.parent) scene.add(player.root);
   }
-  function size(){
+  function texturasDeDetalhe(grupo){
+    var texturas = new Set();
+    grupo.traverse(function(obj){
+      var mat = obj.material;
+      if (Array.isArray(mat)) mat.forEach(incluir); else incluir(mat);
+    });
+    function incluir(mat){ if (mat && mat.map && mat.map.userData.nitidez) texturas.add(mat.map); }
+    return Array.from(texturas);
+  }
+  function filtrarDetalhes(captura){
+    var imersivo = vr || renderer.xr.isPresenting;
+    var grau = imersivo ? 0 : captura ? maxAnisotropia : O.desempenho.anisotropia();
+    function aplicar(tx){
+      var valor = Math.min(maxAnisotropia, Math.max(tx.userData.nitidez, grau));
+      if (tx.anisotropy !== valor) { tx.anisotropy = valor; tx.needsUpdate = true; }
+    }
+    texturasCenario.forEach(aplicar); texturasBenben.forEach(aplicar);
+  }
+  var tamanhoJogo = new THREE.Vector2(), tamanhoPendente = false;
+  function size(dprSolicitado){
     /* em VR o tamanho é o do headset: a página muda de layout ao entrar (body.em-vr) e o ResizeObserver chamaria setSize, que a
        r149 recusa ("Can't change size while VR device is presenting"). Ao sair, vr.desligar() chama size() de novo. */
-    if (renderer.xr && renderer.xr.isPresenting) return;
+    if (!renderer || renderer.xr.isPresenting) return;
+    if (MOVEL && O.perfilUI && O.perfilUI.aberto()) { tamanhoPendente = true; return; }
+    tamanhoPendente = false;
     var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    var dpr = O.desempenho.densidade(w, h, limiteBuffer, dprSolicitado);
+    renderer.getSize(tamanhoJogo);
+    if (tamanhoJogo.x !== w || tamanhoJogo.y !== h || Math.abs(renderer.getPixelRatio() - dpr) > 0.001) {
+      renderer.setDrawingBufferSize(w, h, dpr);
+      if (foto) fotoPrecisaDesenhar = true;
+    }
+    if (!foto && camera.aspect !== w / h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
   }
 
   /* ---------- controles: WASD/setas relativo à câmera, arrastar para girar, roda para aproximar ---------- */
@@ -169,7 +201,20 @@
   }
   function loop(){
     if (!running) return;
-    var dt = Math.min(clock.getDelta(), 0.05); t += dt;
+    if (tamanhoPendente && (!O.perfilUI || !O.perfilUI.aberto())) size();
+    var intervalo = clock.getDelta(), dt = Math.min(intervalo, 0.05);
+    if (amostrarDesempenho()) O.desempenho.amostrar(intervalo * 1000);
+    else O.desempenho.interromper();
+    if (foto && foto.suspenso && foto.suspenso()) {
+      if (fotoPrecisaDesenhar) {
+        foto.reprojetar(camera);
+        renderer.render(scene, camera);
+        fotoPrecisaDesenhar = false;
+      }
+      somQuadro(dt, true);
+      return;
+    }
+    t += dt;
     if (vr) {   // VR: a cabeça rastreada é o jogador (mesma colisão e mesmo piso do computador); o Benben fica oculto
       vrAntes.x = st.x; vrAntes.z = st.z;
       vr.passo(dt, amb, st, RAIO);
@@ -192,10 +237,14 @@
        sessão (rig): o ambiente recebe a posição da cabeça no mundo. */
     if (vr) { vr.olho(vrOlho); amb.atualizar(t, vrOlho, st, null, dt); if (vr.antesDeDesenhar) vr.antesDeDesenhar(dt); }
     else amb.atualizar(t, camera.position, st, posicionarCamera, dt);
-    renderer.render(scene, camera);
+    renderer.render(scene, camera); fotoPrecisaDesenhar = false;
     if (vr && vr.depoisDeDesenhar) vr.depoisDeDesenhar(dt);
     somQuadro(dt);
     if (mexeu && t - salvoEm > 1.5) salvar();
+  }
+  function amostrarDesempenho(){
+    return !!(ativo && running && !vr && !renderer.xr.isPresenting && !document.hidden && veu.hidden && !travado &&
+      !(inter && inter.aberto()) && !(O.perfilUI && O.perfilUI.aberto()) && !(foto && foto.suspenso && foto.suspenso()));
   }
   /* ---------- pulo ---------- */
   var camAlvo = { x: 0, y: 0, z: 0 };
@@ -242,6 +291,7 @@
     soltarEntrada();
     if (vr) return;   // em VR o desenho nunca para (imagem congelada no headset enjoa); quem trava o controle é o próprio fluxo
     running = false; renderer.setAnimationLoop(null);
+    O.desempenho.interromper();
   }
 
   /* colisor = tronco do Benben na escala do mundo (0,562 u × 0,565 × 0,96 ≈ 0,305 m) */
@@ -423,12 +473,13 @@
     if (!bloqueado && desejada > 1.0 && real < desejada * 0.3) { bloqueado = true; somEvento('contato', { x: st.x, y: st.y, z: st.z, forca: desejada / CORRER }); }
     else if (bloqueado && (real > desejada * 0.7 || desejada < 0.3)) bloqueado = false;
   }
-  function somQuadro(dt){
-    if (O.feedback) O.feedback.quadro(dt, camera, !!vr);
+  function somQuadro(dt, soAmbiente){
+    if (!soAmbiente && O.feedback) O.feedback.quadro(dt, camera, !!vr);
     if (!O.som) return;
     if (O.somMundo) O.somMundo.contexto(amb, st);
     somAlvo.pos.set(st.x, st.y + 1.0, st.z); somAlvo.piso = st.y;
     O.som.quadro(dt, camera, somAlvo);
+    if (soAmbiente) return;
     if (vr) {   // VR: um passo a cada ~0,7 m de locomoção suave; saltos (teleporte, elevador, troca de lugar) não contam
       var d = vrUlt ? Math.hypot(st.x - vrUlt.x, st.z - vrUlt.z) : 0;
       if (!vrUlt) vrUlt = { x: st.x, z: st.z };
@@ -496,10 +547,12 @@
     },
     /* o Benben está sob controle do jogador (sem painel, elevador ou pausa) */
     livre: function(){ return !!(ativo && running === true && !travado && !foto && !(inter && inter.aberto())); },
-    /* pixels por ponto do renderer (só o celular e o tablet ajustam; ver src/mobile/desempenho.js) */
+    amostrarDesempenho: amostrarDesempenho,
+    qualidadeAlterada: function(){ if (renderer) { size(); filtrarDetalhes(); } },
+    /* Pixels por ponto do renderer em tela. O framebuffer WebXR é controlado pela sessão. */
     resolucao: function(dpr){
       if (!renderer) return null;
-      if (dpr != null && MOVEL) { dpr = Math.max(1, Math.min(dpr, window.devicePixelRatio || 1, 2)); if (Math.abs(dpr - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(dpr); size(); } }
+      if (Number.isFinite(dpr)) size(dpr);
       return renderer.getPixelRatio();
     },
     /* ---------- visita guiada (src/visita/visita.js) ----------
@@ -529,6 +582,8 @@
         if (canvas) canvas.focus();
       },
       ativa: function(){ return !!foto; },
+      redesenhar: function(){ fotoPrecisaDesenhar = true; },
+      filtrar: filtrarDetalhes,
       /* cenário da selfie: leva o Benben a um ponto (no mesmo ambiente na hora; em outro, pela troca de ambiente com véu).
          O ponto vira o lugar da exploração ao sair do modo foto (é para lá que a pessoa foi). */
       levar: function(id, ponto, aoChegar){
@@ -606,6 +661,7 @@
         if (inter) inter.fechar();
         soltarPulo(); soltarEntrada(); st.vx = st.vz = 0; travado = false;
         vr = h; player.root.visible = false;
+        filtrarDetalhes();
         camera.near = NEAR_VR; camera.updateProjectionMatrix();   // as mãos chegam perto dos olhos
         document.getElementById('aviso').hidden = true;
         if (!running) iniciar();
@@ -619,6 +675,7 @@
         var piso = amb.alturaPiso ? amb.alturaPiso(st.x, st.z, st.y) : 0; if (piso != null) st.y = piso;
         player.root.position.set(st.x, st.y, st.z); player.root.rotation.y = st.rumo;
         camera.fov = 55; camera.zoom = 1; camera.near = NEAR; camera.updateProjectionMatrix(); size();   // a sessão troca a projeção
+        filtrarDetalhes();
         cam3.atras(st.rumo); player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
         salvar(); canvas.focus();
       },

@@ -138,7 +138,7 @@
     (function(){
       var c = document.createElement('canvas'); c.width = 1024; c.height = 192;
       var x = c.getContext('2d');
-      var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; texturas.push(tex);
+      var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = tex.userData.nitidez = 4; texturas.push(tex);
       function draw(){
         x.clearRect(0, 0, c.width, c.height);
         var w = 980, h = 150, l = (c.width - w) / 2, t = (c.height - h) / 2, r = h / 2;

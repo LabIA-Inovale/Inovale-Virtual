@@ -198,7 +198,7 @@ async function colocar(page, x, z, ax, az, y){
       const g = await p.evaluate(() => ({ camada: getComputedStyle(document.getElementById('toque')).display, dica: getComputedStyle(document.getElementById('hud-dica')).display, dicaToque: getComputedStyle(document.getElementById('hud-dica-toque')).display, dpr: Orvalho.jogo.resolucao(), aviso: getComputedStyle(document.querySelector('#aviso kbd')).display }));
       ok(g.camada === 'none' && g.dicaToque === 'none' && g.dica !== 'none' && g.aviso !== 'none', 'controles de toque ocultos; dicas de teclado (WASD, Shift, E…) e o E da bolha continuam');
       ok((await p.evaluate(() => window.__telaCheia.length)) === 0, 'computador não pede tela cheia (o navegador fica como estava)');
-      ok(g.dpr === 2, 'resolução do desktop igual à de antes (até 2 pixels por ponto): ' + g.dpr);
+      ok(g.dpr === 2, 'Automática inicia em 2 pixels por ponto neste viewport desktop: ' + g.dpr);
       const a = await estado(p); await p.keyboard.down('KeyW'); await espera(900); const b = await estado(p); await p.keyboard.up('KeyW');
       ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.8 && Math.abs(Math.hypot(b.vx, b.vz) - 1.8) < 0.1, 'W anda a 1,8 m/s pelo mesmo caminho de sempre');
       await c.close();
@@ -258,7 +258,7 @@ async function colocar(page, x, z, ax, az, y){
       await p.evaluate(() => Orvalho.jogo.irPara('terceiro-andar')).catch(() => {}); await espera(300);
       const g0 = await p.evaluate(() => ({ raio: Orvalho.jogo._debug().raio, corpo: localStorage.getItem('orvalho-avatar-corpo'), dpr: Orvalho.jogo.resolucao(), livre: !Orvalho.toque.estado().bloqueado }));
       ok(g0.corpo === corpo && g0.livre, `jogo aberto com o corpo ${corpo} (raio ${g0.raio}) e controles de toque ativos`);
-      ok(g0.dpr <= 1.5, 'resolução inicial do celular limitada a 1,5 pixel por ponto (tela de 2,625): ' + g0.dpr);
+      ok(g0.dpr > 0 && g0.dpr <= 2, 'Automática inicia com até 2 pixels por ponto neste viewport móvel: ' + g0.dpr);
       const hud = await textoVisivel(p);
       ok(!TECLADO.test(hud.texto) && hud.kbd === 0 && !TECLADO.test(hud.rotulos) && !/\(P\)|\(E\)|\(Esc\)/.test(hud.rotulos), 'durante o jogo: nada de WASD, Shift, Espaço, E, Esc, mouse ou clique (textos e rótulos acessíveis)' + (TECLADO.test(hud.texto + hud.rotulos) ? ': ' + (hud.texto + hud.rotulos).match(TECLADO)[0] : ''));
       ok(/joystick/.test(hud.texto) && /arraste o dedo/.test(hud.texto), 'dicas de toque: joystick, arrastar o dedo, botões');
@@ -581,11 +581,10 @@ async function colocar(page, x, z, ax, az, y){
       const sob = await cena();
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       nota('ajustes de resolução sob carga: ' + sob.e.historico.map(h => `${h.de}→${h.para} (${h.fps} q/s)`).join(', '));
-      /* a resolução tem de descer por causa dos quadros lentos. Se a máquina já estava lenta na fase de 4× e a resolução já
-         chegou ao mínimo (1) antes da carga pesada, vale a descida registrada no histórico, com menos de 40 quadros/s */
-      const desceuAntes = antesCarga.dpr <= 1.001 && sob.e.historico.some(h => h.para < h.de && h.fps < 40);
-      ok((sob.e.dpr < antesCarga.dpr || desceuAntes) && sob.e.dpr >= 1 && sob.obj === antesCarga.obj && sob.geo === antesCarga.geo && sob.tex === antesCarga.tex,
-        `sob carga a resolução desce (${desceuAntes ? 'já no mínimo, descida registrada na fase de 4×: ' : ''}${antesCarga.dpr} → ${sob.e.dpr}) e a cena continua igual (${antesCarga.obj} → ${sob.obj} objetos visíveis, ${antesCarga.geo} → ${sob.geo} geometrias, ${antesCarga.tex} → ${sob.tex} texturas; ${antesCarga.calls} → ${sob.calls} chamadas de desenho, informativo)`);
+      /* O limitador de CPU pode continuar sendo o gargalo após a redução experimental. */
+      const tentouReduzir = sob.e.historico.some(h => h.para < h.de && h.motivo === 'pressão sustentada');
+      ok(tentouReduzir && sob.e.dpr >= 0.85 && sob.obj === antesCarga.obj && sob.geo === antesCarga.geo && sob.tex === antesCarga.tex,
+        `sob carga, o ajuste experimenta menor densidade (${antesCarga.dpr} → ${sob.e.dpr}) e preserva a cena (${antesCarga.obj} → ${sob.obj} objetos visíveis, ${antesCarga.geo} → ${sob.geo} geometrias, ${antesCarga.tex} → ${sob.tex} texturas; ${antesCarga.calls} → ${sob.calls} chamadas de desenho, informativo)`);
       await c.close();
     }
 
