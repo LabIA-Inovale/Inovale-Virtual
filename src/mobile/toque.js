@@ -192,8 +192,14 @@
     if (!(P.movel && P.instalado && screen.orientation && screen.orientation.lock)) return;
     try { screen.orientation.lock('landscape').catch(function(){}); } catch (e) {}
   }
-  function telaCheia(){
-    if (!P.movel || !P.instalado || document.fullscreenElement || !document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+  function telaCheia(e){
+    if (!P.movel || !P.instalado || !e.isTrusted || document.fullscreenElement ||
+        !document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+    // Pedir tela cheia no gesto que abre o perfil pode interromper o teclado nativo.
+    if (O.perfilUI && O.perfilUI.aberto()) return;
+    var alvo = e.target && e.target.closest ? e.target : null;
+    if (alvo && alvo.closest('#home-perfil-btn, #foto-nome')) return;
+    if (alvo && O.perfil && !O.perfil.definido() && alvo.closest('.home .actions button:not(#btn-personalizar)')) return;
     try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(travarHorizontal, function(){}); } catch (e) {}
   }
   document.addEventListener('pointerup', telaCheia, true);

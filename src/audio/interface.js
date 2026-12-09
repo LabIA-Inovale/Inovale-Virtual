@@ -1,7 +1,7 @@
 /* Controles de áudio na tela (09/12/2026): chave de som no menu inicial, painel de configurações no HUD, créditos musicais e
    os sons dos botões. O VR tem o seu painel (src/audio/painel-vr.js), com as mesmas preferências.
    - Menu: "Som ligado / Som desligado" (aria-pressed) e "Créditos musicais", discretos, abaixo das opções de entrada.
-   - Jogo: botão de som no HUD (o ícone mostra se está mudo) → painel com a chave geral, os três volumes (música, efeitos,
+   - Jogo: Configurações no HUD → painel com a chave geral, os três volumes (música, efeitos,
      ambiente), a faixa atual com "Próxima faixa" e os créditos. Fecha no X, no Esc, tocando fora ou no próprio botão.
    - Sons da interface por delegação: um clique = um som. Nada toca no hover, nem enquanto um volume é arrastado (só ao soltar).
      Abrir/fechar card, conversar, elevador e visita têm os sons deles (jogo.js, elevador.js, visita.js). */
@@ -22,11 +22,6 @@
       var u = b.querySelector('use'); if (u) u.setAttribute('href', p.ligado ? '#i-sound' : '#i-mudo');
       var t = b.querySelector('span'); if (t) t.textContent = p.ligado ? 'Som ligado' : 'Som desligado';
     });
-    if (hud) {
-      hud.classList.toggle('mudo', !p.ligado);
-      hud.querySelector('use').setAttribute('href', p.ligado ? '#i-sound' : '#i-mudo');
-      hud.setAttribute('aria-label', p.ligado ? 'Som e música (ligado)' : 'Som e música (desligado)');
-    }
     Array.prototype.forEach.call(faixas, function(r){
       var k = r.getAttribute('data-som'), v = Math.round(p[k] * 100);
       if (document.activeElement !== r) r.value = v;
@@ -59,7 +54,7 @@
     var abrir = v == null ? painel.hidden : v;
     if (abrir === !painel.hidden) return;
     painel.hidden = !abrir; hud.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-    if (abrir) { atualizar(); faixaAtual(); var c = $('som-chave'); if (c) c.focus(); }
+    if (abrir) { atualizar(); faixaAtual(); var c = $('qualidade-grafica'); if (c) c.focus({ preventScroll: true }); }
     S.ui(abrir ? 'abrir' : 'fechar');
   }
   if (hud) hud.addEventListener('click', function(){ abrirPainel(); });

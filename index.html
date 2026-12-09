@@ -231,7 +231,7 @@
     </div>
     <div class="hud-acts">
       <button type="button" class="gbtn hud-foto" id="hud-foto" aria-label="Modo foto: selfie com o Benben" title="Selfie com o Benben"><svg class="i"><use href="#i-camera"/></svg></button>
-      <button type="button" class="gbtn" id="hud-som" aria-label="Som e música" title="Som" aria-expanded="false" aria-controls="som-painel"><svg class="i"><use href="#i-sound"/></svg></button>
+      <button type="button" class="gbtn" id="hud-som" aria-label="Configurações" title="Configurações" aria-expanded="false" aria-controls="som-painel"><svg class="i" aria-hidden="true"><use href="#i-menu3"/></svg></button>
       <button type="button" class="gbtn" id="hud-vr" hidden aria-label="Entrar em VR" title="Entrar em VR"><svg class="i"><use href="#i-vr"/></svg></button>
       <button type="button" class="gbtn" id="hud-casa" aria-label="Voltar para o início" title="Início"><svg class="i"><use href="#i-house"/></svg></button>
     </div>
@@ -275,9 +275,17 @@
     </article>
   </div>
   <div class="visita-cortina" id="visita-cortina" hidden aria-hidden="true"></div>
-  <!-- painel de som (src/audio/interface.js): chave geral, três volumes, faixa atual e créditos -->
+  <!-- Configurações de gráficos e som -->
   <div class="som-painel glass" id="som-painel" role="dialog" aria-labelledby="som-painel-t" hidden>
-    <div class="som-cab"><h2 id="som-painel-t">Som</h2><button type="button" class="gbtn som-x" data-som-fechar aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="som-cab"><h2 id="som-painel-t">Configurações</h2><button type="button" class="gbtn som-x" data-som-fechar aria-label="Fechar" title="Fechar (Esc)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <label class="qualidade-grafica" for="qualidade-grafica">
+      <span>Qualidade gráfica</span>
+      <select id="qualidade-grafica">
+        <option value="automatica">Automática</option>
+        <option value="alta">Alta qualidade</option>
+        <option value="desempenho">Desempenho</option>
+      </select>
+    </label>
     <button type="button" class="som-chave" id="som-chave" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span>Som ligado</span></button>
     <label class="som-faixa"><span>Música</span><input type="range" min="0" max="100" step="5" value="35" data-som="musica"><output>35%</output></label>
     <label class="som-faixa"><span>Efeitos</span><input type="range" min="0" max="100" step="5" value="65" data-som="efeitos"><output>65%</output></label>
@@ -352,7 +360,7 @@
     <p class="kicker"><span class="dot"></span><span>Seu nome no Orvalho</span></p>
     <h2 id="perfil-t">Como podemos te chamar?</h2>
     <p id="perfil-txt">Ele aparece sobre a cabeça do Benben nas suas selfies. Fica salvo só neste aparelho e pode ser trocado quando quiser.</p>
-    <label class="perfil-campo"><span aria-hidden="true">@</span><input id="perfil-input" type="text" inputmode="text" maxlength="40" name="nome" placeholder="ex.: Ana Clara…" enterkeyhint="done" spellcheck="false" required aria-describedby="perfil-conta perfil-erro"></label>
+    <label class="perfil-campo"><span aria-hidden="true">@</span><input id="perfil-input" type="text" inputmode="text" maxlength="40" name="nome" placeholder="ex.: Ana Clara…" enterkeyhint="done" spellcheck="false" required aria-labelledby="perfil-t" aria-describedby="perfil-conta perfil-erro"></label>
     <small class="perfil-conta" id="perfil-conta">0/20</small>
     <p class="perfil-erro" id="perfil-erro" role="alert" hidden>Escreva um nome (letras ou números) para continuar.</p>
     <div class="perfil-acoes">
@@ -483,6 +491,7 @@
 <script src="src/personalizar.js"></script>
 <script src="src/foto/composicao.js"></script>
 <script src="src/foto/poses.js"></script>
+<script src="src/foto/obstaculos.js"></script>
 <script src="src/foto/modo-foto.js"></script>
 <!-- modo VR (WebXR): porte do Orvalho-VR (Kalil Massignani da Rosa); só age com immersive-vr disponível. Ver docs/vr/ -->
 <script src="src/xr/opcoes.js"></script>

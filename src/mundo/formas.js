@@ -117,7 +117,7 @@
       x.fillStyle = rg; x.beginPath(); x.arc(60, cy, 26, 0, Math.PI * 2); x.fill();
     });
     x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(512, 0); x.lineTo(0, 170); x.fill(); // reflexo
-    return tex(c);
+    return detalhe(tex(c));
   }
   function round(x, l, t, w, h, r){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
 
@@ -194,7 +194,7 @@
     x.fillText('INOVALE', 120, 120);
     x.fillStyle = '#f26a21'; x.beginPath(); x.moveTo(108, 40); x.lineTo(160, 58); x.lineTo(108, 76); x.closePath(); x.fill();
     if (o.sub) { x.fillStyle = '#f26a21'; x.font = '700 40px Figtree, Arial, sans-serif'; x.fillText(o.sub, 124, 240); }
-    return tex(c);
+    return detalhe(tex(c));
   }
   /* topo da recepção visto do mezanino: faixa "INSPIRE, CONECTE, INOVE." (as fotos de pessoas viram silhuetas genéricas) */
   function inspire(){
@@ -209,7 +209,7 @@
     x.fillStyle = '#ffffff'; x.font = '800 70px Nunito, Figtree, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('INOVALE', 60, 330);
     x.fillStyle = '#f26a21'; x.beginPath(); x.moveTo(50, 292); x.lineTo(80, 302); x.lineTo(50, 312); x.closePath(); x.fill();
     x.fillStyle = '#ffffff'; x.font = '700 46px Figtree, Arial, sans-serif'; x.fillText('INSPIRE, CONECTE, INOVE.', 420, 332);
-    return tex(c);
+    return detalhe(tex(c));
   }
   /* painel do arco A: só a marca INOVALE; o resto são placas genéricas (os parceiros oficiais estão na parede da laje) */
   function patrocinadores(){
@@ -218,7 +218,7 @@
     x.fillStyle = '#4b4f55'; x.font = '800 84px Nunito, Figtree, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('INOVALE', 70, 92);
     x.fillStyle = '#f26a21'; x.beginPath(); x.moveTo(60, 50); x.lineTo(90, 60); x.lineTo(60, 70); x.closePath(); x.fill();
     for (var r = 0; r < 6; r++) for (var k = 0; k < 3; k++) { x.fillStyle = r % 2 ? '#d7dbe0' : '#c8cdd3'; round(x, 50 + k * 140, 180 + r * 70, 118, 46, 10); x.fill(); }
-    return tex(c);
+    return detalhe(tex(c));
   }
   /* telão de LED (desligado, azul-escuro Aero com uma vinheta suave) */
   function telaLed(){
@@ -227,7 +227,7 @@
     x.fillStyle = g; x.fillRect(0, 0, 512, 280);
     x.fillStyle = 'rgba(120,210,255,.25)'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc(40 + i * 33, 220 - (i % 4) * 30, 6 + (i % 3) * 4, 0, Math.PI * 2); x.fill(); }
     x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '800 34px Nunito, Figtree, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Polo Inovale · eventos', 256, 130);
-    return tex(c);
+    return detalhe(tex(c));
   }
   /* painel azul INOVALE dos balcões de "Acesso às salas" */
   function painelAzul(){
@@ -236,7 +236,7 @@
     x.fillStyle = g; x.fillRect(0, 0, 512, 256);
     x.fillStyle = '#ffffff'; x.font = '800 92px Nunito, Figtree, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('INOVALE', 70, 128);
     x.fillStyle = '#f26a21'; x.beginPath(); x.moveTo(60, 70); x.lineTo(92, 82); x.lineTo(60, 94); x.closePath(); x.fill();
-    return tex(c);
+    return detalhe(tex(c));
   }
 
 
@@ -578,7 +578,8 @@
     /* quadro de vidro na parede (C06): leve reflexo */
     vidroQuadro: function(){ var c = canvas(64, 64), x = c.getContext('2d'); var g = x.createLinearGradient(0, 0, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.5, 'rgba(220,240,240,.12)'); g.addColorStop(1, 'rgba(255,255,255,.3)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return tex(c); }
   };
-  function arte(nome){ return ARTES[nome](); }
+  function detalhe(t){ t.userData.nitidez = t.anisotropy; return t; }
+  function arte(nome){ return detalhe(ARTES[nome]()); }
 
   O.formas = { arte: arte, ARTES: ARTES, caixa: caixa, cilindro: cilindro, tubo: tubo, sombra: sombra, bolha: bolha, mesclar: mesclar, madeira: madeira, faixaFosca: faixaFosca,
     logoInovale: logoInovale, inspire: inspire, patrocinadores: patrocinadores, telaLed: telaLed, painelAzul: painelAzul, piso: piso, forro: forro, pelicula: pelicula, tela: tela, ceu: ceu };

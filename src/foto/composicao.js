@@ -81,8 +81,8 @@
   }
 
   /* imagem final: a cena (já 9:16) ocupando tudo e a moldura por cima */
-  function compor(cena, dados){
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
+  function compor(cena, dados, c){
+    if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; }
     var x = c.getContext('2d');
     x.fillStyle = '#7cc8f5'; x.fillRect(0, 0, W, H);
     if (cena) x.drawImage(cena, 0, 0, W, H);
@@ -90,10 +90,13 @@
     return c;
   }
   /* as fontes da página precisam estar carregadas antes de desenhar texto no canvas (sem rede, ficam as do sistema) */
+  var carregandoFontes = null;
   function fontes(){
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all(['900 64px Nunito', '600 32px Figtree', '700 26px Figtree'].map(function(f){ return document.fonts.load(f).catch(function(){}); }))
+    if (carregandoFontes) return carregandoFontes;
+    carregandoFontes = Promise.all(['900 64px Nunito', '600 32px Figtree', '700 26px Figtree'].map(function(f){ return document.fonts.load(f).catch(function(){}); }))
       .then(function(){}, function(){});
+    return carregandoFontes;
   }
   function slug(t){
     var s = String(t || 'visitante'); try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}

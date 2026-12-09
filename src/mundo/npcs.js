@@ -273,7 +273,7 @@
         for (var k = 0; k < 10; k++) { var a = k * PI / 5 - PI / 2, r = k % 2 ? 14 : 34; x.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } x.closePath(); x.fillStyle = tinta; x.fill();
         [0.4, 0.5].forEach(function(v){ var dx = px(uc - (lado > 0 ? 0.18 : -0.18)), dy = y(v); x.beginPath(); x.moveTo(dx, dy - 18); x.lineTo(dx + 12, dy); x.lineTo(dx, dy + 18); x.lineTo(dx - 12, dy); x.closePath(); x.lineWidth = 6; x.stroke(); });
       }
-      var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; return tx;
+      var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = tx.userData.nitidez = 4; return tx;
     }
     var out = [];
     [[b.armL, -1], [b.armR, 1]].forEach(function(par){
@@ -345,7 +345,7 @@
         base(x, U(fora), V(0.72), 1.0, ancora); base(x, U(fora - 0.02), V(0.42), 1.05, rosa); base(x, U(frente - 0.1), V(0.58), 0.9, anilha);
         base(x, U(fora - 0.17), V(0.6), 0.8, function(q){ estrela(q, AMAR); }); base(x, U(fora + 0.16), V(0.48), 0.6, function(q){ estrela(q, VERDE); });
       }
-      var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; return tx;
+      var tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = tx.userData.nitidez = 4; return tx;
     }
     var out = [];
     [[b.armL, -1], [b.armR, 1]].forEach(function(par){

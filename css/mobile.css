@@ -327,3 +327,227 @@ html.toque .foto-topo{padding-top:max(8px, env(safe-area-inset-top,0px))}
   html.toque .prov.pers .prov-bar .acts .btn span{font-size:.82rem}
   html.toque .foto-cenas{max-height:calc(100% - 16px); padding:10px}
 }
+
+/* Área útil dos painéis móveis. O canvas do jogo mantém a área de layout, mesmo com o teclado aberto. */
+html.movel{
+  --altura-ui:100vh;
+  --margem-topo:max(8px, env(safe-area-inset-top, 0px));
+  --margem-base:max(8px, env(safe-area-inset-bottom, 0px));
+  --margem-esq:max(12px, env(safe-area-inset-left, 0px));
+  --margem-dir:max(12px, env(safe-area-inset-right, 0px));
+}
+@supports (height:100dvh){html.movel{--altura-ui:100dvh}}
+html.movel body, html.movel .inicio{min-height:var(--altura-ui)}
+html.movel .inicio{padding:var(--margem-topo) var(--margem-dir) var(--margem-base) var(--margem-esq)}
+html.movel .home-txt{
+  min-width:0;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"icone kicker" "icone titulo" "lede lede" "acoes acoes"
+    "perfil perfil" "som som" "estado estado" "dicas dicas";
+}
+html.movel .home-perfil{grid-area:perfil; min-width:0}
+html.movel .home-perfil b{overflow-wrap:anywhere}
+html.movel .home-som{grid-area:som}
+html.movel .vr-msg{grid-area:estado}
+
+/* O diálogo do nome acompanha a parte da página visível acima do teclado. */
+html.movel body:has(.perfil-back:not([hidden])){overflow:hidden}
+html.movel .perfil-back{
+  inset:var(--perfil-y, 0px) auto auto var(--perfil-x, 0px);
+  width:var(--perfil-w, 100%); height:var(--perfil-h, var(--altura-ui));
+  padding:var(--margem-topo) var(--margem-dir) var(--margem-base) var(--margem-esq);
+  place-items:safe center; overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+  container-type:size;
+}
+html.movel .perfil-card{max-height:none; padding:clamp(14px,4vmin,24px); overflow:visible}
+html.movel .perfil-card h2{padding-right:36px}
+html.movel .perfil-card .x{width:42px; height:42px}
+html.movel .perfil-campo input{font-size:1rem}
+html.movel .perfil-acoes .btn{min-height:42px; white-space:nowrap}
+
+@container (max-height:245px){
+  html.movel .perfil-card{
+    width:min(620px,100%); display:grid; align-items:center; gap:6px 10px;
+    grid-template-columns:minmax(0,1fr) auto 42px;
+    grid-template-areas:"titulo titulo fechar" "campo acoes fechar" "conta conta conta" "erro erro erro";
+    padding:10px 12px;
+  }
+  html.movel .perfil-card .kicker, html.movel #perfil-txt{display:none}
+  html.movel .perfil-card h2{grid-area:titulo; margin:0; padding:0; font-size:1.1rem}
+  html.movel .perfil-card .x{grid-area:fechar; position:static; align-self:center}
+  html.movel .perfil-campo{grid-area:campo; min-width:0; padding-block:0}
+  html.movel .perfil-campo input{padding-block:8px}
+  html.movel .perfil-acoes{grid-area:acoes}
+  html.movel .perfil-acoes .btn{padding:8px 12px; font-size:.84rem}
+  html.movel .perfil-conta{grid-area:conta; margin:0; text-align:left}
+  html.movel .perfil-erro{grid-area:erro; margin:0}
+}
+@container (max-height:132px){
+  html.movel .perfil-card{grid-template-areas:"campo acoes fechar" "erro erro erro"}
+  html.movel .perfil-card h2, html.movel .perfil-conta{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+}
+@container (max-width:419px) and (min-height:246px) and (max-height:360px){
+  html.movel .perfil-card{padding:12px}
+  html.movel .perfil-card h2{font-size:1.15rem; margin-bottom:8px}
+  html.movel .perfil-card .kicker, html.movel #perfil-txt{display:none}
+  html.movel .perfil-conta{margin:4px 0 8px}
+}
+
+/* Sobreposições usam o espaço entre o HUD e a borda segura, com rolagem só quando o conteúdo pede. */
+html.movel .som-painel{
+  --topo-som:calc(var(--margem-topo) + 48px);
+  top:var(--topo-som); right:var(--margem-dir);
+  width:min(340px,calc(100% - var(--margem-esq) - var(--margem-dir) - 4px));
+  max-height:calc(var(--altura-ui) - var(--topo-som) - var(--margem-base) - 5px);
+  overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+}
+html.movel .som-creditos-back, html.movel .painel-back{
+  padding:var(--margem-topo) var(--margem-dir) var(--margem-base) var(--margem-esq);
+}
+html.movel .som-creditos, html.movel .painel-back:not(.conversa) .painel{
+  max-height:calc(var(--altura-ui) - var(--margem-topo) - var(--margem-base) - 5px);
+}
+html.movel .visita-card{touch-action:pan-y}
+
+@media (orientation:landscape) and (max-height:520px){
+  html.movel .home{
+    --lado-benben:clamp(108px,min(calc(var(--altura-ui) * .43),23vw),202px);
+    width:min(900px,100%);
+    grid-template-columns:var(--lado-benben) minmax(0,1fr);
+    gap:clamp(18px,3vw,34px); padding:clamp(10px,3dvh,20px) clamp(14px,3vw,30px);
+  }
+  html.movel .home-av, html.movel .home-av .avatar{width:var(--lado-benben); height:var(--lado-benben)}
+  html.movel .home-av{height:auto; margin-bottom:0}
+  html.movel .home-av-hint{
+    position:static; display:block; margin-top:12px; transform:none;
+    white-space:normal; line-height:1.2; font-size:.62rem; text-align:center;
+  }
+  html.movel .home-txt{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"icone kicker kicker" "icone titulo titulo" "lede lede lede" "acoes acoes acoes"
+      "perfil perfil som" "estado estado estado" "dicas dicas dicas";
+    column-gap:12px;
+  }
+  html.movel .home h1{font-size:clamp(1.85rem,9.5dvh,3rem)}
+  html.movel .home-icone{width:clamp(40px,13dvh,58px); height:auto; aspect-ratio:1}
+  html.movel .home .lede{max-width:none; margin:8px 0 10px; font-size:.875rem; line-height:1.35}
+  html.movel .home .actions{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  html.movel .home .actions:has(#btn-continuar[hidden]) #btn-visita{grid-column:1/-1}
+  html.movel .home .actions .btn,
+  html.movel .home .actions:has(#btn-continuar:not([hidden])) #btn-personalizar{
+    width:auto; height:auto; min-height:42px; padding:8px 9px; gap:7px;
+    font-size:clamp(.8rem,1.75vw,.97rem); white-space:normal; line-height:1.15; border-radius:999px;
+  }
+  html.movel .home .actions:has(#btn-continuar:not([hidden])) #btn-personalizar span{
+    position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal;
+  }
+  html.movel .home-perfil, html.movel .home-som{margin-top:8px; justify-content:flex-start; gap:2px 8px; text-align:left}
+  html.movel .home-perfil{font-size:.8rem}
+  html.movel .home-perfil.novo{padding:4px 8px}
+  html.movel .home-som{justify-content:flex-end; flex-wrap:nowrap}
+  html.movel .home-som .som-chave{padding:4px 9px 4px 6px; white-space:nowrap}
+  html.movel .home .som-link{min-height:34px}
+  html.movel .home .facts{margin-top:8px; gap:5px}
+  html.movel .home .facts li{font-size:.7rem; padding:3px 7px 3px 6px}
+
+  html.movel .som-painel{padding:8px 12px 10px}
+  html.movel .som-cab, html.movel .som-painel .som-chave{margin-bottom:4px}
+  html.movel .qualidade-grafica{margin-bottom:6px}
+  html.movel .som-painel .som-chave{padding-block:4px}
+  html.movel .som-faixa{padding:1px 0}
+  html.movel .som-agora{padding:5px 8px; margin:4px 0 6px}
+
+  html.movel .foto-palco{
+    --topo-foto:calc(var(--margem-topo) + 42px);
+    height:min(100%,var(--altura-ui)); padding:var(--topo-foto) var(--margem-dir) var(--margem-base) var(--margem-esq);
+    gap:clamp(8px,2vw,20px); touch-action:none;
+  }
+  html.movel .foto-topo{
+    z-index:2; padding:var(--margem-topo) var(--margem-dir) 0 var(--margem-esq);
+  }
+  html.movel .foto-palco > .foto-lado{flex-shrink:0}
+  html.movel .foto-palco > .foto-esq{padding:0; gap:4px}
+  html.movel .foto-esq .foto-op{min-height:42px; gap:6px; padding:4px 7px; border-radius:14px}
+  html.movel .foto-dir{gap:8px}
+  html.movel .foto-disparo{width:clamp(52px,17dvh,72px); height:auto; aspect-ratio:1}
+  html.movel .foto-zoom{width:44px; height:44px}
+
+  html.movel #pers{padding:var(--margem-topo) var(--margem-dir) var(--margem-base) var(--margem-esq)}
+  html.movel .prov.pers{height:calc(var(--altura-ui) - var(--margem-topo) - var(--margem-base) - 7px)}
+  html.movel .pers .prov-stage, html.movel .pers .prov-frame{--largura-palco:min(210px,27%)}
+  html.movel .pers .prov-stage{width:var(--largura-palco)}
+  html.movel .pers .prov-tab, html.movel .pers .prov-screen{left:calc(var(--largura-palco) - 22px)}
+  html.movel .pers .prov-pane{padding:8px 12px; scroll-padding:6px; touch-action:pan-y}
+  html.movel .pers .prov-pane p.sub{margin-bottom:5px; line-height:1.25}
+  html.movel .pers-grade{grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px 7px}
+  html.movel .pers-opt{padding:3px 3px 4px; gap:3px; line-height:1.15}
+  html.movel .pers-opt span{min-height:0}
+  html.movel .pers-opt .pers-mini, html.movel .pers-opt.nenhum::after{width:40px; height:40px}
+  html.movel .pers-opt.nenhum::after{top:3px}
+  html.movel .pers-cores{margin-top:6px}
+  html.movel .pers-cores h3{margin-block:0 4px}
+  html.movel .prov .pers-paleta{grid-template-columns:repeat(auto-fit,minmax(24px,32px))}
+  html.movel .pers .prov-bar .btn.sm{padding-inline:10px; white-space:normal; line-height:1.1}
+
+  html.movel .visita{left:var(--margem-esq); bottom:var(--margem-base)}
+  html.movel .visita-card{max-height:calc(var(--altura-ui) - var(--margem-topo) - var(--margem-base) - 52px)}
+  html.movel .visita-k{white-space:normal}
+}
+html.movel .modo-foto{touch-action:auto}
+html.movel .foto-palco{touch-action:none}
+html.movel .foto-previa{
+  padding:var(--margem-topo) var(--margem-dir) var(--margem-base) var(--margem-esq);
+  place-items:safe center; overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+}
+html.movel .foto-previa-card{padding:clamp(10px,3.5vmin,20px); gap:clamp(12px,2.5vw,24px); max-height:none}
+html.movel .foto-previa-card img{height:min(calc(var(--altura-ui) * .74),460px); max-width:100%; object-fit:contain}
+html.movel .modo-foto.retrato .foto-previa-card img{height:min(calc(var(--altura-ui) * .47),460px)}
+html.movel .foto-previa-txt{min-width:0}
+html.movel .foto-previa-acoes{gap:8px}
+html.movel .foto-previa-acoes .btn{min-height:42px; padding:7px 12px}
+
+@media (orientation:landscape) and (max-height:350px){
+  html.movel .foto-palco > .foto-esq{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:clamp(164px,33vw,250px)}
+  html.movel .foto-esq .foto-op{font-size:.75rem; gap:4px}
+  html.movel .foto-esq .foto-op svg.i{width:22px; height:22px; padding:4px}
+  html.movel .foto-esq .foto-op small{font-size:.68rem}
+  html.movel .foto-previa-card img{height:calc(var(--altura-ui) * .66)}
+}
+@media (orientation:landscape) and (max-width:730px) and (max-height:520px){
+  html.movel .home-txt{
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"icone kicker" "icone titulo" "lede lede" "acoes acoes"
+      "perfil perfil" "som som" "estado estado" "dicas dicas";
+  }
+  html.movel .home-som{justify-content:flex-start; flex-wrap:wrap; margin-top:5px}
+  html.movel .pers .prov-bar .spin span{display:none}
+}
+
+/* A regra de largura do provador também alcança celulares estreitos deitados. Neles o palco continua ao lado. */
+@media (orientation:landscape) and (max-width:760px) and (max-height:520px){
+  html.movel .pers .prov-stage{position:absolute; height:auto; margin:0}
+  html.movel .pers .prov-frame{position:absolute; margin:0; padding:0; display:block}
+  html.movel .pers .prov-tab{right:48px; justify-content:center}
+  html.movel .pers .prov-screen{position:absolute; height:auto}
+  html.movel .pers .prov-pane{max-height:none}
+  html.movel .pers .prov-bar{position:absolute; flex-wrap:nowrap}
+  html.movel .pers .spin{order:0; flex:1; min-width:62px}
+}
+
+@media (orientation:portrait) and (max-width:760px){
+  html.movel .home{
+    --lado-benben:clamp(126px,min(45vw,calc(var(--altura-ui) * .22)),176px);
+    padding:20px 16px 18px; gap:14px;
+  }
+  html.movel .home-av, html.movel .home-av .avatar{width:var(--lado-benben)}
+  html.movel .home-av{height:auto}
+  html.movel .home-av .avatar{height:var(--lado-benben)}
+  html.movel .home-av-hint{position:static; display:block; margin-top:12px; transform:none; white-space:normal; line-height:1.2}
+  html.movel .home-txt{grid-template-columns:auto minmax(0,1fr); justify-content:normal; column-gap:10px}
+  html.movel .home .lede{margin:10px 0 12px; font-size:.92rem}
+  html.movel .home .actions{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  html.movel .home .actions:has(#btn-continuar[hidden]) #btn-visita{grid-column:1/-1}
+  html.movel .home .actions .btn{min-height:44px; padding:8px 7px; gap:5px; font-size:.85rem; line-height:1.15}
+  html.movel .home .actions .btn svg.i{flex:none; width:17px; height:17px}
+  html.movel .home-perfil, html.movel .home-som, html.movel .home .facts{margin-top:10px}
+}
