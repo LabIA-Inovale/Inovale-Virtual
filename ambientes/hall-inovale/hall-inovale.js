@@ -350,7 +350,7 @@
       { a: [49.4, 0.12], b: [49.4, 5.0], y0: 0, y1: 3.1, tipo: 'parede', cor: '#efeeea', esp: 0.1 },
       /* Nexo no canto do palco: frente de vidro alinhada à parede interna, porta dupla na ponta oeste (C12: puxadores altos
          do lado de quem vem do hall), volume para dentro do prédio */
-      { a: [39.4, 14.94], b: [43.8, 14.94], y0: 0, y1: 3.15, modulo: 1.1, portas: [[0.25, 2.05, 2.15]], faixas: [{ y0: 0.98, y1: 1.18, arte: 'nexo' }, { y0: 1.25, y1: 1.6, arte: 'fosca' }] },
+      { a: [39.4, 14.94], b: [43.8, 14.94], y0: 0, y1: 3.15, modulo: 1.1, portas: [[0.25, 2.05, 2.15]], faixas: [{ y0: 0.98, y1: 1.18, arte: 'nexo', virar: true }, { y0: 1.25, y1: 1.6, arte: 'fosca' }] },
       { a: [39.4, 14.94], b: [39.4, 18.4], y0: 0, y1: 3.15, modulo: 1.15, faixas: [{ y0: 1.25, y1: 1.6, arte: 'fosca' }] },
       { a: [43.8, 14.94], b: [43.8, 18.4], y0: 0, y1: 3.15, modulo: 1.15, faixas: [{ y0: 1.25, y1: 1.6, arte: 'fosca' }] },
       { a: [39.4, 18.4], b: [43.8, 18.4], y0: 0, y1: 3.15, modulo: 1.1 }

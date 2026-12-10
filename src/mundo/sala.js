@@ -526,7 +526,9 @@
           var fw = r[1] - r[0]; if (fw < 0.05) return;
           var tx = fx.arte === 'fosca' ? guarda(F.faixaFosca(fw)) : artePor(fx.arte);
           var fp = new THREE.Mesh(guarda(new THREE.PlaneGeometry(fw, fx.y1 - fx.y0)), guarda(new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
-          fp.rotation.y = ang; fp.position.set(cx, fx.y0 + (fx.y1 - fx.y0) / 2, cz); fp.translateX((r[0] + r[1]) / 2 - Lp / 2); fp.translateZ(fx.lado === 'tras' ? -0.012 : 0.012); fp.renderOrder = 3; grupo.add(fp);
+          fp.rotation.y = ang; fp.position.set(cx, fx.y0 + (fx.y1 - fx.y0) / 2, cz); fp.translateX((r[0] + r[1]) / 2 - Lp / 2); fp.translateZ(fx.lado === 'tras' ? -0.012 : 0.012);
+          if (fx.virar) fp.rotateY(Math.PI); // "virar": a arte se lê do outro lado do vidro (ex.: o nome da Nexo, lido do hall)
+          fp.renderOrder = 3; grupo.add(fp);
         });
       });
       if (p.persianas) { // persianas de rolo atrás de um vidro (fachada da ala leste)
