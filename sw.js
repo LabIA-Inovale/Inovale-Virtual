@@ -67,7 +67,6 @@ var ARQUIVOS = [
   'logos/empresas/brde.webp',
   'logos/empresas/busqme.webp',
   'logos/empresas/diben.webp',
-  'logos/empresas/farenzena.webp',
   'logos/empresas/finsafe.webp',
   'logos/empresas/imovago.webp',
   'logos/empresas/mocaplus.webp',
