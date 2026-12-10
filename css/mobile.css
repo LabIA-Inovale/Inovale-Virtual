@@ -47,6 +47,33 @@ html.exige-instalacao #instalar[hidden]{display:grid !important}   /* aparece j�
 .inst-depois{display:flex; align-items:center; gap:8px; margin:0; color:var(--ink-soft); font-size:.88rem}
 .inst-depois svg.i{width:16px; height:16px; flex:none; color:var(--edge-leaf); fill:currentColor; stroke-width:1.5}
 .instalar.instalado-ok .inst-manual{display:none}
+/* guia do iPhone/iPad: cada passo mostra o botão do Safari como ele aparece na tela */
+.guia-ios .inst-manual ol{gap:11px}
+.ios-ilustra{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:7px 0 2px}
+.ios-entre{color:var(--ink-soft); font-weight:800}
+.ios-ui{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:34px; height:30px; padding:0 9px;
+  border-radius:10px; background:linear-gradient(180deg,#fdfdfe,#eef1f5); border:1px solid rgba(0,0,0,.12); box-shadow:0 1px 2px rgba(0,0,0,.12), inset 0 1px 0 #fff;
+  color:#0a7aff; font:600 .86rem/1 -apple-system,system-ui,sans-serif; white-space:nowrap}
+.inst-manual .ios-ui svg.i{width:18px; height:18px; color:#0a7aff; stroke-width:2.2; vertical-align:0}
+.ios-ui.ios-linha{display:flex; justify-content:space-between; flex:1 1 100%; max-width:290px; height:36px; padding:0 12px; color:#111; font-weight:500}
+.ios-ui.ios-linha svg.i{padding:2px; border:1.6px solid #111; border-radius:5px; width:19px; height:19px; color:#111; stroke-width:2.6}
+.ios-mais{gap:3px; border-radius:50%; width:32px; min-width:32px; padding:0}
+.ios-mais i{width:4.5px; height:4.5px; border-radius:50%; background:#111}
+.ios-azul{font-weight:700}
+.ios-chave{position:relative; flex:none; width:42px; height:25px; border-radius:999px; background:#34c759}
+.ios-chave::after{content:""; position:absolute; top:2px; right:2px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* seta para a barra do Safari (iPhone em pé): no pé da página, que fica logo acima da barra; a tela reserva o espaço */
+.instalar.com-seta{padding-bottom:calc(max(18px, env(safe-area-inset-bottom,0px)) + 64px)}
+.ios-seta{position:absolute; z-index:5; bottom:max(6px, env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:2px;
+  pointer-events:none; color:#fff; font:800 .8rem/1.1 var(--f-display); text-shadow:0 1px 3px rgba(6,40,90,.6); animation:iosSeta 1.3s ease-in-out infinite}
+.ios-seta span{padding:5px 11px; border-radius:999px; background:rgba(10,79,156,.82); box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.ios-seta svg.i{width:30px; height:30px; transform:rotate(90deg); stroke-width:3.2; filter:drop-shadow(0 1px 2px rgba(6,40,90,.6))}
+.ios-seta.ios-seta-canto{left:auto; right:max(8px, env(safe-area-inset-right,0px)); transform:none; justify-items:end}
+.ios-seta.ios-seta-canto svg.i{margin-right:12px}
+@keyframes iosSeta{50%{translate:0 7px}}
+@media (orientation:landscape){ .ios-seta{display:none} .instalar.com-seta{padding-bottom:max(12px, env(safe-area-inset-bottom,0px))} }
+@media (prefers-reduced-motion:reduce){ .ios-seta{animation:none} }
+.instalar.instalado-ok .ios-seta{display:none}
 /* celular deitado: duas colunas, tudo numa tela só (sem rolar) */
 @media (orientation:landscape) and (max-height:560px){
   .instalar{padding-top:max(12px, env(safe-area-inset-top,0px)); padding-bottom:max(12px, env(safe-area-inset-bottom,0px))}

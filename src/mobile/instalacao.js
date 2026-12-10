@@ -22,7 +22,12 @@
     function mostrarEstado(txt){ estado.textContent = txt; estado.hidden = !txt; }
 
     var url = location.href.split('#')[0].split('?')[0];
-    if (P.navegador === 'app') {
+    if (P.navegador === 'app' && P.so === 'ios') {
+      /* navegador embutido (Instagram, Facebook…) no iPhone: só o navegador de verdade adiciona à Tela de Início */
+      titulo.textContent = 'Abra no Safari para instalar';
+      lista(['Toque no menu ' + ico('i-menu3') + ' deste app e escolha <b>Abrir no navegador</b> (ou <b>Abrir no Safari</b>).',
+             'No Safari, siga o passo a passo que vai aparecer.']);
+    } else if (P.navegador === 'app') {
       /* navegador embutido (Instagram, Facebook…): não instala PWA */
       titulo.textContent = 'Abra no navegador para instalar';
       lista(['Toque no menu ' + ico('i-menu3') + ' deste app e escolha <b>Abrir no navegador</b> (ou <b>Abrir no Chrome</b>).',
@@ -32,9 +37,7 @@
         extra.hidden = false;
       }
     } else if (P.so === 'ios') {
-      titulo.textContent = 'Instalar no iPhone ou iPad';
-      lista(P.navegador === 'safari' ? ['Toque em <b>Compartilhar</b> ' + ico('i-compartilhar') + ' na barra do Safari.', 'Escolha <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.']
-        : ['Abra este endereço no <b>Safari</b> (no iPhone, só ele adiciona apps à tela de início).', 'No Safari, toque em <b>Compartilhar</b> ' + ico('i-compartilhar') + ' e escolha <b>Adicionar à Tela de Início</b>.']);
+      guiaIos();
     } else if (P.navegador === 'samsung') {
       lista(['Toque no menu <b>≡</b> do Samsung Internet.', 'Escolha <b>Adicionar página a</b> → <b>Tela inicial</b> (ou <b>Instalar</b>, se aparecer na barra de endereço).']);
     } else if (P.navegador === 'firefox') {
@@ -45,6 +48,45 @@
       titulo.textContent = 'Instale pelo Chrome';
       lista(['Abra este endereço no <b>Chrome</b>.', 'Toque no menu ' + ico('i-menu3') + ' e escolha <b>Instalar app</b>.']);
     }
+    /* ---------- guia do iPhone e do iPad: o Safari não tem botão de instalar, só "Adicionar à Tela de Início".
+       Cada passo mostra o botão como ele aparece no Safari. No Safari 26 o Compartilhar fica dentro do menu ⋯ (em
+       alguns layouts ele também aparece na barra) e a folha de adicionar traz a chave "Abrir como App Web", que deve
+       ficar ligada. O Chrome, o Edge e o Firefox do iOS também adicionam à Tela de Início pelo Compartilhar deles. */
+    function guiaIos(){
+      var aparelho = P.tipo === 'tablet' ? 'iPad' : 'iPhone', safari = P.navegador === 'safari';
+      var vs = /Version\/(\d+)/.exec(navigator.userAgent || ''), novo = safari && vs && +vs[1] >= 26;
+      var ui = function(conteudo, cls){ return '<span class="ios-ui' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + conteudo + '</span>'; };
+      var bCompart = ui(ico('i-compartilhar')), bMais = ui('<i></i><i></i><i></i>', 'ios-mais');
+      var bAdicionarTela = ui('<span>Adicionar à Tela de Início</span>' + ico('i-plus'), 'ios-linha');
+      var bChave = ui('<span>Abrir como App Web</span><span class="ios-chave"></span>', 'ios-linha');
+      var bAdicionar = ui('Adicionar', 'ios-azul');
+      titulo.textContent = 'Instalar no ' + aparelho;
+      telaInst.classList.add('guia-ios');
+      /* passo = texto + a linha de botões (ligados por uma seta quando são toques em sequência) */
+      var passo = function(txt, botoes, seq){ return txt + '<span class="ios-ilustra' + (seq ? ' ios-seq' : '') + '">' + botoes.join(seq ? '<span class="ios-entre" aria-hidden="true">→</span>' : '') + '</span>'; };
+      var itens;
+      if (safari) itens = [
+        novo ? passo('Toque em <b>⋯</b> na barra do Safari e depois em <b>Compartilhar</b>.', [bMais, bCompart], true)
+             : passo('Toque em <b>Compartilhar</b> na barra do Safari' + (aparelho === 'iPad' ? ', no alto da tela.' : ' (ou em <b>⋯</b>, se ele não estiver na barra).'), [bCompart]),
+        passo('Role a lista e toque em <b>Adicionar à Tela de Início</b>.', [bAdicionarTela]),
+        novo ? passo('Deixe <b>Abrir como App Web</b> ligado e toque em <b>Adicionar</b>.', [bChave, bAdicionar])
+             : passo('Confira o nome <b>Inovale Virtual</b> e toque em <b>Adicionar</b>, no canto de cima.', [bAdicionar])
+      ];
+      else itens = [
+        passo('Toque em <b>Compartilhar</b> ' + (P.navegador === 'chrome' ? 'na barra de endereço do Chrome' : 'no menu do navegador') + '.', [bCompart]),
+        passo('Toque em <b>Adicionar à Tela de Início</b> (se não aparecer, toque em <b>Mais</b> no fim da lista).', [bAdicionarTela]),
+        passo('Toque em <b>Adicionar</b>. Se a opção não existir neste navegador, abra o endereço no <b>Safari</b>.', [bAdicionar])
+      ];
+      lista(itens);
+      /* seta para a barra do Safari no iPhone em pé (no iPad e deitado, a barra fica em cima) */
+      if (safari && aparelho === 'iPhone') {
+        telaInst.classList.add('com-seta');
+        var seta = document.createElement('div'); seta.className = 'ios-seta' + (novo ? ' ios-seta-canto' : ''); seta.setAttribute('aria-hidden', 'true');
+        seta.innerHTML = '<span>' + (novo ? 'Toque em ⋯ aqui embaixo' : 'Compartilhar fica aqui embaixo') + '</span>' + ico('i-chev');
+        telaInst.appendChild(seta);
+      }
+    }
+
     /* em navegadores que não sejam o app embutido, oferece copiar o endereço (para colar no Chrome/Safari) */
     if (P.navegador === 'app' || P.navegador === 'outro' || (P.so === 'ios' && P.navegador !== 'safari')) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
