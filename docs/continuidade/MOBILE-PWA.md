@@ -60,7 +60,12 @@ Classes no `<html>`: `plataforma-*`, `movel`, `hibrido`, `instalado`, `exige-ins
   - Chrome, Edge ou Opera: menu ⋮ → **Instalar app**;
   - Samsung Internet: menu ≡;
   - Firefox: menu ⋮ → **Instalar**;
-  - iPhone/iPad: Safari → **Compartilhar** → **Adicionar à Tela de Início**;
+  - iPhone/iPad: guia próprio (`guiaIos` em `src/mobile/instalacao.js`, estilos `.ios-*` em `css/mobile.css`, desde 10/12/2026). Cada passo mostra o botão como ele aparece no Safari:
+    - Safari 26 ou mais novo (detectado por `Version/26`; o iOS 26 congela a versão do sistema no User-Agent): **⋯** → **Compartilhar** → **Adicionar à Tela de Início** → chave **Abrir como App Web** ligada → **Adicionar**;
+    - Safari mais antigo: **Compartilhar** → **Adicionar à Tela de Início** → **Adicionar**;
+    - no iPhone em pé, uma seta no pé da página aponta para a barra do Safari (canto direito no Safari 26, centro antes dele);
+    - Chrome, Edge e Firefox do iOS: o mesmo caminho pelo Compartilhar do navegador, com o Safari como alternativa e **Copiar endereço**;
+    - navegador de outro app no iPhone: manda abrir no Safari;
   - navegador de outro app (Instagram, Facebook): "abrir no navegador", com o link **Abrir no Chrome** (intent do Android) e **Copiar endereço**.
 - **App já instalado:** depois do `appinstalled`, ou se o `getInstalledRelatedApps` indicar que o app já está no aparelho, a tela orienta abrir pelo ícone.
 - **O que libera o jogo:** só o modo real de execução (`display-mode`). Um registro no `localStorage` não basta, e o teste confirma isso. Se o navegador passar a página para a janela do app, ela recarrega no modo certo.
@@ -188,6 +193,6 @@ As capturas vão para `testes/mobile/`, fora do Git.
   - a janela standalone verdadeira;
   - o comportamento térmico;
   - a GPU de um celular. Os quadros/s medidos usam a GPU do computador; as chamadas de desenho e os triângulos não dependem do aparelho.
-- **iPhone/iPad:** a instalação depende do Safari, que não tem `beforeinstallprompt`; o foco desta etapa é Android. O iOS também não respeita `orientation` do manifest, então vale o aviso "Gire o aparelho".
+- **iPhone/iPad:** não há `beforeinstallprompt`; a instalação é pelo Compartilhar, com o guia ilustrado acima. Não foi testado num aparelho real, só na emulação do Chromium com o User-Agent do Safari. O iOS também não respeita `orientation` do manifest, então vale o aviso "Gire o aparelho".
 - **Manifest sem `screenshots`:** o Chrome do Android mostra o diálogo de instalação simples, não o enriquecido.
 - **Lista do cache:** um arquivo novo no `index.html` precisa entrar também em `ARQUIVOS` (o teste avisa).
