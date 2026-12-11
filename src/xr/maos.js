@@ -26,7 +26,9 @@
       var grupo = new THREE.Group(); grupo.name = 'xr-mao-' + lado; grupo.matrixAutoUpdate = false; grupo.visible = false;
       var braco = fonte[lado].clone(true);   // clone raso: geometrias e materiais compartilhados com o Benben
       braco.name = 'xr-braco';
-      braco.traverse(function(o){ o.frustumCulled = false; });
+      /* no jogo, o corpo do Benben é desenhado por uma malha com ossos (src/mundo/lotes.js) e as peças originais ficam fora do
+         desenho (layers vazias); a cópia da mão volta a ser desenhada por conta própria */
+      braco.traverse(function(o){ o.frustumCulled = false; if (o.userData.assadoEm) { o.layers.enableAll(); delete o.userData.assadoEm; } });
       var s = TAMANHO / PONTA;
       braco.scale.set(s * FINO, s, s * FINO);
       /* o +y do modelo (da ponta para o ombro) vira ANTEBRACO: rotação em torno de x; a ponta (y = −PONTA) cai na origem */

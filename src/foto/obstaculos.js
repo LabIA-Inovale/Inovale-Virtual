@@ -186,7 +186,8 @@
       var longe = raios.far, d = Infinity;
       for (var i = 0; i < perto.length; i++) {
         var r = perto[i], o = r.objeto;
-        if (!o.layers.test(raios.layers) || (!o.isSkinnedMesh && !cruza(raios.ray, r.caixa, raios.far))) continue;
+        /* peças de bonecos "assados" (src/mundo/lotes.js) saem do desenho pelas layers, mas continuam obstáculos */
+        if (!(o.layers.test(raios.layers) || o.userData.assadoEm) || (!o.isSkinnedMesh && !cruza(raios.ray, r.caixa, raios.far))) continue;
         if (!r.instancias) {
           if (r.geometria !== o.geometry && !r.indice) {
             proxy.geometry = r.geometria; proxy.material = o.material; proxy.matrixWorld.copy(r.mundo);

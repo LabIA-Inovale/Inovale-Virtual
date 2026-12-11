@@ -301,8 +301,10 @@
       });
       outlines.forEach(function(om){ om.color.copy(pal(om.userData.acc).line); });
     }
-    var tNow = 0;
+    var tNow = 0, coresParadas = false, CHAVES = ['base', 'rim', 'glow', 'eye', 'line'];
+    function difCor(a, b){ return Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)); }
     function set(c, instant){
+      coresParadas = false;
       var bodyChanged = cfg && c.body !== cfg.body, eyesChanged = cfg && c.eyes !== cfg.eyes;
       cfg = O.avatar.copy(c); tgt = preset(c.color);
       if (!cur || instant) cur = preset(c.color);
@@ -397,7 +399,16 @@
       sit += (sitT - sit) * k60(0.12, dt);
       if (!still) ph += speed * dt / STRIDE * Math.PI;
       if (wT < 0.02 && w < 0.05) ph = 0;
-      if (cur) { ['base', 'rim', 'glow', 'eye', 'line'].forEach(function(k){ cur[k].lerp(tgt[k], k60(0.12, dt)); accCur[k].lerp(accTgt[k], k60(0.12, dt)); }); apply(); }
+      /* cores: aproximam do alvo e, quando chegam (diferença < 1/4096), param de ser recopiadas para os materiais a cada quadro */
+      if (cur && !coresParadas) {
+        var dif = 0;
+        for (var ci = 0; ci < CHAVES.length; ci++) {
+          var ck = CHAVES[ci]; cur[ck].lerp(tgt[ck], k60(0.12, dt)); accCur[ck].lerp(accTgt[ck], k60(0.12, dt));
+          dif = Math.max(dif, difCor(cur[ck], tgt[ck]), difCor(accCur[ck], accTgt[ck]));
+        }
+        if (dif < 1 / 4096) { CHAVES.forEach(function(k){ cur[k].copy(tgt[k]); accCur[k].copy(accTgt[k]); }); coresParadas = true; }
+        apply();
+      }
       pose(t);
     }
 

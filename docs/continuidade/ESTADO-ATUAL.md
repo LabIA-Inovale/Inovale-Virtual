@@ -2,6 +2,11 @@
 
 > **Domínio definitivo (09/12/2026):** jogo em <https://virtual.poloinovale.com.br/>, repositório `LabIA-Inovale/Inovale-Virtual` (antes `millerinds/Orvalho`). Os endereços antigos redirecionam e os dados locais vêm junto pela página `/Orvalho/` (ver `PUBLICACAO.md`).
 
+> **Desempenho (11/12/2026, branch `perf/ultimate-optimization`, aguardando validação no notebook Avell antes de publicar):**
+> - ~70% menos chamadas de desenho com a mesma imagem (lotes estáticos, gelatina assada, NPCs e Benben com ossos), menos CPU e lixo no laço, sem engasgo depois das trocas de ambiente;
+> - perfis Automática, Ultraleve, Desempenho, Equilibrada e Alta qualidade; a Automática começa em ~1,6 Mpx e só reduz quando o custo medido do jogo justifica (os 30 FPS viraram último recurso);
+> - painel `?debug=performance`; números, método e limites em `DESEMPENHO.md`.
+
 > **Estacionamento livre, logos limpas e Fundação CETEPI (09/12/2026, branch `feat/estacionamento-livre`):**
 > - **área externa navegável:** o Benben anda pela calçada da fachada (x −1,1 a 55,1), pelas vagas e pelo corredor do estacionamento (até z −17,7) e pelo acesso lateral. Anexos `aberto: true` (sem piso, forro nem paredes; teto alto) definem a área; gramados e rua ficam fora. Colidem carros, canteiros das árvores, pilares da fachada, postes e a placa "Inovale"; os antigos limites da calçada coberta saíram;
 > - **logos da parede de parceiros:** os PNGs/WebPs tinham fundo branco preso nos miolos das letras e halo branco na borda. As ilhas brancas fechadas viraram transparência e o halo foi desfeito (color-to-alpha só na borda). Os brancos da marca (letras da FIESC, placa da SINDIMEC, bandeiras) ficaram;

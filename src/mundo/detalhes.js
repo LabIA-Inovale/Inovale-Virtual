@@ -50,12 +50,21 @@
     return geo;
   }
 
+  /* versão reduzida de uma geometria paramétrica (ou null se não houver ganho), guardada na própria geometria */
+  O.simplificarGeo = function(g){
+    if (g.userData.lodReduzida !== undefined) return g.userData.lodReduzida;
+    var d = grade(g), r = null;
+    if (d && g.index && (d[0] + 1) * (d[1] + 1) * d[2] === g.attributes.position.count &&
+        !Object.keys(g.attributes).some(function(k){ return !g.attributes[k].array || g.attributes[k].isInterleavedBufferAttribute; })) r = simplificar(g, d);
+    return (g.userData.lodReduzida = r);
+  };
+
   O.criarDetalhes = function(){
     var entradas = [], variantes = new Map(), cursor = 0, mudou = false;
     function adicionar(root, esfera, fonte, longe, perto){
       var malhas = [];
       root.traverse(function(o){
-        if (!o.isMesh || !o.geometry || !o.geometry.index || Array.isArray(o.material)) return;
+        if (!o.isMesh || !o.geometry || !o.geometry.index || Array.isArray(o.material) || o.userData.assadoEm) return;   // peça assada: o LOD é o do boneco (npcs.js)
         var g = fonte || o.geometry, d = grade(g);
         if (!d || (d[0] + 1) * (d[1] + 1) * d[2] !== g.attributes.position.count ||
             Object.keys(g.attributes).some(function(k){ return !g.attributes[k].array || g.attributes[k].isInterleavedBufferAttribute; })) return;
@@ -147,7 +156,7 @@
       ativos = true;
       itens.forEach(function(i){
         var ver = frustum.intersectsBox(i.caixa);
-        if (ver && nivel === 2) {
+        if (ver && nivel >= 1) {   // paredes: a partir do nível 1 (o teste só descarta o que fica inteiro atrás de parede sólida)
           for (var p = 0; p < paredes.length; p++) {
             if (encobre(paredes[p], cam, i.caixa)) { ver = false; break; }
           }

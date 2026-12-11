@@ -45,6 +45,8 @@ docs/terceiro-andar/*.png
 testes/*.png
 testes/mobile/
 testes/relatorio-*.json
+testes/benchmark-*.json
+testes/comparacao/
 
 # ---------- local ----------
 .env

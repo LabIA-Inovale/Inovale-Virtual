@@ -2,7 +2,7 @@
    amostra a amostra num AudioBuffer (síncrono, ~1–8 ms por som), uma vez por sessão, e reaproveitado.
    Paleta: cristal e água (Frutiger Aero). Notas da escala pentatônica de Mi maior (E, F#, G#, B, C#), a mesma tonalidade
    clara da trilha. Tudo curto, com ataque macio, sem estalos (envelopes com rampa de 2–5 ms) e com pico ≤ 0,5.
-   API: O.somSintese.gerar(ctx, nome) → AudioBuffer | null · O.somSintese.nomes() */
+   API: O.somSintese.gerar(ctx, nome) → AudioBuffer | null · O.somSintese.gerarAos(ctx, nome, fim) · O.somSintese.nomes() */
 (function(O){
   var TAU = Math.PI * 2;
   /* notas (Hz) */
@@ -181,62 +181,106 @@
 
     /* ---------- leitos em laço (estéreo descorrelacionado, sem emenda audível) ---------- */
     /* vento suave: ruído rosa filtrado com o corte respirando devagar (ciclos inteiros no laço) */
-    'vento': function(sr){
-      var L = 12, cr = 1.5, n = Math.floor(sr * (L + cr));
-      return [1, 2].map(function(s){
-        var x = ruido(n, rng(60 + s), 'rosa');
-        filtro(x, sr, 'lp', function(i){ var t = i / sr; return 420 + 260 * Math.sin(TAU * t / L + s) + 120 * Math.sin(TAU * 3 * t / L + 2 * s); }, 0.8);
-        filtro(x, sr, 'hp', 90, 0.7);
+    'vento': function*(sr){
+      var L = 12, cr = 1.5, n = Math.floor(sr * (L + cr)), canais = [];
+      for (var s = 1; s <= 2; s++) {
+        var x = ruido(n, rng(60 + s), 'rosa'); yield;
+        filtro(x, sr, 'lp', function(i){ var t = i / sr; return 420 + 260 * Math.sin(TAU * t / L + s) + 120 * Math.sin(TAU * 3 * t / L + 2 * s); }, 0.8); yield;
+        filtro(x, sr, 'hp', 90, 0.7); yield;
         for (var i = 0; i < n; i++) { var t = i / sr; x[i] *= 0.75 + 0.25 * Math.sin(TAU * 2 * t / L + s); }
-        return normalizar(emendar(x, sr, cr), 0.32);
-      });
+        yield;
+        canais.push(normalizar(emendar(x, sr, cr), 0.32)); yield;
+      }
+      return canais;
     },
     /* cidade distante: rumor grave e largo */
-    'cidade': function(sr){
-      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr));
-      return [1, 2].map(function(s){ var x = filtro(ruido(n, rng(70 + s), 'marrom'), sr, 'lp', 240, 0.6); filtro(x, sr, 'hp', 45, 0.7); return normalizar(emendar(x, sr, cr), 0.3); });
+    'cidade': function*(sr){
+      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr)), canais = [];
+      for (var s = 1; s <= 2; s++) {
+        var x = ruido(n, rng(70 + s), 'marrom'); yield;
+        filtro(x, sr, 'lp', 240, 0.6); yield;
+        filtro(x, sr, 'hp', 45, 0.7); yield;
+        canais.push(normalizar(emendar(x, sr, cr), 0.3)); yield;
+      }
+      return canais;
     },
     /* ambiente interno: ar-condicionado distante e a sala "respirando" */
-    'sala': function(sr){
-      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr));
-      return [1, 2].map(function(s){ var x = filtro(ruido(n, rng(80 + s), 'rosa'), sr, 'lp', 520, 0.6); filtro(x, sr, 'hp', 70, 0.7); return normalizar(emendar(x, sr, cr), 0.26); });
+    'sala': function*(sr){
+      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr)), canais = [];
+      for (var s = 1; s <= 2; s++) {
+        var x = ruido(n, rng(80 + s), 'rosa'); yield;
+        filtro(x, sr, 'lp', 520, 0.6); yield;
+        filtro(x, sr, 'hp', 70, 0.7); yield;
+        canais.push(normalizar(emendar(x, sr, cr), 0.26)); yield;
+      }
+      return canais;
     },
     /* murmúrio de cafeteria: ruído em faixas de voz modulado em sílabas aleatórias e bem filtrado: não forma palavras */
-    'cafe': function(sr){
-      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr));
-      return [1, 2].map(function(s){
+    'cafe': function*(sr){
+      var L = 10, cr = 1.5, n = Math.floor(sr * (L + cr)), canais = [];
+      for (var s = 1; s <= 2; s++) {
         var r = rng(90 + s), y = new Float32Array(n);
         for (var v = 0; v < 5; v++) {
-          var x = filtro(ruido(n, r, 'rosa'), sr, 'bp', 320 + v * 140 + r() * 80, 1.4), fm = 2.5 + r() * 2.5, ph = r() * TAU, fm2 = 0.3 + r() * 0.4;
-          for (var i = 0; i < n; i++) { var t = i / sr, a = Math.max(0, Math.sin(TAU * fm * t + ph + 1.7 * Math.sin(TAU * fm2 * t))); y[i] += x[i] * a * a; }
+          var x = ruido(n, r, 'rosa'); yield;
+          filtro(x, sr, 'bp', 320 + v * 140 + r() * 80, 1.4); yield;
+          var fm = 2.5 + r() * 2.5, ph = r() * TAU, fm2 = 0.3 + r() * 0.4;
+          for (var i = 0; i < n; i++) {
+            var t = i / sr, a = Math.max(0, Math.sin(TAU * fm * t + ph + 1.7 * Math.sin(TAU * fm2 * t))); y[i] += x[i] * a * a;
+            if ((i & 131071) === 131071) yield;
+          }
+          yield;
         }
-        filtro(y, sr, 'lp', 1200, 0.6);
-        return normalizar(emendar(y, sr, cr), 0.3);
-      });
+        filtro(y, sr, 'lp', 1200, 0.6); yield;
+        canais.push(normalizar(emendar(y, sr, cr), 0.3)); yield;
+      }
+      return canais;
     },
     /* Lab: zumbido tecnológico bem macio (acorde de Mi em senos com batimento lento; frequências com ciclos inteiros no laço) */
-    'lab': function(sr){
-      var L = 8, n = Math.floor(sr * L), parc = [[110, 0.5], [165, 0.32], [220.5, 0.22], [330, 0.08], [1650.5, 0.012], [3301, 0.006]];
-      return [0, 1].map(function(s){
-        var x = new Float32Array(n), r = rng(100 + s), z = filtro(ruido(n, r, 'rosa'), sr, 'bp', 2400, 0.5);
+    'lab': function*(sr){
+      var L = 8, n = Math.floor(sr * L), parc = [[110, 0.5], [165, 0.32], [220.5, 0.22], [330, 0.08], [1650.5, 0.012], [3301, 0.006]], canais = [];
+      for (var s = 0; s <= 1; s++) {
+        var x = new Float32Array(n), r = rng(100 + s), z = ruido(n, r, 'rosa'); yield;
+        filtro(z, sr, 'bp', 2400, 0.5); yield;
         for (var i = 0; i < n; i++) {
           var t = i / sr, v = 0;
           for (var k = 0; k < parc.length; k++) v += parc[k][1] * Math.sin(TAU * parc[k][0] * t + s * 0.9 * k) * (1 + 0.25 * Math.sin(TAU * (k + 1) * t / L));
           x[i] = v + z[i] * 0.03;
+          if ((i & 32767) === 32767) yield;
         }
-        return normalizar(x, 0.24);
-      });
+        canais.push(normalizar(x, 0.24)); yield;
+      }
+      return canais;
     }
   };
 
-  var cache = {};
+  /* Os leitos longos (vento, cidade, sala, cafe, lab) são geradores (function*): as mesmas contas, na mesma ordem, com pausas
+     (yield) entre as etapas. gerar() os roda de uma vez; gerarAos() os roda em fatias de ~6 ms, uma por tarefa, para não
+     travar o quadro (o murmúrio do café levava ~160 ms de uma vez num Apple M4, bem mais num notebook ou celular). O som
+     resultante é idêntico, amostra por amostra (11/12/2026). */
+  var cache = {}, FATIA = 6;
+  function guardar(ctx, nome, canais){ var b = buffer(ctx, canais); cache[nome] = { ctx: ctx, buf: b }; return b; }
+  function etapas(f, sr){ var g = f(sr); return g && typeof g.next === 'function' ? g : null; }
   O.somSintese = {
     gerar: function(ctx, nome){
       if (cache[nome] && cache[nome].ctx === ctx) return cache[nome].buf;
       var f = RECEITAS[nome]; if (!f) return null;
-      var b = buffer(ctx, f(ctx.sampleRate));
-      cache[nome] = { ctx: ctx, buf: b };
-      return b;
+      var g = etapas(f, ctx.sampleRate), canais;
+      if (g) { var e; do e = g.next(); while (!e.done); canais = e.value; } else canais = f(ctx.sampleRate);
+      return guardar(ctx, nome, canais);
+    },
+    /* o mesmo, em fatias: fim(AudioBuffer | null) é chamado ao terminar */
+    gerarAos: function(ctx, nome, fim){
+      if (cache[nome] && cache[nome].ctx === ctx) { fim(cache[nome].buf); return; }
+      var f = RECEITAS[nome]; if (!f) { fim(null); return; }
+      var g = etapas(f, ctx.sampleRate);
+      if (!g) { fim(guardar(ctx, nome, f(ctx.sampleRate))); return; }
+      (function fatia(){
+        var t0 = performance.now(), e;
+        try {
+          do e = g.next(); while (!e.done && performance.now() - t0 < FATIA);
+        } catch (x) { console.warn("[Orvalho som] síntese", nome, x); fim(null); return; }
+        if (e.done) fim(guardar(ctx, nome, e.value)); else setTimeout(fatia, 0);
+      })();
     },
     nomes: function(){ return Object.keys(RECEITAS); }
   };

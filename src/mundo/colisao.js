@@ -21,10 +21,14 @@
       }
       var k = (r - d) / d; p.x += dx * k; p.z += dz * k; return true;
     }
+    /* ponto do segmento mais perto de (px, pz), escrito num objeto reaproveitado (sem alocar por segmento a cada consulta,
+       que é chamada várias vezes por quadro por pessoa); mesma conta de antes */
+    var _q = { x: 0, z: 0 };
     function pertoSeg(px, pz, s){
       var vx = s.bx - s.ax, vz = s.bz - s.az, L = vx * vx + vz * vz;
       var t = L ? Math.max(0, Math.min(1, ((px - s.ax) * vx + (pz - s.az) * vz) / L)) : 0;
-      return { x: s.ax + vx * t, z: s.az + vz * t };
+      _q.x = s.ax + vx * t; _q.z = s.az + vz * t;
+      return _q;
     }
 
     return {

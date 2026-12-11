@@ -1,5 +1,10 @@
 # Handoff para o Claude
 
+> **Atualização de 11/12/2026 (Claude), desempenho (branch `perf/ultimate-optimization`, ainda não publicada):**
+> - cenário em lotes estáticos por célula (`src/mundo/lotes.js`), gelatina "assada" (`gelatina.js`), NPCs e Benben com ossos, perfis de qualidade e ajuste pelo custo medido (`src/mobile/desempenho.js`), painel `?debug=performance`;
+> - leia `DESEMPENHO.md` antes de mexer na montagem da cena, nos NPCs, no Benben do jogo ou na qualidade gráfica;
+> - depois de mexer na cena: `node testes/comparar-imagem.js --a=<cópia da main> --b=.` e `node testes/benchmark.js`.
+
 > **Atualização de 09/12/2026 (Claude), identidade sonora:**
 > - áudio em `src/audio/` com efeitos visuais em `src/mundo/feedback.js` (ver `IDENTIDADE-SONORA.md`); licenças em `docs/audio/LICENCAS-AUDIO.md`, só CC0;
 > - a trilha (8 faixas, ~21 min) e os efeitos ficam em `assets/audio/` e são publicados pelo Pages, mas ficam fora do cache de instalação do PWA;

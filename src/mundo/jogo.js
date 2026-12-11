@@ -39,12 +39,14 @@
   var salvoEm = 0, mexeu = false, dicaTimer = 0;
 
   function init(){
-    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); }
+    /* antisserrilhado conforme o perfil (Ultraleve: sem; Automática: o que a medição da visita anterior mostrou) */
+    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: O.desempenho.antialias(), powerPreference: 'high-performance' }); }
     catch (e) { console.error('[Orvalho] WebGL indisponível', e); return false; }
     var gl = renderer.getContext(), lados = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
     limiteBuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE), lados[0], lados[1]);
     maxAnisotropia = renderer.capabilities.getMaxAnisotropy() || 1;
     O.desempenho.limiteAnisotropia(maxAnisotropia);
+    O.desempenho.instalarGPU(renderer);
     renderer.outputEncoding = THREE.sRGBEncoding; // sem tone mapping, como o kit (com ACES as cores lavavam)
     renderer.xr.enabled = true;                   // só age com uma sessão WebXR ativa (src/xr/sessao.js); fora dela nada muda
     scene = new THREE.Scene();
@@ -57,6 +59,16 @@
     clock = new THREE.Clock();
     cam3 = O.criarCameraTerceira(camera, { altura: 1.30 * ALTURA / 1.70 + 0.05, dist: 2.9, distMin: 1.6, distMax: 4.4 });
     player = O.criarBenBen({ sombra: true, passo: 0.62 });   // passinhos curtos de robô
+    /* Desempenho (11/12/2026): o corpo do Benben (tronco, braços, mãos, chapéu e óculos) vira poucas malhas com ossos
+       (src/mundo/lotes.js, assarBoneco; benben.js não muda): ~50 → ~10 chamadas de desenho por quadro, mesma imagem.
+       A cúpula (arco de brilho), o rosto, a logo e os LEDs continuam como são. Refeito quando os acessórios mudam. */
+    var corpoAssado = null;
+    function assarJogador(){
+      if (corpoAssado) { corpoAssado.desfazer(); corpoAssado = null; }
+      if (O.lotes && O.lotes.assarBoneco) corpoAssado = O.lotes.assarBoneco(player.root, { folga: 0.8 });
+    }
+    assarJogador();
+    if (O.acessorios) O.acessorios.aoMudar(function(){ assarJogador(); });
     texturasBenben = texturasDeDetalhe(player.root);
     ESCALA = ALTURA / player.alturaTotal();
     BRACO = (player.larguraBracos() - player.raioTronco()) * ESCALA;
@@ -84,6 +96,7 @@
   function restaurarContexto(){
     try {
       prepararReflexos();
+      O.desempenho.instalarGPU(renderer);   // as consultas de tempo do contexto perdido não valem mais
       contextoPerdido = false; size();
       document.getElementById('jogo-contexto-perdido').hidden = true;
       if (ativo && retomarContexto && !document.hidden) iniciar();
@@ -109,6 +122,24 @@
     hudSala.textContent = def.nome.replace('Laboratório', 'Lab');
     if (!player.root.parent) scene.add(player.root);
   }
+  /* Desempenho (11/12/2026): atrás do véu, além de compilar os shaders, desenha a cena inteira uma vez (sem recorte pela
+     câmera, num recorte de tela de 1 pixel) para que geometrias e texturas subam para a GPU agora, e não no primeiro
+     quadro em que cada parte do prédio aparece (eram os soluços ao virar a câmera ou chegar a outra área).
+     Em VR só compila: quem cuida da tela é a sessão. */
+  var _recorte = new THREE.Vector4();
+  function aquecer(){
+    renderer.compile(scene, camera);
+    if (vr || renderer.xr.isPresenting) return;
+    var soltos = [];
+    scene.traverse(function(o){ if ((o.isMesh || o.isSprite || o.isLine || o.isPoints) && o.frustumCulled) { o.frustumCulled = false; soltos.push(o); } });
+    var tinha = renderer.getScissorTest(); renderer.getScissor(_recorte);
+    renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+    try { renderer.render(scene, camera); }
+    finally {
+      renderer.setScissor(_recorte); renderer.setScissorTest(tinha);
+      soltos.forEach(function(o){ o.frustumCulled = true; });
+    }
+  }
   function texturasDeDetalhe(grupo){
     var texturas = new Set();
     grupo.traverse(function(obj){
@@ -121,9 +152,21 @@
   function filtrarDetalhes(captura){
     var imersivo = vr || renderer.xr.isPresenting;
     var grau = imersivo ? 0 : captura ? maxAnisotropia : O.desempenho.anisotropia();
+    /* troca só o parâmetro de filtro da textura já enviada (antes: needsUpdate, que reenviava a imagem inteira e travava
+       um quadro a cada ajuste automático); a que ainda não subiu leva o valor novo quando subir */
+    var gl = renderer.getContext(), ext = renderer.extensions.get('EXT_texture_filter_anisotropic');
     function aplicar(tx){
       var valor = Math.min(maxAnisotropia, Math.max(tx.userData.nitidez, grau));
-      if (tx.anisotropy !== valor) { tx.anisotropy = valor; tx.needsUpdate = true; }
+      if (tx.anisotropy === valor) return;
+      tx.anisotropy = valor;
+      var p = renderer.properties.get(tx);
+      if (!p.__webglTexture) return;
+      if (ext && !tx.isCubeTexture && tx.magFilter !== THREE.NearestFilter &&
+          (tx.minFilter === THREE.LinearMipmapLinearFilter || tx.minFilter === THREE.NearestMipmapLinearFilter)) {
+        renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture);
+        gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(valor, maxAnisotropia));
+        p.__currentAnisotropy = valor;
+      } else tx.needsUpdate = true;
     }
     texturasCenario.forEach(aplicar); texturasBenben.forEach(aplicar);
   }
@@ -277,7 +320,10 @@
       amb.atualizar(t, camera.position, st, posicionarCamera, dt);
       amb.detalhes(camera, O.desempenho.nivel());
     }
+    var medirGPU = inicioCPU && !vr && !renderer.xr.isPresenting;   // tempo de GPU: só fora do VR, quando o ajuste ou o painel medem
+    if (medirGPU) O.desempenho.antesDoDesenho();
     renderer.render(scene, camera); fotoPrecisaDesenhar = false;
+    if (medirGPU) O.desempenho.depoisDoDesenho();
     if (vr && vr.depoisDeDesenhar) vr.depoisDeDesenhar(dt);
     somQuadro(dt);
     if (mexeu && t - salvoEm > 1.5) salvar();
@@ -404,7 +450,7 @@
       var def = amb.def, chegada = ponto || (def.chegadas && def.chegadas[de]) || def.entrada;
       posicionar(chegada, orbita);
       player.update(t, 0); cam3.atualizar(st, 0, amb.colisaoCamera);
-      renderer.compile(scene, camera); renderer.render(scene, camera);
+      aquecer(); renderer.render(scene, camera);
       salvar(); iniciar(); canvas.focus();
       if (aoChegar) aoChegar();
       veu.classList.add('some'); setTimeout(function(){ veu.hidden = true; txt.textContent = 'Entrando no Inovale Virtual…'; }, 520);
@@ -552,7 +598,7 @@
       size();
       player.update(t, 0);
       if (visita) posicionarCamera(0); else cam3.atualizar(st, 0, amb.colisaoCamera);
-      renderer.compile(scene, camera);   // compila os shaders atrás do véu
+      aquecer();   // compila os shaders e sobe geometrias e texturas atrás do véu
       renderer.render(scene, camera);
       iniciar();
       canvas.focus();
@@ -692,7 +738,7 @@
         posicionar(ponto, null);
         player.root.visible = false;
         player.update(t, 0);
-        renderer.compile(scene, camera);
+        aquecer();
         return true;
       },
       /* fim da visita → exploração livre: o ponto salvo (ou a entrada do prédio), com a câmera de antes */
@@ -703,7 +749,7 @@
         posicionar(s || amb.entrada, s);
         player.update(t, 0);
         if (vr) player.root.visible = false; else cam3.atualizar(st, 0, amb.colisaoCamera);
-        renderer.compile(scene, camera);
+        aquecer();
         return true;
       }
     },

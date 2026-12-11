@@ -31,6 +31,7 @@
            esquerda da arte e a folha em -x (fe), a direita — com isso a composição fecha na ordem original. */
         var fe = new THREE.Mesh(geoF, mats[1]), fd = new THREE.Mesh(geoF, mats[0]);
         fe.position.set(-w / 4, (hp - 0.012) / 2, 0.06); fd.position.set(w / 4, (hp - 0.012) / 2, 0.06); g.add(fe, fd);
+        fe.userData.movel = fd.userData.movel = true; g.userData.fundirFilhos = true;   // o resto da parada é fixo: sala.js junta por material
         /* cabine: inox escovado, piso escuro, luz no teto, corrimão e painel de botões */
         function volume(bw, bh, bd, x, y, z){ return ctx.colCam.caixa(cfg.x + x, pa.y + y, pa.z + z, bw, bh, bd); }
         var volE = volume(w / 2 - 0.004, hp - 0.012, 0.03, fe.position.x, fe.position.y, fe.position.z);

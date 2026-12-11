@@ -448,6 +448,13 @@
         if (ajuste) { acc0.position.set(ajuste[0], ajuste[1], ajuste[2]); acc0.scale.setScalar(ajuste[3]); }
       }
       n.mira = !!(n.camera || d.pose === 'digitando' || d.pose === 'conversando-mesa' || d.cuida);
+      /* Desempenho (11/12/2026): o corpo vira poucas malhas com "ossos" (src/mundo/lotes.js, assarBoneco): antes, cada peça
+         e cada contorno eram uma chamada de desenho (~16 por pessoa); agora, cabeça + corpo + contorno (+ cabelo/duas faces).
+         A pose da montagem já leva o "robusto" (escala do tronco), para os ossos só girarem e se moverem em volta dela. */
+      b.pose();   // a pose do set() (sem avançar estado nenhum: a animação começa igual)
+      if (d.robusto) aplicarRobusto(b, d.robusto === true ? 1 : d.robusto);
+      n.assado = O.lotes && O.lotes.assarBoneco ? O.lotes.assarBoneco(b.root) : null;
+      n.lod = null;
       grupo.add(b.root); lista.push(n);
     });
 
@@ -539,10 +546,46 @@
       }
     }
 
+    /* teclado: um toque quando cada mão desce na tecla (o mesmo ritmo de POSES.digitando); segue mesmo fora da vista */
+    function somTeclado(n, d, tt){
+      if (d.pose !== 'digitando' || !O.somMundo) return;
+      for (var ti = 0; ti < 2; ti++) { var sv = Math.sin(tt * 9 + (ti ? 2.1 : 0)); if (n.teclas[ti] > 0 && sv <= 0 && Math.random() < 0.85) O.somMundo.npc('tecla', { x: n.teclado.x, y: n.teclado.y, z: n.teclado.z }, n.piso, { id: d.nome }); n.teclas[ti] = sv; }
+    }
+    /* LOD do corpo assado: as mesmas distâncias do LOD da cabeça (sala.js → detalhes.adicionar: [9, 6,8] e, na volta, [7,5, 5,7]) */
+    var LOD_LONGE = [9, 6.8], LOD_PERTO = [7.5, 5.7];
+    /* a versão simplificada (3–15 ms por pessoa) é montada fora do quadro, uma pessoa por tarefa; até ficar pronta, a
+       pessoa continua com o corpo completo (nunca um quadro travado para trocar de LOD) */
+    var filaLOD = [], montandoLOD = 0, descartado = false;
+    function montarLOD(){
+      montandoLOD = 0;
+      var n = filaLOD.shift(); if (!n || descartado) return;
+      if (!n.lod) n.lod = n.assado.variante(function(o){ return O.simplificarGeo(o.geometry) || o.geometry; });
+      n.lodPedido = false;
+      if (filaLOD.length) montandoLOD = setTimeout(montarLOD, 16);
+    }
+    function lodCorpo(n, dist){
+      var A = n.assado; if (!A) return;
+      var reduz = nivelVisual ? dist >= (n.lodReduz ? LOD_PERTO : LOD_LONGE)[nivelVisual - 1] : false;
+      n.lodReduz = reduz;
+      if (reduz && !n.lod && !n.lodPedido) { n.lodPedido = true; filaLOD.push(n); if (!montandoLOD) montandoLOD = setTimeout(montarLOD, 16); }
+      A.usar(reduz && n.lod ? n.lod : A.base);
+    }
+    /* campo de visão da câmera do jogo no quadro anterior (sala.js, atualizarDetalhes); em VR e sem câmera, tudo conta como visto */
+    var vista = null, esfera = new THREE.Sphere();
+    function foraDaVista(b){
+      if (!vista) return false;
+      esfera.center.copy(b.root.position); esfera.center.y += 0.9 * b.root.scale.y; esfera.radius = 2.2 * b.root.scale.y;
+      return !vista.intersectsSphere(esfera);
+    }
+
     var tP = V3();
     return {
       grupo: grupo,
       detalhe: function(nivel){ nivelVisual = nivel; },
+      /* frustum da câmera (THREE.Frustum) ou null (VR, foto em outra câmera): quem está fora não refaz a pose */
+      vista: function(f){ vista = f; },
+      /* para o painel ?debug=performance */
+      estatisticas: function(){ var f = 0, l = 0; lista.forEach(function(n){ if (n.fora) f++; if (n.lodReduz) l++; }); return { total: lista.length, fora: f, lod: l }; },
       /* rótulos dos nomes: null = automático (perto da câmera); [] = nenhum; ['Karen', ...] = só esses */
       rotulos: function(f){ filtroRotulos = f == null ? null : f; },
       /* reação de uma pessoa (pelo nome do cadastro): 'interacao' (conversa, laser no VR) ou 'esbarrao' */
@@ -573,8 +616,12 @@
           /* A rota, reação e colisão continuam por quadro. Em pessoas distantes, escalona
              só pose, olhar, piscar e outros movimentos secundários. */
           var dist = cam ? cam.distanceTo(b.root.position) : 0;
+          lodCorpo(n, dist);
           var intervalo = nivelVisual && !n.reacao && dist > (nivelVisual === 2 ? 7 : 11) ? (nivelVisual === 2 ? 0.066 : 0.034) : 0;
           n.dtVisual = (n.dtVisual || 0) + dt;
+          /* fora do campo de visão (com folga): a pose espera; rota, colisão e reações seguem. O rótulo some junto. */
+          n.fora = foraDaVista(b) && !n.reacao;
+          if (n.fora) { n.etiqueta.sprite.visible = false; somTeclado(n, d, tt); return; }
           if (intervalo && n.dtVisual < intervalo && Math.floor((t + n.fase) / intervalo) === Math.floor((t - dt + n.fase) / intervalo)) return;
           var dtPose = Math.min(n.dtVisual, 0.09); n.dtVisual = 0;
           /* cuidar das plantas nas paradas: olha para a planta e mexe nas folhas */
@@ -604,9 +651,7 @@
           n.anims.forEach(function(f){ f(tt); });
           animarReacao(n, b, jog);
           /* teclado: um toque quando cada mão desce na tecla (o mesmo ritmo de POSES.digitando) */
-          if (d.pose === 'digitando' && O.somMundo) {
-            for (var ti = 0; ti < 2; ti++) { var sv = Math.sin(tt * 9 + (ti ? 2.1 : 0)); if (n.teclas[ti] > 0 && sv <= 0 && Math.random() < 0.85) O.somMundo.npc('tecla', { x: n.teclado.x, y: n.teclado.y, z: n.teclado.z }, n.piso, { id: d.nome }); n.teclas[ti] = sv; }
-          }
+          somTeclado(n, d, tt);
           if (cam) {
             var mostra = filtroRotulos == null ? dist < 10 : filtroRotulos.indexOf(d.nome) >= 0 && dist < 16;
             n.etiqueta.sprite.material.opacity = filtroRotulos == null ? Math.max(0, Math.min(1, (10 - dist) / 2)) : Math.max(0, Math.min(1, (16 - dist) / 2));
@@ -616,7 +661,11 @@
         });
       },
       dispose: function(){
-        lista.forEach(function(n){ n.etiqueta.textura.dispose(); n.etiqueta.material.dispose(); n.boneco.dispose(); });
+        descartado = true; clearTimeout(montandoLOD); filaLOD.length = 0;
+        lista.forEach(function(n){
+          n.etiqueta.textura.dispose(); n.etiqueta.material.dispose(); n.boneco.dispose();
+          if (n.assado) { n.assado.geometrias().forEach(function(g){ g.dispose(); }); n.assado.esqueleto.dispose(); }
+        });
         sombra.dispose(); cabecaGeo.dispose();
       }
     };
