@@ -35,7 +35,13 @@
   function proximoDaFila(){
     if (!fila.length) { gerando = false; return; }
     gerando = true;
-    setTimeout(function(){ var n = fila.shift(), c = S().contexto(); if (c) { try { pronto[n] = O.somSintese.gerar(c, n); } catch (e) { console.warn('[Orvalho som] leito', n, e); } } proximoDaFila(); }, 30);
+    /* em fatias de poucos ms (gerarAos): o murmúrio do café levava ~160 ms de uma vez e engasgava a chegada ao Hall */
+    setTimeout(function(){
+      var n = fila.shift(), c = S().contexto();
+      if (!c) { proximoDaFila(); return; }
+      try { O.somSintese.gerarAos(c, n, function(b){ if (b) pronto[n] = b; proximoDaFila(); }); }
+      catch (e) { console.warn('[Orvalho som] leito', n, e); proximoDaFila(); }
+    }, 30);
   }
 
   /* ---------- leito em laço: fonte → passa-baixa → ganho → [panner] → barramento ambiente ---------- */

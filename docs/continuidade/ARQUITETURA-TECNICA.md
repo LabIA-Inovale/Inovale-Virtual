@@ -114,7 +114,15 @@ O guarda-corpo visual é derivado das bordas do mezanino. A abertura da escada �
 
 ## Descarte e desempenho
 
-Geometrias, materiais e texturas criados por um ambiente são guardados e descartados na troca. Móveis repetidos usam `InstancedMesh`; peças compatíveis são mescladas. Não há sombras em tempo real nem pós-processamento.
+Geometrias, materiais e texturas criados por um ambiente são guardados e descartados na troca. Não há sombras em tempo real nem pós-processamento.
+
+Montagem para desenhar pouco (11/12/2026; detalhes, medições e regras em `DESEMPENHO.md`):
+
+- **Gelatina "assada"** (`src/boneco/gelatina.js`): o mesmo material da gelatina, com a paleta numa textura pequena e o degradê e o contorno por vértice. Peças de cores e tipos diferentes cabem numa malha só, com a mesma imagem.
+- **Lotes estáticos** (`src/mundo/lotes.js`, chamado por `sala.js`): móveis e peças de gelatina paradas viram uma malha por célula de 8 m e pavimento (mais o contorno), recortada pela câmera e ocultada atrás de paredes sólidas. Os opacos de `std()` se juntam pela assinatura do material.
+- **Bonecos com ossos** (`O.lotes.assarBoneco`): o corpo dos NPCs e do Benben vira poucas `SkinnedMesh` cujos ossos são as próprias peças; as peças continuam na cena (animação, obstáculos da selfie), só fora do desenho. Cabeça dos NPCs, cabelo, cúpula e rosto do Benben seguem como eram.
+- **Carregamento:** `jogo.js → aquecer()` compila e envia tudo para a GPU atrás do véu.
+- **Qualidade:** `src/mobile/desempenho.js` (perfis e ajuste pela medição) e `?debug=performance` (painel).
 
 ## Compatibilidade a preservar
 

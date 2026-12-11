@@ -37,7 +37,7 @@ function servidor(){
     const srv = http.createServer((req, rsp) => {
       let u = decodeURIComponent(req.url.split('?')[0]);
       if (!u.startsWith('/Inovale-Virtual/')) { respostas404.push(u); rsp.writeHead(404); return rsp.end(); }
-      u = u.slice('/Orvalho'.length); if (u === '/') u = '/index.html';
+      u = u.slice('/Inovale-Virtual'.length); if (u === '/') u = '/index.html';
       const f = path.join(SITE, u);
       if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { respostas404.push(req.url); rsp.writeHead(404); return rsp.end(); }
       rsp.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' });   // como o GitHub Pages
@@ -198,7 +198,9 @@ async function colocar(page, x, z, ax, az, y){
       const g = await p.evaluate(() => ({ camada: getComputedStyle(document.getElementById('toque')).display, dica: getComputedStyle(document.getElementById('hud-dica')).display, dicaToque: getComputedStyle(document.getElementById('hud-dica-toque')).display, dpr: Orvalho.jogo.resolucao(), aviso: getComputedStyle(document.querySelector('#aviso kbd')).display }));
       ok(g.camada === 'none' && g.dicaToque === 'none' && g.dica !== 'none' && g.aviso !== 'none', 'controles de toque ocultos; dicas de teclado (WASD, Shift, E…) e o E da bolha continuam');
       ok((await p.evaluate(() => window.__telaCheia.length)) === 0, 'computador não pede tela cheia (o navegador fica como estava)');
-      ok(g.dpr === 2, 'Automática inicia em 2 pixels por ponto neste viewport desktop: ' + g.dpr);
+      /* desde 11/12/2026 (DESEMPENHO.md) a Automática começa por um orçamento de ~1,6 Mpx, não pela densidade máxima:
+         1280 × 800 → √(1,6 M / 1,024 M) = 1,25 pixel por ponto; depois sobe ou desce pela medição */
+      ok(Math.abs(g.dpr - 1.25) < 0.01, 'Automática inicia com ~1,6 Mpx neste viewport desktop (1,25 pixel por ponto): ' + g.dpr);
       const a = await estado(p); await p.keyboard.down('KeyW'); await espera(900); const b = await estado(p); await p.keyboard.up('KeyW');
       ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.8 && Math.abs(Math.hypot(b.vx, b.vz) - 1.8) < 0.1, 'W anda a 1,8 m/s pelo mesmo caminho de sempre');
       await c.close();
@@ -255,7 +257,10 @@ async function colocar(page, x, z, ax, az, y){
       await p.waitForFunction(() => Orvalho.jogo.ativo()); await espera(1600);
       const tc = await p.evaluate(() => window.__telaCheia);
       ok(tc.length >= 1 && tc[0].navigationUI === 'hide', 'app instalado: o primeiro toque pede tela cheia sem a barra de status e a de navegação');
-      await p.evaluate(() => Orvalho.jogo.irPara('terceiro-andar')).catch(() => {}); await espera(300);
+      await p.evaluate(() => Orvalho.jogo.irPara('terceiro-andar')).catch(() => {});
+      /* espera o véu da troca sair (antes: 300 ms fixos, uma corrida com a montagem do andar) */
+      await p.waitForFunction(() => Orvalho.jogo.ambienteAtual() === 'terceiro-andar' && document.getElementById('veu').classList.contains('some'), null, { timeout: 15000 }).catch(() => {});
+      await espera(100);
       const g0 = await p.evaluate(() => ({ raio: Orvalho.jogo._debug().raio, corpo: localStorage.getItem('orvalho-avatar-corpo'), dpr: Orvalho.jogo.resolucao(), livre: !Orvalho.toque.estado().bloqueado }));
       ok(g0.corpo === corpo && g0.livre, `jogo aberto com o corpo ${corpo} (raio ${g0.raio}) e controles de toque ativos`);
       ok(g0.dpr > 0 && g0.dpr <= 2, 'Automática inicia com até 2 pixels por ponto neste viewport móvel: ' + g0.dpr);

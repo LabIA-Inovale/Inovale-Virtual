@@ -7,7 +7,7 @@ O som do Orvalho segue a estética Frutiger Aero: ambiente aquático, sintetizad
 | Arquivo | O que faz |
 |---|---|
 | `src/audio/dados.js` | Registro único: faixas, pacotes de efeitos, licenças, faixas recusadas. Créditos e documentação saem daqui. |
-| `src/audio/sintese.js` | Sons originais sintetizados (cristais, portas, elevador, obturador, pássaros e leitos ambientes em loop sem emenda). Cada buffer é gerado uma vez por contexto. |
+| `src/audio/sintese.js` | Sons originais sintetizados (cristais, portas, elevador, obturador, pássaros e leitos ambientes em loop sem emenda). Cada buffer é gerado uma vez por contexto. Os leitos longos (vento, cidade, sala, café, lab) são geradores (`function*`) e a fila de `mundo.js` os gera em fatias de ~6 ms (`gerarAos`): o murmúrio do café levava ~160 ms de uma vez e travava a chegada ao Hall (11/12/2026). O som é idêntico amostra por amostra; ao criar um leito novo e longo, escreva-o como gerador, com `yield` entre as etapas. |
 | `src/audio/motor.js` | `O.som`: um único `AudioContext`; barramentos música, efeitos e ambiente → mestre → limitador; ouvinte espacial; preferências; liberação no primeiro gesto; vozes com limite. |
 | `src/audio/musica.js` | `O.somMusica`: playlist com dois decks e crossfade de potência constante (6 s), sorteio sem repetir a anterior, modo visita (faixas calmas, −15%), tratamento de falhas. |
 | `src/audio/mundo.js` | `O.somMundo`: eventos do Benben, leitos ambientes por andar e por área (vento e pássaros fora, sala dentro, cafeteria, Lab), portas, elevador, teclado e obturador dos personagens. |

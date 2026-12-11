@@ -8,7 +8,7 @@ Etapa iniciada em 02/12/2026, na branch `feature/mobile-pwa`. O Orvalho continua
 |---|---|
 | `src/plataforma.js` | Detecta a plataforma. Carrega no `<head>`, antes do CSS, e marca classes no `<html>` |
 | `src/mobile/toque.js` | Joystick, câmera por arraste e pinça, botões de interagir, correr e pular, aviso para girar o aparelho |
-| `src/mobile/desempenho.js` | Ajusta a resolução pelo tempo real de cada quadro (só celular e tablet) |
+| `src/mobile/desempenho.js` | Perfis de qualidade e ajuste pela medição de cada quadro (em qualquer aparelho; ver `DESEMPENHO.md`) |
 | `src/mobile/instalacao.js` | Instalação obrigatória no celular, registro do service worker e aviso de nova versão |
 | `css/mobile.css` | Telas de instalação e de rotação, controles, aviso de atualização e adaptação das telas existentes ao celular deitado |
 | `manifest.webmanifest`, `sw.js`, `icones/` | PWA. Os ícones (gota de vidro sobre o céu Aero com a colina) são gerados por `node docs/pwa/gerar-icones.js`. O `icone-512.png` também é a imagem da tela de abertura do Android e aparece na tela de instalação e na tela inicial do app |
@@ -122,14 +122,14 @@ Outros comportamentos:
 
 ## Desempenho
 
-O ajuste é só de resolução de desenho. Objetos, móveis, pessoas, luzes, física e colisão não mudam, e o computador continua com até 2 pixels por ponto.
+Atualizado em 11/12/2026: os perfis e a montagem da cena estão descritos em `DESEMPENHO.md`. Resumo do que vale para o celular:
 
-- **Resolução inicial:** 1,5 pixel por ponto. Telas de celular têm de 2,5 a 3,5, e desenhar todos esses pixels multiplica o custo.
-- **Ajuste por janela** (~1,5 s de jogo):
-  - abaixo de 40 quadros/s, desce 0,25 (mínimo 1);
-  - acima de 56 por 3 janelas seguidas, sobe 0,25 (até 2);
-  - um degrau que já derrubou o desempenho vira teto.
-- **Sessões longas:** se o aparelho reduzir o clock por aquecimento, os quadros ficam mais lentos e a resolução desce sozinha.
+- **Perfis** (menu → "Qualidade gráfica"): Automática (padrão), Ultraleve, Desempenho, Equilibrada e Alta qualidade.
+- **Automática:** começa com ~1,6 milhão de pixels de desenho (num celular deitado, ~2 pixels por ponto) e sobe ou desce
+  pela medição do próprio quadro, em degraus de 0,25, com espera crescente entre subidas (30 s → 2 min) para não oscilar;
+  sob carga, primeiro reduz detalhe distante (nível 1 e 2: LOD, ocultação atrás de paredes, pose escalonada de quem está
+  longe), depois a densidade (nunca abaixo de 0,85). Guarda o ponto estável do aparelho para a próxima visita.
+- **Ultraleve:** até ~0,9 Mpx, sem antisserrilhado, detalhe reduzido desde o início.
 - **Segundo plano:** o laço do jogo para quando a página fica oculta, como já acontecia.
 - **Sem sombras:** não há shadow maps; as luzes são hemisférica e direcional.
 

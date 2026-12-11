@@ -29,12 +29,14 @@
     /* peça avulsa de gelatina (para molduras e detalhes que não se repetem) */
     var palCache = {};
     function pal(n){ return palCache[n] || (palCache[n] = G.paleta(MV.PAL[n])); }
+    /* Peça avulsa já "assada" (gelatina com a paleta nos vértices: src/boneco/gelatina.js). No fim da montagem ela entra no
+       lote da sua célula (ver "lotes estáticos"); se ficar sozinha, desenha igual à peça de material próprio de antes. */
     function gel(geo, nome, esp){
       geo.computeBoundingBox();
-      var bb = geo.boundingBox, m = guarda(G.jelly({ top: bb.max.y - (bb.max.y - bb.min.y) * 0.35, bot: bb.min.y }));
-      var mesh = new THREE.Mesh(guarda(geo), m), om = null;
-      if (esp) { om = guarda(G.outline(mesh, esp)); }
-      G.pintar(m, pal(nome), om);
+      var bb = geo.boundingBox;
+      G.assar(geo, pal(nome), bb.max.y - (bb.max.y - bb.min.y) * 0.35, bb.min.y, esp || 0);
+      var mesh = new THREE.Mesh(guarda(geo), G.jellyAssada(false));
+      if (esp) { var casca = new THREE.Mesh(geo, G.contornoAssado()); casca.matrixAutoUpdate = false; mesh.add(casca); }
       mesh.userData.lote = nome + '|' + (esp || 0);
       return mesh;
     }
@@ -550,7 +552,7 @@
     var portasA = [];
     (def.portasAnimadas || []).forEach(function(pd){
       var dx = pd.b[0] - pd.a[0], dz = pd.b[1] - pd.a[1], L2 = Math.hypot(dx, dz), y0 = pd.y || 0, hp = pd.altura || 2.1;
-      var piv = new THREE.Group(); piv.position.set(pd.a[0], y0, pd.a[1]); piv.rotation.y = Math.atan2(-dz, dx); piv.userData.porta = pd.id || true;
+      var piv = new THREE.Group(); piv.position.set(pd.a[0], y0, pd.a[1]); piv.rotation.y = Math.atan2(-dz, dx); piv.userData.porta = pd.id || true; piv.userData.fundirFilhos = true;
       var folha;
       if (pd.arte) folha = new THREE.Mesh(guarda(new THREE.BoxGeometry(L2 - 0.03, hp - 0.02, 0.035)), std('#ffffff', { map: artePor(pd.arte), roughness: 0.5 }));
       else folha = new THREE.Mesh(guarda(new THREE.BoxGeometry(L2 - 0.03, hp - 0.02, 0.012)), guarda(new THREE.MeshPhysicalMaterial({ color: lin('#e8f7ff'), transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false })));
@@ -597,7 +599,7 @@
     (def.leds || []).forEach(function(l, i){
       var tam = l.tam || [0.02, 0.02, 0.01], base = lin(l.cor || '#5ff0ff'), mt = guarda(new THREE.MeshBasicMaterial({ color: base.clone() }));
       var lm = new THREE.Mesh(guarda(new THREE.BoxGeometry(tam[0], tam[1], tam[2])), mt); lm.position.set(l.p[0], l.p[1], l.p[2]); grupo.add(lm);
-      if (l.pulso) leds.push({ m: mt, base: base, per: l.pulso, fase: l.fase != null ? l.fase : i * 0.7 });
+      if (l.pulso) { mt.userData.animado = true; leds.push({ m: mt, base: base, per: l.pulso, fase: l.fase != null ? l.fase : i * 0.7 }); }
     });
     if (leds.length) animados.push(function(t){ leds.forEach(function(L){ L.m.color.copy(L.base).multiplyScalar(0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI / L.per + L.fase))); }); });
 
@@ -622,6 +624,20 @@
     (def.moveis || []).forEach(function(it){ if (it.dinamico && O.fisicaMoveis) { dinamicos.push(it); return; } (porTipo[it.tipo] = porTipo[it.tipo] || []).push(it); });
     var sombras = [], assentos = [], tmpM = new THREE.Matrix4(), instMoveis = [];   // instMoveis: as InstancedMesh dos móveis (células do VR)
     function matrizItem(it){ return MV.M(it.x, it.y || 0, it.z, 0, it.rot || 0, 0); }
+    /* a cópia de cada item herdaria a caixa e a esfera da peça, e applyMatrix4 as recalcularia item a item à toa (o lote
+       calcula as dele): sem elas, a montagem do Hall fica ~40 ms mais curta */
+    function semVolume(g){ g.boundingBox = null; g.boundingSphere = null; return g; }
+    /* lotes estáticos (src/mundo/lotes.js): baldes por tipo de material e célula; montados no fim, junto com as peças avulsas */
+    var INSTANCIAR = Infinity, assados = {}, planosEstaticos = {}, matsPlano = {};
+    function paraLote(baldes, tipo, it, geo, mat){
+      var k = tipo + '|' + O.lotes.chaveCelula(it.x, it.y || 0, it.z);
+      (baldes[k] = baldes[k] || { tipo: tipo, mat: mat, geos: [] }).geos.push(geo);
+    }
+    /* um material por peça acesa/impressa (antes, um por tipo de móvel): tipos diferentes com a mesma tela se juntam */
+    function matPlano(p){
+      return matsPlano[p] || (matsPlano[p] = MV.TEXTURAS && MV.TEXTURAS[p] ? guarda(new THREE.MeshBasicMaterial({ map: texDe(p), side: THREE.DoubleSide }))
+        : p === 'tela' ? guarda(new THREE.MeshBasicMaterial({ map: telaTex() })) : guarda(new THREE.MeshBasicMaterial({ color: lin('#5ff0ff') })));
+    }
     Object.keys(porTipo).forEach(function(tipo){
       var TP = MV.TIPOS[tipo]; if (!TP) { console.warn('[Orvalho] tipo de móvel desconhecido:', tipo); return; }
       var itens = porTipo[tipo];
@@ -642,26 +658,42 @@
         });
         guarda(pt.geo);
       });
+      /* Desempenho (11/12/2026): antes, cada grupo virava um InstancedMesh (com casca de contorno) mesmo com 1 ou 2 itens,
+         sem recorte pela câmera; o Hall chegava a ~400 deles por quadro. Agora:
+         - tipos com muitos itens (≥ INSTANCIAR) continuam instanciados, repartidos em células (montarCelulas, no fim);
+         - os demais entram, já no lugar do mundo, nos lotes estáticos da célula de cada item (um desenho por célula para
+           toda a gelatina parada, mais o contorno), com a paleta e o degradê gravados nos vértices: mesmo resultado. */
+      var n = itens.length;
       Object.keys(grupos).forEach(function(chave){
-        var gr = grupos[chave], geo = guarda(F.mesclar(gr.geos)), n = itens.length, mesh, mat, om = null;
+        var gr = grupos[chave], geo = guarda(F.mesclar(gr.geos)), mesh, mat;
         var plano = MV.BRILHO[gr.pal] || (MV.TEXTURAS && MV.TEXTURAS[gr.pal]);
         if (plano) { // peça acesa ou impressa (tela, LED, logotipo, painel): sem luz e sem contorno
-          mat = MV.TEXTURAS && MV.TEXTURAS[gr.pal] ? guarda(new THREE.MeshBasicMaterial({ map: texDe(gr.pal), side: THREE.DoubleSide }))
-            : gr.pal === 'tela' ? guarda(new THREE.MeshBasicMaterial({ map: telaTex() })) : guarda(new THREE.MeshBasicMaterial({ color: lin('#5ff0ff') }));
+          mat = matPlano(gr.pal);
+          if (n < INSTANCIAR) {
+            semVolume(geo);
+            itens.forEach(function(it){ var gi = geo.clone().applyMatrix4(matrizItem(it)); paraLote(planosEstaticos, mat.uuid, it, gi, mat); });
+            return;
+          }
         } else {
           geo.computeBoundingBox();
           var bb = geo.boundingBox;
-          mat = guarda(G.jelly({ top: bb.max.y - (bb.max.y - bb.min.y) * 0.35, bot: bb.min.y }));
-          if (gr.duplo) mat.side = THREE.DoubleSide; // folhas: planos finos vistos dos dois lados
+          G.assar(geo, pal(gr.pal), bb.max.y - (bb.max.y - bb.min.y) * 0.35, bb.min.y, gr.esp);
+          if (n < INSTANCIAR) {
+            semVolume(geo);
+            itens.forEach(function(it){ paraLote(assados, gr.duplo ? 'duplo' : 'frente', it, geo.clone().applyMatrix4(matrizItem(it))); });
+            return;
+          }
+          mat = G.jellyAssada(gr.duplo);   // folhas: planos finos vistos dos dois lados
         }
         mesh = new THREE.InstancedMesh(geo, mat, n);
         itens.forEach(function(it, k){ mesh.setMatrixAt(k, matrizItem(it)); });
         mesh.instanceMatrix.needsUpdate = true;
-        /* r149 recorta InstancedMesh pela esfera da geometria (na origem), não das instâncias: desliga o recorte */
+        /* r149 recorta InstancedMesh pela esfera da geometria (na origem), não das instâncias: a esfera das instâncias
+           vai na geometria do InstancedMesh (esferaDasInstancias, abaixo), e as células têm a delas */
         mesh.frustumCulled = false;
-        if (!plano) {
-          if (gr.esp) { om = guarda(G.outline(mesh, gr.esp)); mesh.children[0].frustumCulled = false; }
-          G.pintar(mat, pal(gr.pal), om);
+        if (!plano && gr.esp) {
+          var casca = new THREE.InstancedMesh(geo, G.contornoAssado(), n);
+          casca.instanceMatrix = mesh.instanceMatrix; casca.matrixAutoUpdate = false; casca.frustumCulled = false; mesh.add(casca);
         }
         mesh.name = tipo; grupo.add(mesh); instMoveis.push(mesh);
       });
@@ -968,6 +1000,7 @@
       if (tela && (mesh.count < 12 || mesh.material.transparent || mesh.material.transmission)) return null;
       var m = new THREE.Matrix4(), p = new THREE.Vector3();
       var geo = mesh.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere();
+      var esferaLocal = geo.userData.esferaLocal || geo.boundingSphere;
       var casca = mesh.children[0] && mesh.children[0].isInstancedMesh ? mesh.children[0] : null, mapa = {};
       for (var k = 0; k < mesh.count; k++) {
         mesh.getMatrixAt(k, m); p.setFromMatrixPosition(m);
@@ -980,7 +1013,7 @@
         var ms = mapa[ch], g = guarda(involucro(geo)), c = new THREE.InstancedMesh(g, mesh.material, ms.length), cc = null;
         ms.forEach(function(mm, i){ c.setMatrixAt(i, mm); });
         c.instanceMatrix.needsUpdate = true;
-        g.boundingSphere = esferaDasInstancias(geo.boundingSphere, c, 0.05);   // inclui o contorno
+        g.boundingSphere = esferaDasInstancias(esferaLocal, c, 0.05);   // inclui o contorno
         c.frustumCulled = true; c.name = mesh.name + '-celula'; c.renderOrder = mesh.renderOrder; c.visible = tela;
         c.userData.soRender = true;    // a câmera de selfie consulta a geometria original de cada instância
         if (casca) { cc = new THREE.InstancedMesh(g, casca.material, ms.length); cc.instanceMatrix = c.instanceMatrix; cc.frustumCulled = true; c.add(cc); }
@@ -995,16 +1028,18 @@
     function modoVR(on){
       on = !!on; if (on === emVR) return; emVR = on;
       if (on) {
-        if (!celulasVR) celulasVR = instMoveis.map(function(mesh){ return montarCelulas(mesh, false); });
+        if (npcs) npcs.vista(null);
+        if (!celulasVR) celulasVR = instMoveis.map(function(mesh){ return montarCelulas(mesh, false); }).concat(lotesTela.celulas.length ? [lotesTela] : []);
         vidrosVR = [];
         grupo.traverse(function(o){ if (!o.material) return; [].concat(o.material).forEach(function(mt){
           if (mt.transparent && mt.side === THREE.DoubleSide && !mt.forceSinglePass && vidrosVR.indexOf(mt) < 0) { mt.forceSinglePass = true; vidrosVR.push(mt); } }); });
       } else {
         vidrosVR.forEach(function(mt){ mt.forceSinglePass = false; }); vidrosVR = [];
+        if (npcs) npcs.vista(null);
         if (npcs) npcs.grupo.children.forEach(function(n){ n.visible = true; });
       }
       (celulasVR || []).forEach(function(t){
-        t.original.visible = !on && !t.tela;
+        if (t.original) t.original.visible = !on && !t.tela;
         t.celulas.forEach(function(c){ c.mesh.visible = on || t.tela; if (c.casca) c.casca.visible = true; });
       });
     }
@@ -1046,30 +1081,58 @@
       if (!m.isMesh || !m.userData.lote || m.isInstancedMesh) return;
       m.updateMatrix();
       var l = lotes[m.userData.lote] || (lotes[m.userData.lote] = { nome: m.userData.lote.split('|')[0], esp: +m.userData.lote.split('|')[1], geos: [] });
-      l.geos.push(m.geometry.clone().applyMatrix4(m.matrix));
+      l.geos.push(semVolume(m.geometry.clone()).applyMatrix4(m.matrix));
       grupo.remove(m);
     });
+    /* Cada lote (paleta + contorno) mantém a iluminação referida à altura do lote inteiro, como quando era uma malha só por
+       paleta: o degradê usa topo = mín(2,2, topo do lote) e base = máx(0, base do lote), no y do mundo, e o contorno é a normal
+       do mundo × espessura. Depois cada peça vai para o lote estático da célula do seu centro. */
+    var cPeca = new THREE.Vector3();
     Object.keys(lotes).forEach(function(k){
       var l = lotes[k], caixa = new THREE.Box3();
-      var malhas = lotesEspaciais(l.geos, true).map(function(partes){
-        var g = guarda(F.mesclar(partes)); g.computeBoundingBox(); caixa.union(g.boundingBox);
-        return g;
+      l.geos.forEach(function(g){ g.computeBoundingBox(); caixa.union(g.boundingBox); });
+      var top = Math.min(2.2, caixa.max.y), bot = Math.max(0, caixa.min.y);
+      l.geos.forEach(function(g){
+        G.reassarDegrade(g, top, bot);
+        g.boundingBox.getCenter(cPeca);
+        paraLote(assados, 'frente', { x: cPeca.x, y: cPeca.y, z: cPeca.z }, g);
       });
-      /* A iluminação da gelatina continua referida à altura do lote inteiro, inclusive nos pedaços. */
-      var mt = guarda(G.jelly({ top: Math.min(2.2, caixa.max.y), bot: Math.max(0, caixa.min.y) }));
-      malhas.forEach(function(geo){
-        var mesh = new THREE.Mesh(geo, mt), om = null;
-        if (l.esp) { geo.boundingSphere.radius += l.esp; om = guarda(G.outline(mesh, l.esp)); }
-        G.pintar(mt, pal(l.nome), om); mesh.userData.loteEspacial = true; grupo.add(mesh);
-      });
+    });
+    /* monta os lotes estáticos: gelatina (uma face / duas faces) e peças acesas/impressas, um por célula */
+    var lotesTela = { original: null, celulas: [], tela: true };
+    Object.keys(assados).forEach(function(k){
+      var b = assados[k], l = O.lotes.lote(b.geos, b.tipo === 'duplo');
+      l.geos.forEach(guarda);
+      l.mesh.name = 'lote-gelatina'; l.mesh.userData.loteEspacial = true; grupo.add(l.mesh);
+      lotesTela.celulas.push({ mesh: l.mesh, casca: l.casca, esfera: l.mesh.geometry.boundingSphere, andar: k.slice(-1) === '1' ? 1 : 0 });
+    });
+    Object.keys(planosEstaticos).forEach(function(k){
+      var b = planosEstaticos[k], geo = guarda(O.lotes.fundir(b.geos)), mesh = new THREE.Mesh(geo, b.mat);
+      mesh.name = 'lote-plano'; mesh.userData.loteEspacial = true; grupo.add(mesh);
+      lotesTela.celulas.push({ mesh: mesh, casca: null, esfera: geo.boundingSphere, andar: k.slice(-1) === '1' ? 1 : 0 });
     });
 
     /* Agrupa malhas avulsas pelo material. O lote transparente mantém a ordem e o volume anteriores. */
+    /* Desempenho (11/12/2026): std() cria um material por chamada, então peças de aparência idêntica não se juntavam.
+       Os opacos agora se juntam pela "assinatura" do material (tipo, cores, texturas e parâmetros que mudam o desenho);
+       ficam de fora os animados (LEDs), os de shader próprio e os transparentes (o vidro é alternado à parte). */
+    var PROPS_MAT = ['type', 'side', 'transparent', 'opacity', 'depthWrite', 'depthTest', 'alphaTest', 'vertexColors', 'flatShading', 'fog',
+      'toneMapped', 'blending', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits', 'roughness', 'metalness', 'envMapIntensity',
+      'emissiveIntensity', 'clearcoat', 'clearcoatRoughness', 'transmission', 'thickness', 'ior', 'reflectivity', 'sheen', 'wireframe',
+      'lightMapIntensity', 'aoMapIntensity', 'colorWrite', 'visible', 'forceSinglePass'];
+    var CORES_MAT = ['color', 'emissive', 'specularColor', 'sheenColor', 'attenuationColor'];
+    var MAPAS_MAT = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'aoMap', 'lightMap', 'bumpMap', 'envMap', 'clearcoatMap', 'clearcoatNormalMap'];
+    function assinatura(mt){
+      if (mt.transparent || mt.userData.animado || mt.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || Object.keys(mt.defines || {}).length) return mt.uuid;
+      return PROPS_MAT.map(function(k){ return mt[k]; }).concat(
+        CORES_MAT.map(function(k){ var c = mt[k]; return c ? c.r + ',' + c.g + ',' + c.b : ''; }),
+        MAPAS_MAT.map(function(k){ return mt[k] ? mt[k].uuid : ''; }), mt.normalScale ? mt.normalScale.x + ',' + mt.normalScale.y : '').join('|');
+    }
     var porMat = {};
     grupo.children.slice().forEach(function(m){
       if (!m.isMesh || m.isInstancedMesh || m.children.length || !m.geometry.index && !m.geometry.attributes.position) return;
-      if (m.material === ceu.material || m.userData.loteEspacial) return;
-      var k = m.material.uuid + '|' + m.renderOrder;
+      if (m.material === ceu.material || m.userData.loteEspacial || Array.isArray(m.material)) return;
+      var k = assinatura(m.material) + '|' + m.renderOrder;
       (porMat[k] = porMat[k] || []).push(m);
     });
     Object.keys(porMat).forEach(function(k){
@@ -1083,7 +1146,63 @@
       });
     });
 
-    instMoveis.forEach(function(mesh){ montarCelulas(mesh, true); });
+    /* grupos que se mexem inteiros (portas que giram, paradas do elevador): as peças paradas dentro deles se juntam por
+       material, no espaço do grupo. Só grupos marcados (fundirFilhos) e só peças sem filhos e não marcadas como "movel". */
+    grupo.traverse(function(gr){
+      if (!gr.userData.fundirFilhos) return;
+      var pm = {};
+      gr.children.slice().forEach(function(m){
+        if (!m.isMesh || m.isInstancedMesh || m.children.length || m.userData.movel || Array.isArray(m.material)) return;
+        var k = (m.material.transparent ? m.material.uuid : assinatura(m.material)) + '|' + m.renderOrder;
+        (pm[k] = pm[k] || []).push(m);
+      });
+      Object.keys(pm).forEach(function(k){
+        var ms = pm[k]; if (ms.length < 2) return;
+        var geos = ms.map(function(m){ m.updateMatrix(); var g = m.geometry.clone().applyMatrix4(m.matrix); if (g.index === null) g = g.toNonIndexed(); return g; });
+        ms.forEach(function(m){ gr.remove(m); });
+        var mm = new THREE.Mesh(guarda(F.mesclar(geos)), ms[0].material); mm.renderOrder = ms[0].renderOrder; gr.add(mm);
+      });
+    });
+    /* vidros e adesivos planos de duas faces: uma passada só (a r149 desenha duas vezes cada transparente de duas faces e
+       ainda recompila o estado do material a cada quadro). Num plano o resultado é o mesmo: ele nunca se cobre. Vale para os
+       materiais em que todas as malhas são planas; os demais seguem como antes. */
+    var planos = new Map();
+    function plana(g){
+      var n = g.attributes.normal; if (!n) return false;
+      var x = n.getX(0), y = n.getY(0), z = n.getZ(0);
+      for (var i = 1; i < n.count; i++) if (Math.abs(Math.abs(x * n.getX(i) + y * n.getY(i) + z * n.getZ(i)) - 1) > 1e-4) return false;
+      return true;
+    }
+    /* malha feita só de panos planos (cada triângulo é coplanar com o pano dele): aqui, toda face triangular com normal de
+       vértice igual nos três cantos, o que vale para planos e caixas, não para superfícies curvas */
+    function soPlanos(g){
+      var n = g.attributes.normal, ix = g.index; if (!n || n.isInterleavedBufferAttribute || n.normalized) return false;
+      var A = n.array, t = n.itemSize, cont = ix ? ix.count : n.count;
+      for (var i = 0; i < cont; i += 3) {
+        var a = (ix ? ix.getX(i) : i) * t, b = (ix ? ix.getX(i + 1) : i + 1) * t, c = (ix ? ix.getX(i + 2) : i + 2) * t;
+        for (var k = 0; k < 3; k++) if (Math.abs(A[a + k] - A[b + k]) > 1e-4 || Math.abs(A[a + k] - A[c + k]) > 1e-4) return false;
+      }
+      return true;
+    }
+    grupo.traverse(function(o){
+      if (!o.isMesh || Array.isArray(o.material)) return;
+      var mt = o.material; if (!mt.transparent || mt.side !== THREE.DoubleSide || mt.forceSinglePass) return;
+      var v = planos.get(mt); if (v === false) return;
+      /* também os de vários panos sem textura e sem escrever profundidade (vidro): camadas iguais, a ordem não pesa */
+      planos.set(mt, !o.isInstancedMesh && (plana(o.geometry) || (!mt.depthWrite && !mt.map && soPlanos(o.geometry))));
+    });
+    var vidroPlano = false;
+    planos.forEach(function(ok, mt){ if (!ok) return; mt.forceSinglePass = true; mt.userData.umaPassada = true; if (mt === vidroMat) vidroPlano = true; });
+
+    instMoveis.forEach(function(mesh){
+      if (montarCelulas(mesh, true)) return;
+      /* InstancedMesh inteiro (poucas células): a geometria leva a esfera de todas as instâncias (a r149 recorta pela esfera
+         da geometria), e a esfera local fica guardada para as células do VR */
+      var g = mesh.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      g.userData.esferaLocal = g.boundingSphere;
+      g.boundingSphere = esferaDasInstancias(g.userData.esferaLocal, mesh, 0.05);
+      mesh.frustumCulled = true; if (mesh.children[0]) mesh.children[0].frustumCulled = true;
+    });
     /* As malhas descartadas após a fusão não precisam manter buffers até sair do piso. */
     var geosEmUso = new Set();
     grupo.traverse(function(o){ if (o.geometry) geosEmUso.add(o.geometry); });
@@ -1096,9 +1215,15 @@
       if (o.isMesh) { o.updateMatrix(); o.matrixAutoUpdate = false; }
     });
 
+    var frustumNPC = new THREE.Frustum(), projNPC = new THREE.Matrix4();
     function atualizarDetalhes(camera, nivel){
-      if (npcs) npcs.detalhe(nivel);
-      if (!emVR) vidroMat.forceSinglePass = nivel === 2;   // só os panos de vidro sem espessura
+      if (npcs) {
+        npcs.detalhe(nivel);
+        /* NPCs fora da vista não refazem a pose (a câmera é a do quadro; em VR, nenhuma: tudo conta como visto) */
+        if (emVR) npcs.vista(null);
+        else { camera.updateMatrixWorld(); npcs.vista(frustumNPC.setFromProjectionMatrix(projNPC.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))); }
+      }
+      if (!emVR && !vidroPlano) vidroMat.forceSinglePass = nivel === 2;   // só os panos de vidro sem espessura
       if (!detalhes && nivel) {
         detalhes = O.criarDetalhes();
         ocultacao = O.criarOcultacao(paredesOpacas);
@@ -1118,6 +1243,11 @@
           }
         });
         distantes.forEach(function(m){ detalhes.adicionar(m, null, null, [45, 30], [38, 26]); });
+        /* lotes estáticos: a célula inteira some quando fica toda atrás de uma parede sólida (a geometria já está no mundo) */
+        lotesTela.celulas.forEach(function(c){
+          var g = c.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+          ocultacao.incluir(c.mesh, g.boundingBox.clone().expandByScalar(0.05));
+        });
       }
       if (detalhes) {
         ocultacao.atualizar(camera, nivel);
@@ -1154,7 +1284,15 @@
       detalhes: atualizarDetalhes,
       visibilidadeVR: visibilidadeVR,
       /* para testes: quantas células de móveis o VR montou e quantas estão visíveis agora */
-      celulasVR: function(){ var n = 0, v = 0; (celulasVR || []).forEach(function(t){ t.celulas.forEach(function(c){ n++; if (c.mesh.visible) v++; }); }); return { total: n, visiveis: v, ativo: emVR }; },
+      /* para o painel ?debug=performance: lotes estáticos (e quantos estão atrás de paredes) e NPCs */
+      estatisticas: function(){
+        var oc = 0; lotesTela.celulas.forEach(function(c){ if (c.mesh.userData.ocultoRender) oc++; });
+        var e = npcs && npcs.estatisticas ? npcs.estatisticas() : { total: 0, fora: 0, lod: 0 };
+        return { lotes: lotesTela.celulas.length, lotesOcultos: oc, npcs: e.total, npcsFora: e.fora, npcsLOD: e.lod };
+      },
+      /* fora do VR as células da tela (lotes estáticos) ficam todas à mostra pelo recorte normal: "visiveis" conta só o que o
+         VR decide (0 fora da sessão) */
+      celulasVR: function(){ var n = 0, v = 0; (celulasVR || []).forEach(function(t){ t.celulas.forEach(function(c){ n++; if (emVR && c.mesh.visible) v++; }); }); return { total: n, visiveis: v, ativo: emVR }; },
       elevador: elev,
       /* para planejar rotas nos testes: roda fn como se todas as portas estivessem abertas (elas abrem ao chegar perto) */
       comPortasAbertas: function(fn){ var est = portasA.map(function(p){ return [p.segFechada.off, p.segAberta.off]; }); portasA.forEach(function(p){ if (p.trancada) return; p.segFechada.off = true; p.segAberta.off = false; });

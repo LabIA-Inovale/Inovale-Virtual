@@ -24,7 +24,7 @@ var ARQUIVOS = [
   'src/dados/institucional.js',
   /* identidade sonora: só o código (poucos KB); os arquivos de áudio NÃO entram aqui (ver o cabeçalho) */
   'src/audio/dados.js', 'src/audio/sintese.js', 'src/audio/motor.js', 'src/audio/musica.js', 'src/audio/mundo.js', 'src/mundo/feedback.js',
-  'src/mundo/colisao.js', 'src/mundo/fisica-moveis.js', 'src/mundo/formas.js', 'src/mundo/moveis.js', 'src/mundo/cabelos.js', 'src/mundo/npcs.js', 'src/mundo/detalhes.js',
+  'src/mundo/colisao.js', 'src/mundo/fisica-moveis.js', 'src/mundo/formas.js', 'src/mundo/moveis.js', 'src/mundo/cabelos.js', 'src/mundo/npcs.js', 'src/mundo/detalhes.js', 'src/mundo/lotes.js',
   'src/mundo/sala.js', 'src/mundo/camera.js', 'src/mundo/interacao.js', 'src/mundo/elevador.js', 'src/mundo/jogo.js',
   'ambientes/lab-ia/lab-ia.js', 'ambientes/lab-ia/conteudo.js',
   'ambientes/hall-inovale/moveis-hall.js', 'ambientes/hall-inovale/hall-inovale.js', 'ambientes/hall-inovale/volume-externo.js', 'ambientes/hall-inovale/conteudo.js',

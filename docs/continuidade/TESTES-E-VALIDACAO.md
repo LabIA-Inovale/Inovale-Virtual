@@ -7,6 +7,24 @@ Data: 30/10/2026.
 > aperto = uma etapa), bloqueio da locomoção, encerrar, fim, repetir, exploração livre, menu e o ponto salvo intacto. Tudo em
 > emulação; ver `VISITA-GUIADA.md`.
 
+## Desempenho (11/12/2026, branch `perf/ultimate-optimization`)
+
+Suíte inteira rodada na main e na branch, nas mesmas condições, e as falhas comparadas linha a linha:
+
+- **Iguais na main e na branch (já existiam):** `fluxo-avatar` (espera o provador antigo; hoje só há o Benben),
+  `navegacao` dos três andares e do Lab (títulos de cards renomeados no conteúdo, ex.: "Projeto de exemplo A" → "Benben",
+  "Salus" → "Salus · Dermatoglifia", e a largura de 1,12 m do corredor do Lab), `primeiro-andar` (Keila, Dagliê e
+  Danimara), `mobile` (nome do manifest e o elevador no celular, que interrompe a seção seguinte).
+- **Só na main:** `vr` (2 falhas) e portas da entrada no Hall com o corpo esguio (intermitente). Na branch passam.
+- **Diferença de tempo, não de desenho:** na parada "sala Nexo" o teclado para o boneco alguns centímetros adiante numa
+  das cópias; as duas falham contra o nome antigo "Sala Nexo".
+- **`testes/mobile.js` corrigido:** o servidor do teste cortava `'/Orvalho'.length` do caminho `/Inovale-Virtual/` e
+  respondia 404 a tudo (a suíte parava na segunda seção desde a troca de repositório); a regra da resolução inicial da
+  Automática passou a ~1,6 Mpx; e a checagem dos controles espera o véu da troca de andar em vez de 300 ms fixos.
+  Seções de cache e de desempenho: passam na branch (na main, a de desempenho falhou por 1 objeto a mais).
+- `vr` e `visita`: tudo certo na branch, depois de corrigir as mãos do VR (clonam o braço do Benben assado).
+- Sem suíte: `node testes/benchmark.js` e `node testes/comparar-imagem.js` (resultados em `DESEMPENHO.md`).
+
 ## Linha de base antes das alterações
 
 Comando: `npm run teste:tudo` na configuração anterior.
